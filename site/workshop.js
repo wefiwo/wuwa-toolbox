@@ -78,7 +78,7 @@ function rowStatus(x,v,k){
  return +x>=min?'<span class="lx-ok">達下限</span>':`<span class="lx-warn">還差 ${+(min-x).toFixed(2)}${v.includes('%')?'%':''}</span>`
 }
 const O=window.WuOfficial||{}
-const step=(i,t,tip)=>`<h2><span class="lx-no">${i}</span>${t}</h2><small class="lx-tip">${tip}</small>`
+const step=(i,t,tip)=>`<h2><span class="lx-no">${i}</span>${t}</h2>${tip?`<small class="lx-tip">${tip}</small>`:''}`
 const statLine=o=>o.stats.map(([k,v])=>k+' '+v).join(' · ')
 const mainLine=o=>[...new Set(o.main.main.map(([c,a])=>'C'+c+' '+a))].join(' · ')
 const setLine=s=>s?`<b>${esc(s.echo)}</b><small>首位聲骸 · COST ${s.cost}</small><div class="lx-line">套裝　${s.sets.map(x=>btn('set',x,esc(x))).join(' ')}</div>`:''
@@ -87,31 +87,32 @@ function statTargets(o,h){
  return Object.fromEntries(['攻擊力','暴擊率','暴擊傷害','共鳴效率'].map(x=>[x,'']))
 }
 function panel(no,stats,a,given){
- return `<div class="lx-card">${step(no,'畢業面板（官方屬性推薦）','官方攻略站建議練到的數值。打開遊戲裡的角色屬性頁，把數字填進來就會顯示還差多少；共鳴效率請填含基礎 100% 的總值。')}
+ return `<div class="lx-card">${step(no,'畢業面板')}
  ${entries(stats).map(([k,v],i)=>`<div class="lx-tr"><label for="lx-stat${i}">${k}<small>${esc(v)||'未提供'}</small></label><input id="lx-stat${i}" type="number" inputmode="decimal" step="any" min="0" max="999999" data-stat="${k}" placeholder="目前" value="${clamp(a[k])||''}"><span>${rowStatus(a[k],v,k)}</span></div>`).join('')}
- ${given?'':'<small>這位還沒有目標值，可以先記下自己的數值。</small>'}<p>${tab('scan','從截圖讀面板')}</p></div>`
+ </div>`
 }
 function build(){
  let o=O[n],h=H[n],a=obj(p.panels[n])
  if(!o)return buildOld()
- return pickHero()+overview()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能先升什麼','照順序把技能等級升上去，排越前面對這位越重要。')}
- <ol class="lx-order">${o.skill.map(([t,k])=>`<li><b>${esc(t)}</b><small>${esc(k)}</small></li>`).join('')}</ol>
- <details><summary>基礎連招：照這個順序按</summary><p>${esc(o.combo)}</p></details>${tab('mats','算升級要的材料')}</div>
- <div class="lx-card">${step(2,'聲骸怎麼配','第一格放首位聲骸，五件湊同一個套裝；主屬性照下表，副屬性越前面越好。')}
- ${setLine(o.main)}${o.main.main.map(([c,k],i)=>pane('第 '+(i+1)+' 格',esc(k),'COST '+c)).join('')}
- <p><b>副屬性優先</b>　${esc(o.sub).replaceAll('&gt;',' › ')}</p>
- ${o.spare?`<details><summary>沒有首位聲骸時的替代</summary>${setLine(o.spare)}</details>`:''}${tab('scan','幫我的聲骸評分')}</div></div>
- <div class="lx-grid"><div class="lx-card">${step(3,'武器','越上面越適合；你標記擁有的會打 ✓。點武器名看突破材料。')}
- ${o.weapons.map(([w,st,k])=>`<div class="lx-row lx-wr">${head(w,36)}${W[w]?btn('weapon',w,esc(w)):'<b>'+esc(w)+'</b>'}<small>${st} 星${owned(w)?' · 已有 ✓':''}</small><span class="lx-tag">${k===1?'最推薦':'可替代'}</span></div>`).join('')}</div>
- <div class="lx-card">${step(4,'推薦隊友','每一格挑一位；同一格裡的角色可以互相替換。打 ✓ 的是你有的。')}
- ${o.team.map((g,i)=>`<div class="lx-line">隊友 ${i+1}</div><div class="lx-row lx-mates">${g.map(x=>btn('build',x,head(x,36)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}
- <p>${btn('find',n,'用這位找能組的隊伍 →')}</p></div></div>
+ const tags=s=>s.main.map(([c,k])=>`<span class="lx-tag">C${c} ${esc(k)}</span>`).join('')
+ const echo=s=>`<p><b>${esc(s.echo)}</b>　${s.sets.map(x=>esc(x)).join('、')}</p><div>${tags(s)}</div>`
+ return pickHero()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
+ <ol class="lx-order">${o.skill.map(([t,k])=>`<li title="${esc(k)}">${esc(t)}</li>`).join('')}</ol>
+ <details><summary>基礎連招</summary><p>${esc(o.combo)}</p></details></div>
+ <div class="lx-card">${step(2,'聲骸')}${echo(o.main)}
+ <small>副屬性　${esc(o.sub).replaceAll('&gt;',' › ')}</small>
+ ${o.spare?`<details><summary>替代聲骸</summary>${echo(o.spare)}</details>`:''}</div></div>
+ <div class="lx-grid"><div class="lx-card">${step(3,'武器')}
+ ${o.weapons.map(([w,st,k])=>`<div class="lx-row lx-wr">${head(w,32)}${W[w]?btn('weapon',w,esc(w)):'<b>'+esc(w)+'</b>'}<small>${st}★${owned(w)?' ✓':''}</small>${k===1?'<span class="lx-tag">首選</span>':''}</div>`).join('')}</div>
+ <div class="lx-card">${step(4,'隊友')}
+ ${o.team.map(g=>`<div class="lx-row lx-mates">${g.map(x=>btn('build',x,head(x,32)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}</div></div>
  ${panel(5,statTargets(o,h),a,o.stats.length)}
- <small>資料來源：${guideLink(o.url,'庫洛官方攻略站 · '+(o.by?'玩家「'+o.by+'」的攻略':'攻略'))}（2026/12/21 整理）。這裡只摘錄配置重點，詳細說明請看原文。</small>`
+ ${overview(true)}
+ <small>資料來源：${guideLink(o.url,'庫洛官方攻略站 · '+(o.by?'玩家「'+o.by+'」':'攻略'))}</small>`
 }
 const pane=(k,t,v)=>`<div class="lx-tr"><span>${k}</span><strong>${t}</strong><span>${v}</span></div>`
 function buildOld(){
- return pickHero()+overview()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(5,statTargets(null,null),obj(p.panels[n]),false)
+ return pickHero()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(5,statTargets(null,null),obj(p.panels[n]),false)+overview(true)
 }
 function bag(){
  let all=bagType==='武器'?weps:roster

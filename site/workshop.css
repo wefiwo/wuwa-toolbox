@@ -46,3 +46,4 @@
 .lx-mrow{grid-template-columns:1fr;gap:6px}
 .lx-mrow>span{font-size:13px}.lx-mrow>span small{display:inline;margin-left:6px}
 .lx-mrow>div{gap:6px}.lx-mat{width:70px}.lx-mat .lx-ic{width:68px;height:68px}.lx-mat.lx-coin .lx-ic img{width:68px}
+/* 養成頁精簡 */.lx-order{gap:6px 18px}.lx-order li{display:block;padding:5px 11px}.lx-order li::before{content:none}.lx-order li:first-child{border-color:var(--accent);color:var(--accent)}.lx-order li:not(:last-child)::after{right:-13px}.lab .lx-card>p{margin:6px 0}
