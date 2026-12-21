@@ -6746,7 +6746,11 @@ const drillName={A:'普攻',Z:'重擊',E:'技能',R:'大招',Q:'聲骸',閃:'閃
 const drillPress={z:'Z',e:'E',r:'R',q:'Q',shift:'閃',' ':'跳',f:'F','1':'S1','2':'S2','3':'S3'};
 function drillBase(t){
  const fixed={'點或長按A':['A|Z'],'A或重擊':['A|Z'],'R或閃':['R|閃'],'E/Q':['E|Q'],'長／短按a2a3':['A|Z'],'普攻·蓄力':['Z'],'跳A滿協奏':['跳','A'],'落地再A':['A'],'再普攻':['A'],'A落地':['A'],'A下落':['A'],'下落攻擊':['A'],'回路·下落攻擊':['A'],'回路下落攻擊':['A'],'跳躍攻擊':['跳','A'],'長按電鋸a2':['Z'],'處決':['F'],'a3展翅':['A']};
- if(fixed[t])return fixed[t];
+ if(Object.hasOwn(fixed,t))return fixed[t];
+ if(/^(\d)[×x](A|強化A)$/.test(t))return Array(+t[0]).fill('A');
+ if(t==='跳E'||t==='跳閃')return ['跳',t[1]];
+ if(t==='連E')return ['E'];
+ if(t==='長按Q')return ['Q'];
  let m;
  if((m=t.match(/^重擊(\d)A$/)))return ['Z',...Array(+m[1]).fill('A')];
  if((m=t.match(/^跳(\d?)A$/)))return ['跳',...Array(+(m[1]||1)).fill('A')];
@@ -6770,12 +6774,45 @@ function drillAtoms(keys){
   else{const open=(raw.match(/[（(]/g)||[]).length,close=(raw.match(/[)）]/g)||[]).length;opt=depth>0||open>0;depth=Math.max(0,depth+open-close);t=raw.replace(/[（()）]/g,'')}
   if(!t||/^(只接變奏|直接交棒|直接切人|變奏)$/.test(t))continue;
   t=t.replace(/^機(?=.)/,'');
-  let n=1;const m=t.match(/[×x](\d+)$/);if(m){n=+m[1];t=t.slice(0,m.index)}
+  let n=1;const m=t.match(/[×x](\d+)$/);if(m){n=Math.min(99,+m[1]);t=t.slice(0,m.index)}
   const base=drillBase(t),src=raw.replace(/[（()）]/g,'');
   for(let i=0;i<n;i++)for(const k of base)out.push({k,src,opt});
  }
  return out;
 }
+// Windows 練軸器交換格式 3.3。與網頁共用動作拆解，不含略過鍵。
+function buildDesktopAxis(g){
+ const first=g.first, loop=g.loop?.length?g.loop:first;
+ const clean=t=>String(t||'').replace(/[\u0000-\u001f=\u2028\u2029\[\]]/g,' ').trim().slice(0,120);
+ const out=['# '+g.members.map(clean).join(' / ')+'：'+clean(g.title),'# '+clean(g.tip)];
+ function segment(r,next){
+  out.push('','['+clean(r[0])+']');
+  const steps=[];
+  for(const a of drillAtoms(r[3]||'')){
+   if(a.opt)continue;
+   const key=a.k.split('|').map(k=>k==='Z'?'重擊':k==='跳'?'space':k==='E'&&a.src.includes('長按E')?'長E':k).join('|');
+   let label=clean(a.src).replace(/^[#-]+/,'')||'動作';
+   if(key==='space')label='跳躍';
+   else if(key==='A'&&/^跳/.test(label))label=label.slice(1)||'普攻';
+   else if(key==='A'&&/^重擊/.test(label))label=label.slice(2);
+   else if(key==='重擊'&&/^重擊\dA$/.test(label))label='重擊';
+   const last=steps.at(-1);
+   if(last&&last.key===key&&last.count<99&&(key==='A'||last.label===label))last.count++;
+   else steps.push({key,label,count:1});
+  }
+  steps.forEach(({label,key,count})=>out.push((key==='A'&&count>1?count+'A':label)+' = '+key+(count>1?'×'+count:'')));
+  if(next[0]!==r[0]){
+   const slot=g.members.indexOf(next[0])+1;
+   if(!slot||slot>3)throw Error('請先確認隊伍中的三個角色');
+   out.push('','['+clean(next[0])+']','切'+clean(next[0])+(r[4]?'（協奏滿）':'')+' = 切'+slot);
+  }
+ }
+ first.forEach((r,i)=>segment(r,first[i+1]||loop[0]));
+ out.push('','---循環---');
+ loop.forEach((r,i)=>segment(r,loop[i+1]||loop[0]));
+ return out.join('\n')+'\n';
+}
+
 function drillRows(g,loop){return loop&&g.loop?g.loop:g.first}
 function drillNextOf(g,loop,step){
  const rows=drillRows(g,loop);
@@ -6797,6 +6834,29 @@ function drillChip(a,state){
  return '<span class="drChip '+state+(a.opt?' opt':'')+(a.swap?' swap':'')+'"><kbd>'+esc(drillCapOf(a))+'</kbd><small>'+esc(label)+(a.opt?'（可略）':'')+'</small></span>';
 }
 function drillSec(ms){return ms?(ms/1000).toFixed(1)+' 秒':'—'}
+// 一眼提示：現在按什麼（同鍵連打顯示第幾下＋亮格）、下一個換誰（一般換人／變奏先等協奏滿，用本段離場 row[4]）
+function drillCue(g,loop,step,type){
+ const row=drillRows(g,loop)[step],nx=drillNextOf(g,loop,step),atoms=drillStep(g,loop,step);
+ let now;
+ if(type){
+  const p=drill.pos,a=atoms[p];
+  if(!a)now='<span class="cueIdle">這段完成，按 → 繼續</span>';
+  else if(a.swap)now='<kbd>'+esc(drillCapOf(a))+'</kbd><span>'+esc(a.src)+'</span>';
+  else{
+   let s=p,e=p;while(s>0&&atoms[s-1].k===a.k&&!atoms[s-1].swap)s--;while(e+1<atoms.length&&atoms[e+1].k===a.k&&!atoms[e+1].swap)e++;
+   const n=e-s+1;
+   now='<kbd>'+esc(drillCapOf(a))+(n>1?' '+(p-s+1)+' / '+n:'')+'</kbd><span>'+esc(a.k==='F'?a.src:a.k.split('|').map(x=>drillName[x]).join('或'))+(a.opt?'（可略）':'')+'</span>'+
+   (n>1?'<span class="cuePips" aria-hidden="true">'+Array.from({length:Math.min(n,12)},(_,i)=>'<i class="'+(s+i<p?'done':s+i===p?'now':'')+'"></i>').join('')+'</span>':'');
+  }
+ }else{
+  const runs=[];for(const a of atoms)if(!a.swap){const l=runs[runs.length-1];if(l&&l.k===a.k&&l.a.opt===a.opt)l.n++;else runs.push({k:a.k,n:1,a})}
+  now=runs.length?runs.map(r=>'<kbd>'+esc(drillCapOf(r.a))+(r.a.opt?' 可略':'')+(r.n>1?' ×'+r.n:'')+'</kbd>').join('<b class="cueArr">›</b>'):'<span class="cueIdle">這段不用按鍵</span>';
+ }
+ let sw;
+ if(nx.row[0]===row[0])sw='<div class="cueSwap same"><span>接著</span><b>'+esc(row[0])+'</b> 同一位繼續</div>';
+ else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+'"><span>'+(row[4]?'變奏換人':'一般換人')+'</span><kbd>'+slot+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>先等協奏滿再按</em>':'<em>直接切</em>')+'</div>'}
+ return '<div class="drCue" aria-live="polite"><div class="cueNow"><span class="cueLbl">現在按</span>'+now+'</div>'+sw+'</div>';
+}
 function drillPanel(g,loop,step){
  const rows=drillRows(g,loop),[n,act,swap,keys,v]=rows[step],nx=drillNextOf(g,loop,step);
  const first=g.first,cyc=g.loop||g.first,type=drill.mode==='type';
@@ -6807,17 +6867,18 @@ function drillPanel(g,loop,step){
  let body='';
  if(type){
   const atoms=drillStep(g,loop,step);
+  const activeKey=k=>atoms[drill.pos]?.k.split('|').includes(k)?' data-current="yes"':'';
   body='<div class="drAtoms" aria-label="這一段要按的鍵">'+(atoms.length?atoms.map((a,i)=>drillChip(a,i<drill.pos?'done':i===drill.pos?'now':'')).join(''):'<span class="hint">這一段沒有按鍵，按 → 繼續。</span>')+'</div>'+
-  '<div class="drPad" role="group" aria-label="螢幕按鍵">'+['A','Z','E','R','Q','閃','跳','F'].map(k=>'<button type="button" data-drkey="'+k+'"><kbd>'+drillCap[k]+'</kbd><small>'+drillName[k]+(k==='Z'?'（Z）':'')+'</small></button>').join('')+
-  g.members.map((m,i)=>'<button type="button" class="slot" data-drkey="S'+(i+1)+'"><kbd>'+(i+1)+'</kbd><small>'+esc(m)+'</small></button>').join('')+'</div>'+
+  '<div class="drPad" role="group" aria-label="螢幕按鍵">'+['A','Z','E','R','Q','閃','跳','F'].map(k=>'<button type="button" data-drkey="'+k+'"'+activeKey(k)+'><kbd>'+drillCap[k]+'</kbd><small>'+drillName[k]+(k==='Z'?'（Z）':'')+'</small></button>').join('')+
+  g.members.map((m,i)=>'<button type="button" class="slot" data-drkey="S'+(i+1)+'"'+activeKey("S"+(i+1))+'><kbd>'+(i+1)+'</kbd><small>'+esc(m)+'</small></button>').join('')+'</div>'+
   '<div class="drStats"><span>命中率 <b>'+drillAcc(drill.hits||0,drill.errs)+'</b></span><span>失誤 <b>'+drill.lapErrs+'</b>（累計 '+drill.errs+'）</span><span>啟動 <b>'+drillSec(drill.boot)+'</b></span><span>上一圈 <b>'+drillSec(drill.last)+'</b></span><span>最佳 <b>'+drillSec(drill.best)+'</b></span></div>'+
   ((drill.hist||[]).length?'<ol class="drHist" aria-label="最近幾圈">'+drill.hist.map(h=>'<li><b>第 '+h.n+' 圈</b> '+drillSec(h.t)+' · 失誤 '+h.e+' · 命中 '+h.a+'</li>').join('')+'</ol>':'')+
   '<p class="drMsg" aria-live="assertive">'+esc(drill.msg)+'</p>'+
-  '<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊</b><small>在這個練習框的空白處點都算，點按鈕不算；鍵盤 A 是移動，不會計入也不扣分。手機請用上方按鍵。</small><small>網頁只能在這個頁面內跟打。全螢幕遊戲裡要看提示，按上方「🎮 遊戲內練」交給 Windows 桌面練軸器。</small></div>';
+  '<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊</b><small>在這個練習框的空白處點都算，點按鈕不算；鍵盤 A 是移動，不會計入也不扣分。手機請用上方按鍵。</small><small>網頁只能在這個頁面內跟打。遊戲中要看提示，按上方「🎮 遊戲內練」看 Windows 桌面練軸器用法。</small></div>';
  }
  return '<section class="drill'+(type?' typing':'')+'" id="drill" aria-label="練習模式">'+
- '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看步驟</button><button type="button" data-drmode="type" aria-pressed="'+type+'">按鍵跟打</button></div><div class="drTools">'+(type?'':'<label class="drAutoL">自動前進 <select id="drAuto" aria-label="自動前進間隔">'+[[0,'關'],[1000,'1 秒'],[1500,'1.5 秒'],[2000,'2 秒'],[3000,'3 秒'],[5000,'5 秒']].map(([v,t])=>'<option value="'+v+'"'+(drillAuto===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(drillAuto?'<button type="button" class="plain" id="drPause" aria-pressed="'+drillPaused+'">'+(drillPaused?'▶ 繼續':'⏸ 暫停')+'</button>':''))+'<button type="button" class="plain" id="drGame" title="送到 Windows 桌面練軸器，全螢幕遊戲裡也看得到、按遊戲鍵就跳下一步">🎮 遊戲內練</button><button type="button" class="plain" id="drMini">'+(drillPip?'關閉浮窗':document.body.classList.contains('drillMini')?'離開迷你':'▣ 迷你浮窗')+'</button><button type="button" class="plain" id="drRestart">↺ 從頭</button><button type="button" class="plain" id="drFocus" aria-pressed="'+document.body.classList.contains('drillFocus')+'">'+(document.body.classList.contains('drillFocus')?'離開專注':'專注模式')+'</button></div><span class="drLap">'+(loop?'循環第 '+(drill.laps+1)+' 圈':'啟動段')+'</span></div>'+dots+
- '<div class="drNow" aria-live="polite"><img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>'+(loop?'循環軸':'啟動軸')+' '+(step+1)+' / '+rows.length+'</small><h4>'+esc(n)+'</h4><div class="drKeys">'+caps+'</div><p>'+esc(act)+'</p><em>'+esc(swap)+'</em></div></div>'+
+ '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看步驟</button><button type="button" data-drmode="type" aria-pressed="'+type+'">按鍵跟打</button></div><div class="drTools">'+(type?'':'<label class="drAutoL">自動前進 <select id="drAuto" aria-label="自動前進間隔">'+[[0,'關'],[1000,'1 秒'],[1500,'1.5 秒'],[2000,'2 秒'],[3000,'3 秒'],[5000,'5 秒']].map(([v,t])=>'<option value="'+v+'"'+(drillAuto===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(drillAuto?'<button type="button" class="plain" id="drPause" aria-pressed="'+drillPaused+'">'+(drillPaused?'▶ 繼續':'⏸ 暫停')+'</button>':''))+'<button type="button" class="plain" id="drGame" title="Windows 桌面練軸器：免登入，全螢幕遊戲裡也看得到提示">🎮 遊戲內練</button><button type="button" class="plain" id="drMini">'+(drillPip?'關閉浮窗':document.body.classList.contains('drillMini')?'離開迷你':'▣ 迷你浮窗')+'</button><button type="button" class="plain" id="drRestart">↺ 從頭</button><button type="button" class="plain" id="drFocus" aria-pressed="'+document.body.classList.contains('drillFocus')+'">'+(document.body.classList.contains('drillFocus')?'離開專注':'專注模式')+'</button></div><span class="drLap">'+(loop?'循環第 '+(drill.laps+1)+' 圈':'啟動段')+'</span></div>'+dots+
+ '<div class="drNow" aria-live="polite"><img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>'+(loop?'循環軸':'啟動軸')+' '+(step+1)+' / '+rows.length+'</small><h4>'+esc(n)+'</h4><div class="drKeys">'+caps+'</div><p>'+esc(act)+'</p><em>'+esc(swap)+'</em></div></div>'+drillCue(g,loop,step,type)+
  body+
  '<div class="drNext"><span>接著</span><img alt="" src="'+iconOf(nx.row[0])+'"><b>'+esc(nx.row[0])+'</b><small>'+esc(nextTxt)+(nx.wrap?'　↻ '+(loop?'下一圈':'進入循環'):'')+'</small></div>'+
  '<div class="drNav"><button type="button" class="btn" id="drPrev" '+(!loop&&step===0?'disabled':'')+'>‹ 上一步</button><button type="button" class="btn primary" id="drGo">'+(nx.wrap?(loop?'下一圈 ↻':'進入循環 ↻'):'下一步 ›')+'</button></div>'+
@@ -6907,12 +6968,12 @@ document.addEventListener('pointerdown',e=>{
  if(!zone||e.target.closest('button,a,input,select,textarea,summary,label,[role="button"],[data-node],[contenteditable="true"]'))return;
  e.preventDefault();
  if(drillPtr)clearTimeout(drillPtr.timer);
- drillPtr={id:e.pointerId,t:performance.now(),timer:setTimeout(()=>{$('drill')?.classList.add('holding')},drillHoldMs)};
+ drillPtr={zone,id:e.pointerId,t:performance.now(),timer:setTimeout(()=>{$('drill')?.classList.add('holding')},drillHoldMs)};
 });
 const drillEnd=(e,cancel)=>{
  if(!drillPtr||e.pointerId!==drillPtr.id)return;
  const p=drillPtr;drillPtr=null;clearTimeout(p.timer);$('drill')?.classList.remove('holding');
- if(cancel||e.button!==0||!drillLive())return;
+ if(cancel||e.button!==0||!drillLive()||p.zone!==$("drill"))return;
  drillInput(performance.now()-p.t>=drillHoldMs?'Z':'A');
 };
 document.addEventListener('pointerup',e=>drillEnd(e,false));
@@ -7015,11 +7076,46 @@ function drillPipRender(){
  try{drillPip.document.body.innerHTML=drillMiniHtml(true)}catch{drillPip=null}
 }
 // 遊戲內練：網頁收不到遊戲裡的按鍵，把目前練的整套軸（含自訂、改過的）用剪貼簿交給桌面練軸器（軸提示.pyw 看到「鳴潮練軸:」就換成這套）
-async function drillGame(){
- const g=axisView(currentGuide);if(!g)return;
+// v3.3 改成免登入操作小視窗；只顯示「已複製」，網頁無法得知桌面版是否收到
+function drillGame(){
+ const g=currentGuide&&axisView(currentGuide);if(!g)return;
  const rows=r=>(r||[]).map(x=>[x[0],x[3],!!x[4]]);
- try{await navigator.clipboard.writeText('鳴潮練軸:'+JSON.stringify({members:g.members,title:g.title,tip:g.tip||'',first:rows(g.first),loop:rows(g.loop)}));notify('已交給桌面練軸器：切回遊戲（全螢幕也可以）就會顯示這隊，按對自動跳下一步。F7 隱藏、F8 從頭、F9 換軸。')}
- catch{notify('複製失敗：請允許這個網頁使用剪貼簿再按一次。')}
+ let dlg=$('drGameDlg');
+ if(!dlg){
+  dlg=document.createElement('dialog');dlg.id='drGameDlg';dlg.setAttribute('aria-labelledby','dgTitle');
+  dlg.innerHTML='<div class="dgBox"><div class="dgHead"><h3 id="dgTitle">🎮 在遊戲裡練這套軸</h3><button type="button" class="btn close" data-dg="close" aria-label="關閉">×</button></div>'+
+  '<p class="dgSub">免登入、免安裝。Windows 桌面練軸器會把提示疊在遊戲上，全螢幕也看得到。</p>'+
+  '<p class="dgHelp">電腦版練習提示不會代打。可選動作會略過，特殊動作完成後按 F 確認。建議使用無邊框視窗。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://wuwa-toolbox.netlify.app/WuWaTrainer-v33.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
+  '<li><b>完整解壓縮</b>，打開資料夾裡的 <kbd>WuWaTrainer.exe</kbd><small>只需下載一次。已開啟可直接從第 3 步開始。</small></li>'+
+  '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">📋 複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button></span></li>'+
+  '<li><b>在桌面版按「匯入網站軸」</b></li><li><b>切回遊戲</b>開始練。一般換人可直接切，變奏請先等協奏滿。</li></ol>'+
+  '<p class="dgMsg" role="status" aria-live="polite"></p>'+
+  '<div class="dgManual" hidden><small>自動複製失敗，請全選下面文字手動複製（Ctrl+A、Ctrl+C）：</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('click',async e=>{
+   if(e.target===dlg){dlg.close();return}
+   const b=e.target.closest('[data-dg]');if(!b)return;
+   const msg=dlg.querySelector('.dgMsg'),man=dlg.querySelector('.dgManual'),ta=man.querySelector('textarea');
+   if(b.dataset.dg==='close')dlg.close();
+   else if(b.dataset.dg==='copy'){
+    const txt=dlg._copy;
+    try{await navigator.clipboard.writeText(txt);man.hidden=true;msg.className='dgMsg ok';msg.textContent='✓ 已複製「'+dlg._title+'」。到桌面版按「匯入網站軸」；有沒有收到請看桌面版畫面。'}
+    catch{ta.value=txt;man.hidden=false;msg.className='dgMsg bad';msg.textContent='複製失敗，請用下面的文字手動複製。';ta.focus();ta.select()}
+   }else if(b.dataset.dg==='save'){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dlg._txt],{type:'text/plain;charset=utf-8'}));a.download='鳴潮練軸-'+String(dlg._title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)+'.txt';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    msg.className='dgMsg ok';msg.textContent='已另存 TXT，桌面版匯入失敗時可改用這個檔。';
+   }
+  });
+  // 關閉後恢復自動前進計時（開著時計時器會跳過），不重繪、不改跟打進度
+  dlg.addEventListener('close',()=>{if(stepIndex>=0&&currentGuide)drillSchedule(stepIndex)});
+ }
+ let desk;try{desk=buildDesktopAxis(g)}catch{notify('請先確認配隊中的三位角色，再試一次。');return}
+ dlg._copy='鳴潮練軸:'+JSON.stringify({members:g.members,title:g.title,tip:g.tip||'',first:rows(g.first),loop:rows(g.loop),desktop:desk});
+ dlg._txt=typeof desk==='string'?desk:JSON.stringify(desk,null,1);
+ dlg._title=g.members.join(' / ');
+ dlg.querySelector('.dgMsg').textContent='';dlg.querySelector('.dgMsg').className='dgMsg';dlg.querySelector('.dgManual').hidden=true;
+ if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();dlg.scrollTop=0}
 }
 function drillPipClose(){if(drillPip){const w=drillPip;drillPip=null;try{w.close()}catch{}}}
 async function drillMiniToggle(){
