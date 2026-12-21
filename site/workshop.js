@@ -1,8 +1,8 @@
 (()=>{
 'use strict'
-const D=window.WuCatalog,H=D.heroes,W=D.weapons,A=D.ach,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={build:'角色養成',bag:'我的角色庫',match:'配隊與抽取',mats:'材料計算',mob:'聲骸套裝',ach:'成就星聲',scan:'截圖健檢'},TIP={build:'選一位角色，照 1～5 步看技能、聲骸、武器、隊友怎麼配，再檢查面板夠不夠。',bag:'勾選你擁有的角色和武器，配隊和抽卡建議會用這份名單。',match:'用你擁有的角色找能組的隊伍，也能排深塔三隊、看抽誰最划算。',mats:'選角色和目標等級，算出還缺多少突破與技能材料。',mob:'查每個聲骸套裝的效果，以及哪些聲骸屬於這個套裝。',ach:'勾選完成的成就，計算還能領多少星聲。',scan:'上傳遊戲截圖，自動讀出聲骸或面板數值並評分。'}
+const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={build:'角色養成',bag:'我的角色庫',match:'配隊與抽取',mats:'材料計算',scan:'截圖健檢'},TIP={build:'選一位角色，照 1～5 步看技能、聲骸、武器、隊友怎麼配，再檢查面板夠不夠。',bag:'勾選你擁有的角色和武器，配隊和抽卡建議會用這份名單。',match:'用你擁有的角色找能組的隊伍，也能排深塔三隊、看抽誰最划算。',mats:'選角色和目標等級，算出還缺多少突破與技能材料。',scan:'上傳遊戲截圖，自動讀出聲骸或面板數值並評分。'}
 const sv='https://mc.appfeng.com/',link=(p,t)=>guideLink(sv+p,t),entries=Object.entries,own=(o,k)=>!!o&&Object.hasOwn(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},clamp=(n,max=99999999)=>Math.max(0,Math.min(max,+n||0)),head=(n,sz=43)=>iconOf(n)?`<img width="${sz}" height="${sz}" src="${iconOf(n)}" loading="lazy" alt="">`:'',option=(arr,v)=>arr.map((x,i)=>{let [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`}).join(''),select=(id,l,arr,v)=>`<label>${l}<select id="${id}">${option(arr,v)}</select></label>`,btn=(k,v,t,cl='')=>`<button class="lx-btn ${cl}" data-${k}="${esc(v)}">${t}</button>`,tab=(k,t=T[k])=>btn('lab',k,t,k===page?'hot':''),chips=(list)=>list.map(x=>`<span class="lx-tag">${esc(x)}</span>`).join(''),empty=t=>`<p class="lx-empty">${t}</p>`
-let page='build',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',gear='',achView='全部',achQuery='',mobQuery='',mc='',ms='',mr='',take=18,selected='',lastTeam=[],fromTeam=false
+let page='build',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',gear='',mc='',mr='',take=18,selected='',lastTeam=[],fromTeam=false
 const fields=['owned','arms','panels','items','track','levels','picked','eq','echoes','flags']
 function data(){
  const db=store.get('workshop',{});const raw=validWorkshop(db,accts)?obj(db?.[accts.cur]):{};p={...raw};for(const key of fields)p[key]=obj(p[key]);who=accts.cur
@@ -27,7 +27,7 @@ function render(){
  $('labTitle').textContent=T[page];$('labSub').textContent=TIP[page];document.title=T[page]+'｜鳴潮工具箱'
  $('labUser').innerHTML=`<a href="#tracker" title="在抽卡紀錄切換遊戲帳號">${acct()} ⇄</a>`
  $('labNav').innerHTML=Object.keys(T).map(k=>tab(k)).join('')
- root.innerHTML=({build,bag,match,mats,mob,ach,scan})[page]()
+ root.innerHTML=({build,bag,match,mats,scan})[page]()
  if(page==='scan')showScan()
 }
 function go(k){
@@ -46,18 +46,14 @@ function crew(){
 }
 new MutationObserver(crew).observe($('guideShell'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
 function home(){
- $('labHome').innerHTML=`<div class="lx-row"><h2>養成與實戰</h2><small>${acct()} · 已持有 ${roster.filter(has).length} 位</small></div><div class="lx-home">${entries(T).map(([k,t],i)=>`<button data-lab="${k}"><span>${t}</span><small>${['技能、聲骸、武器怎麼配','勾選你有的角色','用手上角色找隊伍','升級還缺多少材料','查套裝效果','3.8 · '+A.filter(x=>p.track[x[0]]===2).length+'/26','上傳截圖自動評分'][i]}</small></button>`).join('')}</div>`
+ $('labHome').innerHTML=`<div class="lx-row"><h2>養成與實戰</h2><small>${acct()} · 已持有 ${roster.filter(has).length} 位</small></div><div class="lx-home">${entries(T).map(([k,t],i)=>`<button data-lab="${k}"><span>${t}</span><small>${['技能、聲骸、武器怎麼配','勾選你有的角色','用手上角色找隊伍','升級還缺多少材料','上傳截圖自動評分'][i]}</small></button>`).join('')}</div>`
 }
 $('labMenu').innerHTML=entries(T).map(([k,t])=>`<button class="way" data-lab="${k}">${t}</button>`).join('')
 $('v-teams').querySelector('.sub').insertAdjacentHTML('afterend','<div class="lab lx-row lx-short">'+tab('match','依持有角色配隊')+tab('bag','管理角色庫')+tab('build','養成攻略')+'</div>')
-for(let [v,k,l] of [['characters','bag','我的角色庫'],['characters','build','角色養成與排行'],['weapons','mats','突破材料'],['echo-score','scan','貼圖評分與五件比較'],['echo-odds','mob','查聲骸與套裝'],['tierlist','bag','查看養成排行']]){
+for(let [v,k,l] of [['characters','bag','我的角色庫'],['characters','build','角色養成與排行'],['weapons','mats','突破材料'],['echo-score','scan','貼圖評分與五件比較'],['tierlist','bag','查看養成排行']]){
  $('v-'+v).querySelector('h1').insertAdjacentHTML('afterend',`<button class="lx-btn" data-lab="${k}">${l} ↗</button>`)
 }
-$('futureOutput').insertAdjacentHTML('beforebegin','<div class="lab" id="achSummary"></div>')
-function pending(){return A.reduce((s,a)=>s+(p.track[a[0]]===1?a[2]:0),0)}
-window.wuReward=()=>who===accts.cur&&p.flags.count===true?pending():0
 function stars(){
- $('achSummary').innerHTML=`<div class="lx-line">3.8 成就 · 待領 ${pending()} 星聲 ${window.wuReward()?'（已列入預估）':''} ${tab('ach','設定')}</div>`
  refreshPlan()
 }
 window.wuChanged=()=>{if(who!==accts.cur){data();selected='';gear='';slot=0;scanDraft=null}home();stars();if(location.hash==='#workshop')render()}
@@ -301,23 +297,6 @@ function mats(){
  ${matSource()}<small>估計：遊戲內的培養計畫會依突破階段分段使用經驗材料，最高階的數量可能比這裡多 1～2 個。</small>`
 }
 
-// 聲骸套裝（只列合鳴套裝，不列怪物）：順序照遊戲內【合鳴圖鑑】預設排序（新→舊）；版本依官方版本更新公告。資料裡出現、清單尚未收錄的新套裝一律排在最上面。
-const SONATA=[['3.7',['茜染懷想之花','鏡影流電之瞬','銜夢照世之心']],['3.5',['冥途夜行之燈','清邪蕩煞之心','羽落空塵之歌']],['3.4',['碎夢亡鬼之魘']],['3.3',['剪心輯夢之影','雪落無聲之願']],['3.1',['聽喚語義之願','斑駁粉飾之沫','長路啟航之星']],['3.0',['流金溯真之式','星構尋輝之環','逆光躍彩之約']],['2.8',['命理崩毀之弦']],['2.7',['焚羽獵魔之影']],['2.6',['息界同調之律','榮鬥鑄鋒之冠']],['2.5',['失序彼岸之夢']],['2.4',['奔狼燎原之焰','願戴榮光之旅']],['2.3',['流雲逝盡之空']],['2.0',['無懼浪濤之勇','高天共奏之曲','幽夜隱匿之帷','此間永駐之光','凌冽決斷之心']],['1.0',['不絕餘音','輕雲出月','隱世回光','沉日劫明','浮星祛暗','嘯谷長風','徹空冥雷','熔山裂谷','凝夜白霜']]]
-const PIECES={'碎夢亡鬼之魘':'1 件套','命理崩毀之弦':'3 件套','焚羽獵魔之影':'3 件套','榮鬥鑄鋒之冠':'3 件套','息界同調之律':'3 件套','失序彼岸之夢':'3 件套'}
-const sonataList=()=>{const known=new Set(D.mob.flatMap(x=>x.sets)),out=SONATA.flatMap(([v,a])=>a.map(n=>({n,v})));const fresh=[...known].filter(n=>!out.some(x=>x.n===n)).map(n=>({n,v:''}));return [...fresh,...out]}
-const sonataFans=n=>roster.filter(h=>H[h]&&(H[h].suits||[]).includes(n))
-function mob(){
- return `<div class="lx-row"><label>套裝或角色<input id="lx-mq" value="${esc(mobQuery)}" placeholder="例如 輕雲、守岸人"></label>${select('lx-set','合鳴套裝',[['','全部'],...sonataList().map(x=>x.n)],ms)}</div><div id="lx-mobs">${mobs()}</div>`
-}
-function mobs(){
- const all=sonataList(),q=mobQuery.trim(),rows=all.filter(x=>(!ms||x.n===ms)&&(!q||(x.n+sonataFans(x.n).join(' ')).includes(q)))
- return `<p class="lx-line">${rows.length} / ${all.length} 套合鳴 · 照遊戲內合鳴圖鑑順序（新→舊）· ${link('echo','套裝效果')}</p><div class="lx-list">${rows.slice(0,take).map(x=>{const fans=sonataFans(x.n);return `<div class="lx-card"><div class="lx-row"><b>${esc(x.n)}</b><span class="lx-tag">${x.v?x.v+' 版本':'最新'}</span></div>${PIECES[x.n]?`<p>${PIECES[x.n]}</p>`:''}<p>${fans.length?'推薦角色：'+fans.map(h=>`<button class="lx-link" data-build="${esc(h)}">${esc(h)}</button>`).join('、'):'目前沒有角色以此為推薦套裝'}</p></div>`}).join('')}</div>${rows.length>take?btn('more','mob','再看 18 套'):rows.length?'':empty('請試其他關鍵字或清除篩選。')}`
-}
-function ach(){
- let done=A.filter(x=>p.track[x[0]]===2),paid=done.reduce((s,a)=>s+a[2],0)
- return `<div class="lx-card"><div class="lx-row"><h2>3.8　已領 ${done.length} / ${A.length}</h2><b>${paid} / 170 星聲</b></div><div class="lx-bar"><i style="width:${paid/1.7}%"></i></div><p>未完成 ${170-paid-pending()}　·　待領 ${pending()} 星聲</p><label class="lx-check"><input id="lx-future" type="checkbox" ${p.flags.count===true?'checked':''}>將待領星聲算進首頁預期收入</label><small>改成已領後會移出預估，不會變更你的現有星聲。部分成就有活動期限。${link('achievement?v=3.8','3.8 成就來源')}</small></div><div class="lx-row">${select('lx-af','篩選',['全部','未完成','待領','已領','隱藏'],achView)}<label>搜尋<input id="lx-aq" value="${esc(achQuery)}" placeholder="成就或達成條件"></label><a href="#home">查保底缺口 ↗</a></div><div id="lx-achlist">${achRows()}</div>`
-}
-function achRows(){return A.filter(([i,t,v,g,h,c])=>(achView==='全部'||achView==='隱藏'&&h||['未完成','待領','已領'][p.track[i]||0]===achView)&&(t+g+c).includes(achQuery.trim())).map(([i,t,v,g,h,c])=>`<div class="lx-ach"><b>✦ ${v}</b><div><strong>${t}</strong>${h?' · 隱藏':''}<small>${g}　${c}</small></div><select aria-label="${t}" data-ach="${i}">${option([[0,'未完成'],[1,'待領'],[2,'已領']],p.track[i]||0)}</select></div>`).join('')||empty('沒有符合的成就。')}
 
 
 let scanDraft=null,run=0,scanMode='echo'
@@ -388,16 +367,13 @@ function narrow(id,s){let el=$(id);if(el)el.innerHTML=s}
 root.addEventListener('input',e=>{
  let b=e.target,d=b.dataset
  if(b.id==='lx-bq'){bagFilter=b.value;narrow('lx-bags',bagItems())}
- if(b.id==='lx-aq'){achQuery=b.value;narrow('lx-achlist',achRows())}
- if(b.id==='lx-mq'){mobQuery=b.value;take=18;narrow('lx-mobs',mobs())}
  if(d.stat){let v=clamp(b.value,999999);p.panels[n]={...obj(p.panels[n]),[d.stat]:v};save();b.nextElementSibling.innerHTML=rowStatus(v,statTargets(O[n],H[n])[d.stat],d.stat)}
  if(d.item){let qty=+d.qty,v=clamp(b.value);p.items[d.item]=v;save();b.nextElementSibling.textContent=qty<=v?'已備齊':'缺 '+num(qty-v)}
 })
 root.addEventListener('change',e=>{
  let b=e.target,d=b.dataset,v=b.value,id=b.id
  if(d.chain){p.owned[d.chain]=clamp(v,6);save();return}
- if(d.ach){p.track[d.ach]=+v;save();stars()}
- else if(id==='lx-hero'){n=v;gear='';slot=0}
+ if(id==='lx-hero'){n=v;gear='';slot=0}
  else if(id==='lx-bag')bagType=v
  else if(id==='lx-mf'){mf=v;take=18}
  else if(id==='lx-find'){needle=v;take=18}
@@ -406,11 +382,8 @@ root.addEventListener('change',e=>{
  else if(id==='lx-inc'){p.flags.weapon=b.checked;save()}
  else if(id.startsWith('lv-')){let l={...obj(p.levels[n]),[id.slice(3)]:+v};p.levels[n]=l;save()}
  else if(d.re){}
- else if(id==='lx-af')achView=v
- else if(id==='lx-future'){p.flags.count=b.checked;save();stars()}
  else if(id==='lx-cost'){mc=v;take=18}
  else if(id==='lx-res'){mr=v;take=18}
- else if(id==='lx-set'){ms=v;take=18}
  else if(id==='lx-kind'){scanDraft=null;run++;review();return}
  else if(id==='lx-focus'){p.flags.focus=v;save();$('lx-scores').innerHTML=results();return}
  else return
@@ -430,8 +403,7 @@ document.addEventListener('click',e=>{
  else if(d.own){const x=d.own;if(has(x)){p.eq[x]=chain(x);delete p.owned[x]}else p.owned[x]=clamp(p.eq[x],6);save();render()}
  else if(d.arm){p.arms[d.arm]=!owned(d.arm);save();render()}
  else if(d.find||d.need){mf=d.need?'只差一位':'全部';needle=d.find||d.need;take=18;go('match')}
- else if(d.set){ms=d.set;mc=mr=mobQuery='';take=18;go('mob')}
- else if(d.more){take+=18;if(d.more==='mob')narrow('lx-mobs',mobs());else narrow('lx-matches',matches())}
+ else if(d.more){take+=18;narrow('lx-matches',matches())}
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
  else if(d.slot!==undefined){slot=+d.slot;scanDraft=null;run++;$('lx-kind').value='echo';review();$('lx-scores').innerHTML=results()}
  else if(d.record)record()
