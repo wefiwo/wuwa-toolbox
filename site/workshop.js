@@ -192,7 +192,8 @@ const states=max=>{const s=[[1,0]];CAPS.filter(c=>c<max).forEach((c,k)=>s.push([
 const capOf=(r,max)=>CAPS[r]&&CAPS[r]<max?CAPS[r]:max
 const stLabel=(s,max)=>s.map(([lv,r])=>`Lv.${lv} / ${capOf(r,max)}`)
 const bagOf=k=>clamp(p.items[k])
-const wepMax=q=>q>=3?90:70,wRate=()=>M.weapExpItems[0][2]/M.weapExpItems[0][1]
+// 武器升級貝幣：依使用者提供的數據，五星武器 1→90 合計 1,421,200（突破 330,000＋升級 1,091,200）；其他等級區間與星級依同一比例換算。
+const wepMax=q=>q>=3?90:70,wRate=()=>1091200/2692400
 function matPlan(name,o={}){
  // o: s0,s1 角色狀態；wep,w0,w1 武器；a[5],b[5] 技能；i0,i1 固有；n0,n1 屬性節點
  const c=M.chars[name];if(!c)return null
@@ -271,7 +272,7 @@ function overview(fold){
  <p class="lx-total">合計貝幣 <b>${num(tot)}</b><span>角色 ${num(cr.role)}（突破 ${num(pl.credit.role)}＋升級 ${num(re.credit)}）· 技能 ${num(cr.skill)}${w?` · 武器 ${num(cr.weapon)}（突破 ${num(pl.credit.weapon)}＋升級 ${num(we.credit)}）`:''}</span></p>
  ${fold?'':`<div class="lx-row">${tab('mats','依我的進度和背包計算還缺多少 →')}</div>`}${matSource()}${fold?'</details>':'</div>'}`
 }
-const matSource=()=>`<small>數量依遊戲 4.0 版資料表計算（角色突破、技能、屬性加成、武器突破與升級經驗），名稱用官方繁中；升級貝幣比例與各攻略站公開總量相符，例如${guideLink('https://www.enjoygm.com/zh-TW/blog/wuthering-waves/hsin-materials','心月狐全養成 4,460,260 貝幣')}。</small>`
+const matSource=()=>`<small>材料數量依遊戲 4.0 版資料表計算，名稱用官方繁中。武器升級貝幣採用五星武器 1→90 合計 1,421,200（突破 330,000＋升級 1,091,200）；其他區間與星級依同一比例換算（假設）。</small>`
 function mats(){
  if(!M||!M.chars[n])return pickHero()+empty('這位共鳴者的養成材料還沒收錄。')
  const o=levelOpts(),pl=matPlan(n,o),c=M.chars[n],w=o.wep;pl.wep=w
