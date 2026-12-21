@@ -1,0 +1,4 @@
+# Netlify：直接發布 site 資料夾，不需要建置指令。
+[build]
+  publish = "site"
+  command = ""

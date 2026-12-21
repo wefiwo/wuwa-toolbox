@@ -1,0 +1,704 @@
+<!doctype html><html lang="zh-Hant" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>鳴潮工具箱</title><meta name="claude:search" content="鳴潮玩家用的繁體中文工具箱，深色介面。可計算抽卡最壞保底缺口與機率、記錄五星抽卡、為聲骸副詞條評分、組三人隊伍、排節奏榜，並查詢角色與武器譯名。">
+
+
+
+
+
+<style>
+/* 版面：左側圖示導覽列（手機改為頂部橫列）＋右側內容；首頁是分區工具卡，其餘每個工具一個視圖。
+   色調：深靛夜底、霧紫字、星聲金標數字、潮汐青標互動。淺色主題為霧白底同色系。 */
+:root {
+  --bg: #12101b; --rail: #0c0a13; --surface: #1b1828; --raise: #242036; --line: #2e2943;
+  --fg: #ece8f6; --muted: #9a93b3; --accent: #e8b75a; --accent-ink: #1d1404; --tide: #7fd6d0; --pick: #a68cff;
+  --glacio: #7cc0ee; --fusion: #f08a6c; --electro: #b99af0; --aero: #6fd3a5; --spectro: #e6c75a; --havoc: #ec84b8;
+  --good: #6fd3a5; --warn: #e8b75a; --bad: #f0846c;
+  --display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.65; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--rail); }
+a { color: var(--tide); }
+:focus-visible { outline: 2px solid var(--pick); outline-offset: 2px; }
+button { font: inherit; color: inherit; }
+
+/* 左側導覽列 */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 共用 */
+.view[hidden] { display: none; }
+.crumb { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.crumb a { color: var(--muted); }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(30px, 4.6vw, 44px); line-height: 1.15; margin: 0 0 6px; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 900; font-size: 22px; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0 0 22px; max-width: 68ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.row2 { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+.field { display: grid; gap: 4px; margin-bottom: 14px; }
+.field > label, .lbl { font-size: 13px; font-weight: 700; }
+.hint { font-size: 12px; color: var(--muted); }
+input[type=number], input[type=text], input[type=search], input[type=date], select, textarea { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
+input[type=number] { font-family: var(--mono); }
+textarea { font-family: var(--mono); font-size: 12px; min-height: 90px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { flex: 1; padding: 7px 8px; border: 0; background: var(--bg); cursor: pointer; }
+.seg button[aria-pressed=true] { background: var(--pick); color: #fff; font-weight: 700; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; font-weight: 500; }
+.btn:hover { border-color: var(--pick); }
+.btn.primary { background: var(--pick); border-color: var(--pick); color: #fff; }
+.btn.danger { color: var(--bad); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.chip[aria-pressed=true] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--el, var(--muted)); margin-right: 6px; vertical-align: 1px; }
+.filters { display: grid; gap: 10px; margin-bottom: 16px; }
+.count { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.empty { color: var(--muted); padding: 18px 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { background: var(--raise); font-size: 12px; letter-spacing: .06em; color: var(--muted); font-weight: 500; white-space: nowrap; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.stat-row { display: flex; flex-wrap: wrap; gap: 14px 30px; }
+.stat { display: grid; gap: 0; }
+.stat span { font-size: 12px; color: var(--muted); }
+.stat b { font-family: var(--mono); font-size: 22px; font-variant-numeric: tabular-nums; }
+.big { font-family: var(--mono); font-weight: 600; font-size: clamp(42px, 7vw, 64px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+/* 首頁 */
+.hero { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background:
+  radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--pick) 28%, transparent), transparent 60%),
+  radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--tide) 18%, transparent), transparent 60%), var(--surface);
+  padding: 34px 30px; margin-bottom: 18px; }
+.hero h1 { font-size: clamp(38px, 7vw, 68px); }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero canvas { position: absolute; inset: auto 0 0 0; width: 100%; height: 90px; opacity: .55; pointer-events: none; }
+.hero p { position: relative; color: var(--muted); max-width: 52ch; margin: 0; }
+.vers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 30px; }
+.ver { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.ver span { font-size: 12px; color: var(--muted); }
+.ver b { display: block; font-family: var(--mono); font-size: 26px; color: var(--pick); }
+.ver.alt b { color: var(--accent); }
+.shelf { margin-bottom: 30px; }
+.shelf-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.shelf-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.shelf-head h2 { font-size: 15px; letter-spacing: .12em; font-family: var(--body); font-weight: 700; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.tile { display: grid; gap: 4px; text-decoration: none; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; min-height: 108px; transition: border-color .15s, transform .15s; }
+.tile:hover { border-color: var(--pick); transform: translateY(-2px); }
+.tile .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; color: var(--pick); }
+.tile b { font-family: var(--display); font-size: 20px; font-weight: 900; }
+.tile span { font-size: 13px; color: var(--muted); }
+.faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.faq summary { cursor: pointer; font-weight: 700; }
+.faq p { color: var(--muted); margin: 8px 0 0; max-width: 72ch; }
+
+/* 角色 / 武器卡 */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; position: relative; overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--el, var(--line)); }
+.card .zh { font-family: var(--display); font-weight: 900; font-size: 19px; line-height: 1.3; }
+.card .en { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.card .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 13px; }
+.card .el { color: var(--el); font-weight: 700; }
+.card button.mini { position: absolute; top: 8px; right: 8px; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; }
+
+/* 抽卡圖表 */
+.chart { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--muted); font-family: var(--mono); font-size: 11px; }
+.inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin: 6px 0 12px; }
+.inv .it { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.inv .it img { width: 24px; height: 24px; border-radius: 50%; background: var(--raise); }
+.inv .it span { flex: 1; min-width: 0; }
+.inv .it select { width: auto; padding: 3px 4px; font-size: 12px; }
+.inv .up { font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
+.inv .up[aria-pressed=true] { background: var(--pick); border-color: var(--pick); color: #fff; }
+.split { display: flex; height: 10px; background: var(--raise); border-radius: 5px; overflow: hidden; }
+.split i { display: block; height: 100%; }
+.acctbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.acctbar label { font-size: 13px; color: var(--muted); }
+.acctbar select, .acctbar input { width: auto; min-width: 140px; }
+.rk-best { color: var(--good); } .rk-worst { color: var(--bad); }
+.dist { display: grid; gap: 6px; margin-top: 16px; }
+.bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 58px; gap: 10px; align-items: center; font-size: 13px; }
+.track { height: 10px; background: var(--raise); border-radius: 5px; overflow: hidden; }
+.fill { height: 100%; background: var(--tide); }
+.fill.hit { background: var(--accent); }
+.pct { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 節奏榜 */
+.tiers { display: grid; gap: 6px; }
+.tier { display: grid; grid-template-columns: 70px minmax(0, 1fr); min-height: 64px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.tier .tl { display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 20px; color: #17131f; }
+.tier .slot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; align-content: flex-start; cursor: pointer; }
+.tier.target .slot { background: color-mix(in srgb, var(--pick) 12%, transparent); }
+.tok { font-size: 13px; padding: 4px 10px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); border-left: 3px solid var(--el); cursor: pointer; }
+.tok[aria-pressed=true] { outline: 2px solid var(--pick); }
+.pool { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border: 1px dashed var(--line); border-radius: 10px; min-height: 60px; margin-top: 12px; cursor: pointer; }
+
+/* 配隊 */
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .team { grid-template-columns: minmax(0, 1fr); } }
+.slotcard { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--raise); min-width: 0; }
+.saved { display: grid; gap: 8px; margin-top: 14px; }
+.saved .item { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+
+/* 聲骸 */
+.subrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 70px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.grade { font-family: var(--display); font-weight: 900; font-size: 64px; line-height: 1; }
+.meter { height: 12px; border-radius: 6px; background: var(--raise); overflow: hidden; margin: 10px 0 4px; }
+.meter > div { height: 100%; background: linear-gradient(90deg, var(--tide), var(--accent)); }
+.subgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+
+/* 圖片 */
+.card.pic { display: flex; gap: 12px; align-items: center; }
+.card.pic > div { min-width: 0; }
+.card.pic:has(.mini) { padding-top: 32px; }
+#c-grid, #w-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.ava { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--raise); border: 2px solid var(--el, var(--line)); flex: none; }
+.wicon { width: 60px; height: 60px; border-radius: 10px; object-fit: contain; background: var(--raise); flex: none; }
+.wicon.r5 { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 45%, var(--raise)), var(--raise)); }
+.tok img, .chip img.mini-ava { width: 22px; height: 22px; border-radius: 50%; vertical-align: middle; margin: -3px 6px -3px -4px; background: var(--raise); }
+.slotcard .ava { width: 64px; height: 64px; margin-bottom: 6px; }
+
+/* 抽卡紀錄 */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.tabs button[aria-pressed=true] { background: var(--pick); border-color: var(--pick); color: #fff; font-weight: 700; }
+.tabs button[aria-pressed=true] .hint { color: #fff; opacity: .8; }
+.banner { padding: 10px 14px; border-radius: 10px; border: 1px dashed var(--accent); color: var(--accent); margin-bottom: 14px; font-size: 14px; }
+.pitywrap { margin: 16px 0 6px; }
+.five-list { display: grid; gap: 6px; margin-top: 14px; }
+.five { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(60px, 1.2fr) 40px; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); }
+.five img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: var(--surface); }
+.five .nm { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.pbar { height: 8px; border-radius: 4px; background: var(--surface); overflow: hidden; }
+.pbar > div { height: 100%; }
+.steps { display: grid; gap: 12px; counter-reset: st; }
+.steps > li { list-style: none; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
+.steps > li::before { counter-increment: st; content: counter(st); width: 28px; height: 28px; border-radius: 50%; background: var(--pick); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.steps { padding: 0; margin: 0; }
+textarea.script { min-height: 150px; white-space: pre; }
+
+/* 聲骸機率 */
+.otable td select { min-width: 150px; }
+.formula { font-family: var(--mono); font-size: 13px; background: var(--raise); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+
+/* 累儲 */
+.ms { display: grid; gap: 4px; }
+.ms .m { display: grid; grid-template-columns: 22px 64px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 14px; color: var(--muted); }
+.ms .m.on { color: var(--fg); }
+.ms .m.on .ck { color: var(--good); }
+.ms .m.next { color: var(--accent); font-weight: 700; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.qty button { width: 30px; height: 30px; border: 0; background: var(--raise); cursor: pointer; font-weight: 700; }
+.qty span { min-width: 30px; text-align: center; font-family: var(--mono); }
+tr.sel td { background: color-mix(in srgb, var(--pick) 10%, transparent); }
+
+footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+footer p { margin: 4px 0; max-width: 80ch; }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+</style><link rel="stylesheet" href="design.css"><style>
+.acctPending body>*{visibility:hidden!important;pointer-events:none!important}.acctPending dialog[open]{display:none!important}
+.acctPending body::after{content:"正在確認帳號…";position:fixed;inset:45% 0 auto;text-align:center;color:#cfe2ff;font-size:16px}
+.acctBadge{margin-left:6px;padding:1px 7px;border-radius:9px;border:1px solid #3d5a7c;color:#a9d4ff;font-size:11px;line-height:1.5}
+.acctBox{border:1px solid #2f4667;border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#0f1b2d}
+.acctBox h3{margin:0 0 4px;font-size:15px;color:#ffda95}.acctBox p{margin:4px 0}.acctCheck{display:flex;gap:8px;align-items:center;margin:6px 0}
+</style><link rel="stylesheet" href="workshop.css"></head><body><header class="dock"><div class="wrap"><a href="#home" class="brand"><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 24Q12 28 19 8Q22 27 33 14Q23 38 2 24ZM8 30Q22 37 36 20"/><path d="M28 1L30 6L35 8L30 10L28 15L26 10L21 8L26 6Z" fill="currentColor" stroke="none"/></svg>鳴潮工具箱</a>
+<nav aria-label="常用工具"><a href="#home" class="way"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>抽卡規劃</a><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>抽卡紀錄</a><a href="#echo-score" class="way" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>聲骸評分</a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg>配隊工具</a><button class="way" id="all"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg>全部工具</button></nav>
+<button id="backup" class="way"><svg viewBox="0 0 24 24"><path d="M4 4H17L21 8V20H4ZM8 4V11H16V4M8 20V15H17V20"/></svg><span>資料管理</span><small id="gBadge" class="acctBadge">本機</small></button></div></header>
+<dialog id="directory"><div class="flex"><h2>全部工具</h2><button class="btn close" aria-label="關閉">×</button></div>
+<h3>養成與實戰</h3><div id="labMenu" class="ways"></div><h3>抽卡工具</h3><div class="ways"><a href="#home" class="way"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>抽卡規劃</a><a href="#gacha" class="way"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>機率試算</a><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>抽卡紀錄</a></div><h3>養成搭配</h3><div class="ways"><a href="#echo-score" class="way" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>聲骸評分</a><a href="#echo-odds" class="way"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/></svg>聲骸機率</a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg>配隊工具</a><a href="#tierlist" class="way"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg>節奏榜</a></div><h3>圖鑑查詢</h3><div class="ways"><a href="#characters" class="way"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>角色圖鑑</a><a href="#weapons" class="way"><svg viewBox="0 0 24 24"><path d="M14 4l6 0 0 6-10 10-6-6z"/><path d="M4 20l3-3"/></svg>武器圖鑑</a><a href="#terms" class="way"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>名詞對照</a><a href="#links" class="way"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2"/></svg>外部連結</a></div><h3>消費試算</h3><div class="ways"><a href="#topup" class="way"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l4 2M17 3h4v4"/></svg>歷史累儲</a><a href="#packs" class="way"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M12 8v12"/></svg>禮包比較</a></div></dialog>
+<dialog id="data"><div class="flex"><h2>資料管理</h2><button class="btn close" aria-label="關閉">×</button></div><section id="gBox" class="acctBox"><h3>Google 帳號同步</h3><p id="gStatus" role="status"></p><div class="btns" id="gBtns"></div><p class="hint">只會取得你的 Google 帳號 ID、名稱與 email，不會取得密碼；雲端資料只有你本人登入後能讀寫。不登入也能使用所有工具。</p></section><section id="acctBox" class="acctBox" hidden><h3>帳號記憶</h3><p id="acctStatus" role="status"></p><div class="btns" id="acctBtns"></div><details id="cloudBox" hidden><summary>私人雲端同步（選用）</summary><p class="hint">預設關閉。開啟後，你的帳號資料會複製到只有你本人能讀取的 Claude 私人空間，用來在其他裝置取回；不會放到公開區域，關閉後不再更新。訪客資料永遠只存在這個瀏覽器。</p><label class="acctCheck"><input type="checkbox" id="cloudOn"> 同步到我的私人雲端</label><p id="cloudSt" class="hint" role="status"></p></details></section><p>規劃、紀錄、聲骸、隊伍與排行儲存在目前瀏覽器；登入 Google 後會另外同步一份到你的雲端空間。沒有登入時，更換裝置或清除網站資料前請先下載備份。備份含帳號名稱及已匯入的 UID，請妥善保管。</p><div class="btns"><button id="exportAll" class="btn primary">下載完整備份</button><button id="loadAll" class="btn">從備份還原</button><input type="file" id="upload" hidden accept=".json"></div><details id="textBackup"><summary>複製備份文字或貼上還原</summary><p class="hint">在無法下載檔案的環境中使用。複製下面的完整備份文字並自行保存；還原時貼上後按「檢查備份」，再按「確認取代本機資料」。</p><div class="btns"><button type="button" id="copyAll" class="btn">複製完整備份</button></div><textarea id="backupText" readonly aria-label="完整備份文字" rows="4"></textarea><textarea id="restoreText" aria-label="貼上備份文字" rows="4" placeholder="在這裡貼上完整備份文字"></textarea><div class="btns"><button type="button" id="checkText" class="btn">檢查備份</button></div></details><p id="loadMsg" role="status"></p><button class="btn danger" hidden id="restore">確認取代本機資料</button><details id="legacyBox" hidden><summary>舊版資料取回與撤榜</summary><p class="hint">只給曾在舊版登入、開啟雲端同步或上過排行榜的使用者。按下按鈕才會以你的 Claude 身分讀取「你自己的」舊雲端資料；不會自動同步、不會上傳，也看不到別人的私人資料。</p><div class="btns"><button type="button" id="lgLoad" class="btn">讀取我的舊雲端資料</button><button type="button" id="lgExport" class="btn primary" hidden>下載舊雲端備份</button><button type="button" id="lgUnpub" class="btn danger" hidden>撤下我的舊排行榜資料</button></div><p id="lgSt" role="status"></p><textarea id="lgText" readonly rows="4" aria-label="舊雲端備份文字" hidden></textarea><p class="hint">下載的檔案可在上方「從備份還原」匯入，匯入前會再次確認。</p></details></dialog>
+<dialog id="axEditor" aria-labelledby="axEditTitle">
+<h2 id="axEditTitle"></h2>
+<p class="hint">一段填一位角色的連招。拖曳左邊的數字或按 ↑ ↓ 換順序。勾「變奏換人」代表這段結束要等協奏滿。</p>
+<div class="edFlex"><div class="seg"><button id="axFirst">啟動</button><button id="axLoop">循環</button></div><button id="axClone" class="plain"></button><button id="axUndo" class="plain">復原</button><button id="axRedo" class="plain">重做</button></div>
+<div class="edFlex" id="keyPad"><span>加按鍵</span><button data-key="A">A</button><button data-key="3A">3A</button><button data-key="E">E</button><button data-key="強E">強E</button><button data-key="R">R</button><button data-key="R2">R2</button><button data-key="Q">Q</button><button data-key="重擊">重擊</button><button data-key="閃">閃</button><button data-key="長按A">長按A</button></div>
+<div id="axRows"></div>
+<div class="edFoot"><div role="status" id="axErr"></div><div class="edFlex"><button class="btn" id="axAdd">＋ 加一段</button><button class="plain" id="axCancel">取消</button><button class="btn primary" id="axSave">儲存兩輪</button></div><small>存在這組隊員名下，會一起備份。可隨時切回原教學。</small></div>
+</dialog>
+<dialog id="axExportDlg" aria-label="排軸圖片"><div class="edFlex"><a class="btn primary" id="axPng">下載 PNG</a><a class="btn" id="axSvg">下載 SVG</a><button class="plain" id="axExportClose">關閉</button></div>
+<p class="hint">含啟動和循環。若無法下載，可直接儲存下方圖片。</p><img id="axPic" alt="兩輪排軸圖"></dialog>
+<dialog id="axCopyDlg" aria-label="複製排軸"><p>請複製已選取的兩輪文字軸。</p><textarea id="axClipboard" readonly rows="11" aria-label="兩輪文字軸"></textarea><button id="axCopyClose" class="btn">關閉</button></dialog>
+<dialog id="ask"><p id="askMsg"></p><div class="btns"><button type="button" class="btn" id="askNo">取消</button><button type="button" class="btn primary" id="askYes">確定</button></div></dialog><div role="status" id="notice" hidden></div><div id="fail" role="alert" hidden>無法儲存變更，請檢查瀏覽器儲存空間，並在離開前下載備份。</div>
+<main><section class="view" id="v-home">
+<div class="sky" id="versionHero">
+<div class="kline"><i></i><span id="releaseName">鳴潮</span></div>
+<h1>抽卡規劃</h1><p>手上的星聲跟抽數，夠不夠抽到目標？</p>
+<div class="news"><a id="eventLink" target="_blank" rel="noopener"></a><a id="nextLink" class="nextVersion" target="_blank" rel="noopener"></a></div></div>
+<a id="mobileGap" href="#home" role="button"></a><div class="plan">
+<div class="panel inputs"><div class="flex"><h2><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>我的資源</h2><select id="profile" aria-label="切換規劃帳號"></select><button type="button" class="plain" id="resetP">重設</button></div>
+<div class="seg" id="modes" role="group" aria-label="目標卡池"><button data-mode="char">限定角色</button><button data-mode="weap">限定武器</button><button data-mode="both">角色＋武器</button></div>
+<div class="fields"><label>現有星聲<input type="number" id="stars" min="0" max="9999999" inputmode="numeric" placeholder="0"></label><div id="cash" class="hint"></div></div>
+<div id="charFields" class="fields"><label>角色抽 <small>浮金波紋</small><input type="number" id="ct" min="0" max="9999" inputmode="numeric" placeholder="0"></label><label>角色池已墊幾抽<input type="number" id="cp" min="0" max="79" inputmode="numeric" placeholder="0"></label><label class="check"><input type="checkbox" id="guar">上次歪了，下次五星必出限定角色</label></div>
+<div id="weaponFields" class="fields"><label>武器抽 <small>鑄潮波紋</small><input type="number" id="wt" min="0" max="9999" inputmode="numeric" placeholder="0"></label><label>武器池已墊幾抽<input type="number" id="wp" min="0" max="79" inputmode="numeric" placeholder="0"></label></div>
+<details id="goals"><summary id="goalSummary"></summary><div class="fields" id="targets"></div></details>
+<div id="historyLine" hidden></div><div id="colorShop"><label class="toggleRow"><input id="useChain" type="checkbox" role="switch"><span class="knob"></span>用彩珊瑚換共鳴鏈</label>
+<div id="shopFields" hidden><div class="fields"><label>現有彩珊瑚<input id="corals" type="number" min="0" max="99999" inputmode="numeric" placeholder="0"></label>
+<label>這隻角色已換過<select id="usedChain"><option value="0">沒換過</option><option value="1">1 次</option><option value="2">2 次</option></select></label></div>
+<p class="hint">限定五星每鏈要 360 個彩珊瑚（餘波珊瑚），每隻最多換 2 次。要先有本體，並在商店上架期間兌換。</p>
+<div id="shopMessage" role="status"></div><button type="button" class="plain" id="editChain">改目標鏈數 ↑</button></div></div>
+<div id="planError" role="alert"></div></div>
+<section class="panel result" tabindex="-1" id="planResult"><div class="flex"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>保底還差多少</h2><span id="modeLabel"></span></div>
+<div aria-live="polite" id="output"></div><div id="shopImpact" hidden></div><details id="future"><summary id="futureTitle">試算未來收入</summary>
+<div class="fields"><label>預計存幾天<input id="days" type="number" min="0" max="999" placeholder="0" inputmode="numeric"></label><label>每天可存星聲<input id="daily" type="number" min="0" max="99999" placeholder="0" inputmode="numeric"></label></div>
+<p class="hint">自行估算，預期收入不會加到持有星聲。</p></details><div id="futureOutput" aria-live="polite"></div><a href="#gacha" class="btn primary" id="moreCalc">查看單池機率</a>
+<div class="fine"><span id="saved">本機自動儲存</span> · 只算手上已有的資源</div></section></div>
+<div class="lab" id="labHome"></div><div class="flex quickhead"><h2>常用工具</h2><button class="plain" id="browse">瀏覽全部</button></div><div class="quick"><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg><div><strong>抽卡紀錄</strong><small id="quick0">記錄五星與墊抽</small></div></a><a href="#echo-score" class="way" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><div><strong>聲骸評分</strong><small id="quick1">計算雙暴與詞條</small></div></a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg><div><strong>配隊工具</strong><small id="quick2">建立三人隊伍</small></div></a><a href="#characters" class="way"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><div><strong>角色圖鑑</strong><small id="quick3">查詢屬性與武器</small></div></a></div>
+<details class="note"><summary>保底怎麼算？</summary><p>以每抽 160 星聲、五星硬保底 80 抽估算。角色小保底最多需 160 抽，大保底最多 80 抽，限定武器每把最多 80 抽。已墊抽數和大保底只抵扣第一份尚未取得的目標。角色抽和武器抽各用各的，剩下的才用星聲補。彩珊瑚只換共鳴鏈，第一隻仍要自己抽。這是最壞情境，實際抽數依遊戲結果而定。</p><a href="https://www.prydwen.gg/wuthering-waves/guides/gacha" target="_blank" rel="noopener">查看喚取機制資料</a></details></section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<section class="view" id="v-characters" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 角色圖鑑</div>
+  <h1>角色圖鑑</h1><a href="#teams" id="goTeam">查看配隊</a>
+  <p class="sub">共鳴者的中英名字、屬性和武器類型。可以用中文或英文搜尋，按「＋配隊」直接放進配隊工具。</p>
+  <div class="filters">
+    <input type="search" id="cq" placeholder="搜尋角色，例如：鎖暝、Suoming" aria-label="搜尋角色">
+    <div class="chips" id="c-el" role="group" aria-label="屬性"></div>
+    <div class="chips" id="c-wp" role="group" aria-label="武器"></div>
+  </div>
+  <p class="count" id="c-count"></p>
+  <div class="grid" id="c-grid"></div>
+</section>
+
+<!-- 武器 -->
+<section class="view" id="v-weapons" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 武器圖鑑</div>
+  <h1>武器圖鑑</h1>
+  <p class="sub">依武器類型分類的中英譯名，可以搜尋。</p>
+  <div class="filters">
+    <input type="search" id="wq" placeholder="搜尋武器，例如：裁春、Red Spring" aria-label="搜尋武器">
+    <div class="chips" id="w-type" role="group" aria-label="武器類型"></div>
+    <label class="check"><input type="checkbox" id="w-five"> 只看 5★</label>
+  </div>
+  <p class="count" id="w-count"></p>
+  <div class="grid" id="w-grid"></div>
+</section>
+
+<!-- 抽卡計算 -->
+<section class="view" id="v-gacha" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 抽卡計算</div>
+  <h1>抽卡計算</h1>
+<p class="sub">各池分開試算，每次使用全部星聲，請勿相加。從首頁帶入資源與換鏈選擇，這裡修改不會改到首頁。機率試算會估計抽卡途中拿到的彩珊瑚，首頁保底只算現有的。取得首隻與不使用珊瑚時採機率模型計算，涉及珊瑚兌換時使用固定亂數模擬 10,000 次。<a href="#home">回到保底規劃</a></p>
+  <div class="row2">
+    <form class="panel" id="g-form" autocomplete="off"><div id="g-error" role="alert" style="color:var(--bad)"></div>
+      <div class="field"><span class="lbl">卡池</span>
+        <div class="seg" role="group" aria-label="卡池"><button type="button" id="g-char" aria-pressed="true">限定角色</button><button type="button" id="g-weap" aria-pressed="false">限定武器</button><button type="button" id="g-cor" aria-pressed="false">珊瑚累積</button></div></div>
+      <div class="field"><label for="g-astrite">星聲</label><input type="number" id="g-astrite" min="0" step="1" max="9999999" value="0"></div>
+      <div class="field"><label for="g-tides" id="g-tides-l">浮金波紋</label><input type="number" id="g-tides" min="0" value="0" max="9999"></div>
+      <div class="field"><label for="g-pity">這一池已墊幾抽</label><input type="number" id="g-pity" min="0" max="79" value="0"><span class="hint">距離上一次 5★ 已經抽了幾抽（0–79）</span></div>
+      <div class="field" id="g-guar-f"><label class="check"><input type="checkbox" id="g-guar"> 下一個 5★ 是大保底（上次歪了）</label></div>
+      <div class="field" id="g-target-f"><label for="g-target">目標</label><select id="g-target"></select></div>
+      <div class="field" id="g-goal-f" hidden><label for="g-goal">想存幾個彩珊瑚</label><input type="number" id="g-goal" min="1" step="1" max="1000" value="360"><span class="hint">從還沒有本體開始一直抽限定角色池，存到這個數量要幾抽。</span></div>
+      <div id="g-coral-f">
+        <div class="field" id="g-own-f"><label for="g-own">目前持有這隻角色</label><select id="g-own"><option value="0">未擁有</option><option value="1">共鳴鏈 0</option><option value="2">共鳴鏈 1</option><option value="3">共鳴鏈 2</option><option value="4">共鳴鏈 3</option><option value="5">共鳴鏈 4</option><option value="6">共鳴鏈 5</option><option value="7">共鳴鏈 6</option></select></div>
+        <div class="field" id="g-cstrat-f"><label for="g-cstrat">彩珊瑚怎麼用</label><select id="g-cstrat"><option value="chain">先換共鳴鏈</option><option value="pull">全部換抽數</option><option value="off" selected>不使用</option></select><span class="hint">換鏈：抽出本體後，每 360 餘波珊瑚換 1 個共鳴鏈，每隻限定角色最多 2 次。換抽數：每 8 個換 1 抽，沒有上限。</span></div>
+        <div class="field"><label for="g-coral">現有彩珊瑚（餘波珊瑚）</label><input type="number" id="g-coral" min="0" max="99999" value="0"></div>
+        <div class="field" id="g-used-f"><label for="g-used">這隻角色已用珊瑚換過</label><select id="g-used"><option value="0">0 鏈</option><option value="1">1 鏈</option><option value="2">2 鏈</option></select></div>
+        <details class="note" id="g-inv-box"><summary>目前角色庫存（影響珊瑚產出）</summary>
+          <p>照你帳號已有的角色填。「無」是還沒有，「0 鏈」是有本體，「6 鏈」是滿鏈。每抽到角色給珊瑚：未滿鏈四星 3、五星 15；滿鏈後四星 8、五星 40；歪到常駐五星另外補 30；四星武器 3。點 UP 標出當期 3 個 UP 四星。</p>
+          <div class="btns" style="margin-bottom:8px"><button class="btn" type="button" id="inv-full">庫存全滿</button><button class="btn" type="button" id="inv-new">偏新手庫存</button></div>
+          <b style="font-size:13px">四星角色</b><div class="inv" id="inv-four"></div>
+          <b style="font-size:13px">常駐五星（歪了會抽到）</b><div class="inv" id="inv-std"></div>
+        </details>
+      </div>
+      <details class="note"><summary>機率模型（可調整）</summary>
+        <p>官方公布基礎機率 0.8%、80 抽必出。軟保底參數是社群估算值。</p>
+        <div class="field"><label for="g-base">基礎機率 %</label><input type="number" min="0.1" max="100" id="g-base" step="0.1" value="0.8"></div>
+        <div class="field"><label for="g-soft">軟保底從第幾抽開始</label><input type="number" min="1" max="100" id="g-soft" value="66"></div>
+        <div class="field"><label for="g-inc">軟保底每抽增加 %</label><input type="number" min="0" max="100" id="g-inc" step="0.5" value="4"></div>
+        <div class="field"><label for="g-hard">硬保底抽數</label><input type="number" min="10" max="100" id="g-hard" value="80"></div>
+      </details>
+    </form>
+    <div class="panel" aria-live="polite">
+      <div class="stat-row">
+        <div class="stat"><span>達成機率</span><div class="big" id="g-p">–</div></div>
+        <div class="stat"><span>可用抽數</span><b id="g-n">–</b></div>
+        <div class="stat"><span>成功樣本中位抽數</span><b id="g-msucc">–</b></div>
+        <div class="stat"><span>所有樣本中位抽數</span><b id="g-mall">–</b></div>
+        <div class="stat"><span>中位補抽</span><b id="g-extra">–</b></div>
+        <div class="stat"><span>中位補錢</span><b id="g-money">–</b></div>
+        <div class="stat"><span>90% 把握需要</span><b id="g-90">–</b></div>
+      </div>
+      <p id="g-verdict"></p>
+      <svg class="chart" id="g-chart" viewBox="0 0 600 200" role="img" aria-label="抽數與達成機率曲線"></svg>
+      <div class="dist" id="g-dist"></div>
+      <h3 style="margin:20px 0 4px">達成與失敗分布</h3>
+      <p class="hint" style="margin:0 0 8px">綠色是手上資源內就能達成，金色是要再補錢才能達成。補錢按月相 6480（NT$3,290）= 50.5 抽換算。</p>
+      <div class="tablebox"><table><thead><tr><th>抽數區間</th><th class="num">要補的錢</th><th style="min-width:120px">分布</th><th class="num">區間占比</th><th class="num">累計占比</th></tr></thead><tbody id="g-tbl"></tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- 抽卡紀錄 -->
+<section class="view" id="v-tracker" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 抽卡紀錄</div>
+  <h1>抽卡紀錄</h1>
+<p class="sub">記錄五星、補登未出金的抽數，或匯入舊版備份。帳號只存在此瀏覽器。常駐五星以內建名單判定，缺少歷史紀錄時請自行確認大保底。</p>
+  <div class="banner" id="t-demo">目前顯示的是範例資料。照下方「匯入紀錄」的步驟匯入後就會換成你自己的。</div>
+  <div class="acctbar">
+    <label for="t-acct">遊戲帳號</label><select id="t-acct"></select>
+    <input type="text" id="t-aname" maxlength="20" aria-label="帳號名稱" placeholder="帳號名稱">
+    <button class="btn" type="button" id="t-anew">＋ 新增帳號</button><button class="btn danger" type="button" id="t-adel">刪除這個帳號</button>
+  </div>
+  <div class="tabs" id="t-tabs" role="group" aria-label="卡池"></div>
+  <div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
+    <div class="panel">
+      <div class="stat-row" id="t-stats"></div>
+      <div class="pitywrap"><span class="hint">距離硬保底（80 抽）</span><div class="meter"><div id="t-pitybar" style="width:0"></div></div></div>
+      <p id="t-luck"></p>
+      <div id="addPity"><div class="flex"><b>這次沒出五星</b><span class="hint" id="remaining"></span></div>
+<div class="inlineActions"><button class="btn" data-count="1">＋1 抽</button><button class="btn" data-count="10">＋10 抽</button><input id="customCount" type="number" min="1" max="79" inputmode="numeric" aria-label="自訂新增抽數" placeholder="自訂抽數"><button class="btn" id="addCustom">補登</button></div>
+<div class="hint">只更新目前卡池的紀錄，不扣星聲、角色抽或武器抽。手動紀錄請另存備份，無法與不相符的明細合併。</div></div>
+<div class="btns recordActions"><button type="button" class="btn primary" id="applyHistory">帶入保底規劃</button><button class="btn" id="undoPull" hidden>復原上一筆</button></div><p id="pullMsg" role="status"></p><div class="five-list" id="t-five"></div>
+    </div>
+    <div class="panel">
+<h2>新增紀錄</h2>      <details class="note" open><summary>手動記一筆 5★</summary>
+        <form id="t-form" autocomplete="off" style="margin-top:10px">
+          <div class="field"><label for="t-pool">卡池</label><select id="t-pool"><option value="1">角色活動</option><option value="2">武器活動</option><option value="3">角色常駐</option><option value="4">武器常駐</option></select></div>
+          <div class="field"><label for="t-name">抽到的 5★</label><input type="text" id="t-name" required list="t-names" placeholder="例如：鎖暝"><datalist id="t-names"></datalist></div>
+          <div class="field"><label for="t-at">在第幾抽出（1–80）</label><input type="number" id="t-at" min="1" max="80" required placeholder="1–80"></div>
+          <div class="field"><label for="t-date">日期</label><input type="date" id="t-date"></div>
+          <button class="btn" type="submit">新增</button>
+          <p class="hint">手動紀錄只知道 5★ 在第幾抽出，4★ 數量不會算進去。</p>
+        </form>
+      </details><details class="note"><summary>匯入舊版或單一帳號 JSON</summary><p class="hint">僅貼上含 pools 的備份，請勿貼入遊戲網址或憑證。不同 UID 會另建帳號，紀錄順序由舊至新。</p><textarea id="t-paste" aria-label="貼上紀錄" placeholder="貼上 JSON"></textarea><button class="btn" id="t-import">匯入</button></details><p aria-live="polite" id="t-msg"></p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      <details class="note"><summary>備份、還原與清空</summary>
+        <p>複製下面的文字存起來；要還原時貼到上面的匯入框。</p>
+        <textarea id="t-json" readonly aria-label="備份資料"></textarea>
+        <div class="btns" style="margin-top:8px"><button class="btn" type="button" id="t-copy">複製備份</button><button class="btn danger" type="button" id="t-clear">清空這個帳號</button></div>
+      </details>
+    </div>
+  </div>
+  <div class="panel" id="accountComparison" style="margin-top:16px">
+    <h2 style="font-size:18px;margin-bottom:4px">帳號運氣比較</h2>
+<p class="hint">以各帳號最近 80 次五星的抽數，對照機率模型估計百分位。這不是全服排名。</p>
+    <div class="tablebox"><table><thead><tr><th>#</th><th>帳號</th><th class="num">運氣</th><th class="num">5★</th><th class="num">平均出金</th><th class="num">小保底勝率</th><th class="num">總抽數</th></tr></thead><tbody id="t-cmp"></tbody></table></div>
+
+
+
+
+
+  </div>
+</section>
+
+<!-- 聲骸評分 -->
+<section class="view" id="v-echo-score" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 聲骸評分</div>
+  <h1>聲骸評分</h1><a href="#echo-odds">查看聲骸機率</a><p id="example" class="hint">初始為試算範例，調整後自動保存。</p>
+  <p class="sub">輸入聲骸的五條副詞條，選角色重視的屬性。分數 ＝ 暴擊 × 2 ＋ 暴擊傷害 ＋ 重視屬性的 %。計算方法與評級標準採用日本攻略站 Game8 的音骸評分。</p>
+  <div class="row2">
+    <div class="panel">
+      <div class="field"><label for="e-focus">重視的屬性</label>
+        <select id="e-focus"><option value="攻擊%">攻擊</option><option value="防禦%">防禦</option><option value="共鳴效率">共鳴效率</option><option value="生命%">生命</option></select>
+        <span class="hint">看角色的傷害吃哪個屬性：大多數角色選攻擊，吃防禦或生命的角色就選對應的。</span></div>
+      <div class="tablebox"><table><thead><tr><th>評級</th><th class="num">分數</th><th>參考</th></tr></thead><tbody>
+        <tr><td><b>SS</b></td><td class="num">48 以上</td><td>極品</td></tr>
+        <tr><td><b>S</b></td><td class="num">42～47.9</td><td>可以直接用，刷到這裡可以收手</td></tr>
+        <tr><td><b>A</b></td><td class="num">36～41.9</td><td>不錯，建議至少到這條線</td></tr>
+        <tr><td><b>B</b></td><td class="num">28～35.9</td><td>堪用</td></tr>
+        <tr><td><b>C</b></td><td class="num">20～27.9</td><td>要刷的話建議重刷</td></tr>
+        <tr><td><b>D</b></td><td class="num">未滿 20</td><td>先拿來湊合鳴效果</td></tr>
+      </tbody></table></div>
+    </div>
+    <div class="panel">
+      <div id="e-rows"></div>
+      <div class="stat-row" style="margin-top:12px;align-items:end">
+        <div class="stat"><span>評級</span><div class="grade" id="e-grade">–</div></div>
+        <div class="stat"><span>分數</span><b id="e-score">–</b></div>
+        <div class="stat"><span>雙暴值（暴擊×2＋暴傷）</span><b id="e-cv">–</b></div>
+        <div class="stat"><span>有效詞條數</span><b id="e-nvalid">–</b></div>
+      </div>
+      <div class="meter"><div id="e-meter" style="width:0"></div></div>
+      <p class="note">進度條以 SS 線（48 分）為滿。只計算暴擊、暴擊傷害和重視屬性的 %，固定數值和傷害加成類詞條不計分。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 聲骸機率 -->
+<section class="view" id="v-echo-odds" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 聲骸機率</div>
+  <h1>聲骸機率</h1>
+  <p class="sub">機率依據韓國官方依《遊戲產業振興法》公布的聲骸副詞條機率：13 種副詞條出現機率相同，已出現的詞條不會重複；每種詞條的數值檔位各有固定機率。</p>
+  <div class="tabs" id="o-mode" role="group" aria-label="計算模式">
+    <button type="button" aria-pressed="true" data-m="a">整顆聲骸</button>
+    <button type="button" aria-pressed="false" data-m="b">評分機率</button>
+    <button type="button" aria-pressed="false" data-m="c">單條調諧</button>
+  </div>
+
+  <div id="o-a" class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
+    <div class="panel">
+      <p class="hint" style="margin-top:0">勾選想要的詞條並設定最低數值。選單括號內是單條詞條開出時達到該數值的機率。</p>
+      <div class="tablebox"><table class="otable"><thead><tr><th>想要</th><th>最低數值</th><th class="num">達標機率</th></tr></thead><tbody id="o-rows"></tbody></table></div>
+    </div>
+    <div class="panel" aria-live="polite">
+      <div class="field"><label for="o-min">至少要命中幾條</label><select id="o-min"></select></div>
+      <div class="field"><label for="o-n">打算練幾個聲骸</label><input type="number" id="o-n" min="1" value="10"></div>
+      <div class="stat-row">
+        <div class="stat"><span>單個聲骸達成機率</span><div class="big" id="o-p">–</div></div>
+        <div class="stat"><span>平均要練</span><b id="o-exp">–</b></div>
+        <div class="stat"><span id="o-nl">練 10 個至少中一個</span><b id="o-nn">–</b></div>
+      </div>
+      <div class="dist" id="o-dist"></div>
+    </div>
+  </div>
+
+  <div id="o-b" class="row2" hidden>
+    <div class="panel">
+      <div class="field"><label for="o-focus">重視的屬性</label>
+        <select id="o-focus"><option value="攻擊%">攻擊</option><option value="防禦%">防禦</option><option value="共鳴效率">共鳴效率</option><option value="生命%">生命</option></select></div>
+      <p class="hint">分數採用聲骸評分頁的算法：暴擊 × 2 ＋ 暴擊傷害 ＋ 重視屬性 %。這裡算的是一顆全新聲骸升滿後，分數達到各評級的機率。</p>
+    </div>
+    <div class="panel" aria-live="polite">
+      <div class="tablebox"><table><thead><tr><th>評級</th><th class="num">門檻</th><th class="num">達成機率</th><th class="num">平均要練</th></tr></thead><tbody id="o-grades"></tbody></table></div>
+    </div>
+  </div>
+
+  <div id="o-c" class="row2" hidden>
+    <div class="panel">
+      <div class="field"><label for="o-lock">已經開出（或已鎖定）幾條</label><select id="o-lock"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+      <div class="field"><label for="o-cn">下一條想要的詞條</label><select id="o-cn"></select><span class="hint">這條詞條不能是已經開出的。</span></div>
+      <div class="field"><label for="o-cv">最低數值</label><select id="o-cv"></select></div>
+    </div>
+    <div class="panel" aria-live="polite">
+      <div class="stat-row">
+        <div class="stat"><span>下一條命中機率</span><div class="big" id="o-cp">–</div></div>
+        <div class="stat"><span>相同條件下平均幾次</span><b id="o-cexp">–</b></div>
+      </div>
+      <p class="formula" id="o-cf"></p>
+    </div>
+  </div>
+
+  <details class="note" style="margin-top:18px"><summary>官方公布的數值檔位機率表</summary><div class="tablebox" style="margin-top:8px"><table><thead><tr><th>詞條</th><th>各檔數值與機率</th></tr></thead><tbody id="o-official"></tbody></table></div>
+    <p>來源：巴哈姆特鳴潮哈啦板〈聲骸頻整器、調諧器機率（韓版官方版）〉，原文為韓國鳴潮官網的機率公示。</p></details>
+</section>
+
+<!-- 配隊 -->
+<section class="view" id="v-teams" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 配隊工具</div>
+  <h1>配隊與打法</h1>
+  <ol class="howto"><li><b>挑一隊</b>在下方「找角色」打名字、從選單挑一隊，或按「官方推薦隊友」看官方攻略的組合。</li><li><b>看怎麼打</b>每一步要按什麼、何時換人都列出來；按「▶ 一步一步練」跟著練。</li><li><b>帶進遊戲</b>練習時按「🎮 遊戲內練」，全螢幕遊戲裡也看得到提示。</li></ol>
+  <p class="sub">角色的技能、聲骸、武器怎麼配，點「這隊怎麼配裝？」或到 <button class="lx-link" data-lab="build" type="button">角色養成</button>。想照自己的方式打，拉到最下面「我的隊伍」自己選三人編軸。</p>
+<div id="guideShell" class="panel"><div class="guideHead"><h2>這隊怎麼打？</h2><span id="guideCount"></span></div><div id="axFilter" class="edFlex"><button class="plain" data-filter="all" aria-pressed="true">全部</button><button class="plain" data-filter="off" aria-pressed="false">官方推薦隊友</button><button class="plain" data-filter="cf">長風ei · 影片軸</button><button class="plain" data-filter="mine">我的軸</button></div><section id="recPanel" hidden aria-label="鳴潮助手推薦隊伍">
+<div class="recLine"><b>鳴潮助手配隊</b><span id="recCount"></span><label><input id="recOnly" type="checkbox"> 只看有原片軸的隊伍</label></div>
+<div class="recSearch"><label>找隊員<input id="recFind" type="search" placeholder="心鎖守、愛彌斯、#23"></label><label>推薦卡<select id="recCard"></select></label></div>
+<div id="recNone" hidden>找不到符合的配隊。可以清除搜尋或取消「只看有原片軸的隊伍」。</div>
+<div id="recPick"></div><div id="recBody"></div>
+</section>
+<section id="offPanel" hidden aria-label="官方推薦隊伍"><div class="recLine"><b>官方攻略站 · 推薦隊友</b><span id="offCount"></span></div><p class="hint">每位角色的官方攻略都列了兩格隊友，同一格可以互換。選好三人後，有排好的軸會直接顯示打法。</p><div class="recSearch"><label>找隊員<input id="offFind" type="search" placeholder="例如 緋雪、千咲、守岸人"></label><label>選主角<select id="offCard"></select></label></div><div id="offNone" hidden>找不到符合的角色，清掉搜尋字再試試。</div><div id="offPick"></div><div id="offBody"></div></section>
+<div class="guidePick"><label>找角色<input id="findGuide" type="search" placeholder="例如 心鎖守、緋琳千" autocomplete="off"></label><label>選一隊看操作順序<select id="chooseGuide"></select></label></div>
+<div class="lab" id="labCrew"></div><div id="guideBody"></div></div>
+<div class="flex editorTitle"><h2>我的隊伍</h2><button type="button" id="showTeamGuide" class="plain">看這隊的打法 ↑</button></div>
+<details class="panel" open><summary>自己選角色，點一下加入或移除</summary><input type="search" id="tm-search" aria-label="搜尋隊員" placeholder="搜尋名字、屬性或武器" style="margin-top:10px"><div class="roster" id="roster" style="max-height:166px;overflow:auto"></div></details>
+  <div class="panel">
+    <div id="suggest"></div><div class="team" id="tm-slots"></div>
+    <div class="field" style="margin-top:14px"><label for="tm-name">隊伍名稱</label><input type="text" id="tm-name" placeholder="例如：深塔左半"></div>
+    <div class="field"><label for="tm-note">備註</label><input type="text" id="tm-note" placeholder="例如：輸出手法、聲骸套裝"></div>
+    <p id="tm-sum" class="hint"></p>
+    <div class="btns"><button class="btn primary" type="button" id="tm-save">儲存隊伍</button><button class="btn" type="button" id="tm-reset">清空</button></div>
+  </div>
+  <div class="saved" id="tm-list"></div>
+</section>
+
+<!-- 節奏榜 -->
+<section class="view" id="v-tierlist" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 節奏榜製作</div>
+  <h1>節奏榜製作</h1>
+  <p class="sub">排出你自己的角色排行。先點一位角色，再點要放的那一列；點下方角色池可以放回去。會自動存在這台裝置。</p>
+  <div class="btns" style="margin-bottom:12px"><button class="btn" type="button" id="tl-reset">全部放回角色池</button><span class="hint" id="tl-hint" style="align-self:center"></span></div>
+  <div class="tiers" id="tl-tiers"></div>
+  <div class="pool" id="tl-pool" aria-label="角色池"></div>
+</section>
+
+<!-- 禮包 -->
+<section class="view" id="v-packs" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 禮包比較</div>
+  <h1>禮包比較（歷史價格）</h1>
+  <p class="sub">日本商店的月相價格（日圓），括號是換算的台幣。月相以 1:1 換成星聲，每 160 星聲算 1 抽。</p>
+  <p class="hint" id="p-fx" style="margin:-6px 0 10px"></p>
+  <label class="check" style="margin-bottom:12px"><input type="checkbox" id="p-first"> 首次購入（月相雙倍，取代平常的贈送量）</label>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>禮包</th><th class="num">價格</th><th class="num">取得月相／星聲</th><th class="num">等於幾抽</th><th class="num">每抽</th><th class="num">每 1000 星聲</th></tr></thead>
+      <tbody id="p-body"></tbody>
+    </table>
+  </div>
+  <p class="note">每抽最便宜的那一列標成金色。月相觀測卡要連續 30 天登入才能拿滿 3000 星聲。紀行（ユニバースチャンネル，¥1,220（約 NT$253）／¥2,400（約 NT$498））主要給培養道具，不列入比較。<br>價格來源：アルテマ〈鳴潮 課金方法とおすすめパック〉與 App Store 日本區鳴潮頁面；平常贈送量來自儲值網站整理。首儲雙倍會在大版本重置，實際以遊戲內商店為準。</p>
+</section>
+
+<!-- 累儲規劃 -->
+<section class="view" id="v-topup" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 累儲規劃</div>
+  <h1>歷史累儲規劃：月影溯尋</h1>
+  <p class="sub">3.7 歷史資料，非現行優惠。選要買的品項，算出累積點數、能領到哪些階段獎勵、總共多少抽和花多少錢。</p>
+  <div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,340px)">
+    <div class="panel">
+      <div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="seg" role="group" aria-label="價格地區" style="min-width:220px"><button type="button" id="u-tw" aria-pressed="true">台灣 NT$</button><button type="button" id="u-jp" aria-pressed="false">日本 ¥</button></div>
+        <button class="btn" type="button" id="u-reset">清空選擇</button>
+      </div>
+      <div class="chips" id="u-cats" role="group" aria-label="分類" style="margin-bottom:12px"></div>
+      <div class="tablebox"><table><thead><tr><th>品項</th><th class="num">點數</th><th class="num">抽數</th><th class="num">價格</th><th class="num">每抽</th><th>數量</th></tr></thead><tbody id="u-body"></tbody></table></div>
+      <p class="note">品項、點數與價格整理自 GAME ZH〈鳴潮 累充累儲與 CP 值精準演算系統〉3.7 版。抽數已含禮包內的星聲、月相與波紋；外觀類品項的抽數是附贈的月相。實際內容以遊戲內商店為準。</p>
+    </div>
+    <div class="panel" aria-live="polite">
+      <div class="stat-row">
+        <div class="stat"><span>累積點數</span><div class="big" id="u-pt">0</div></div>
+      </div>
+      <p id="u-next" style="font-weight:500"></p>
+      <div class="meter"><div id="u-bar" style="width:0"></div></div>
+      <div class="stat-row" style="margin:14px 0">
+        <div class="stat"><span>角色抽</span><b id="u-cp">0</b></div>
+        <div class="stat"><span>武器抽</span><b id="u-wp">0</b></div>
+        <div class="stat"><span>花費</span><b id="u-cost">0</b></div>
+        <div class="stat"><span>每抽平均</span><b id="u-avg">—</b></div>
+      </div>
+      <p class="hint" id="u-fx"></p>
+      <h2 style="font-size:16px;margin-bottom:8px">階段獎勵</h2>
+      <div class="ms" id="u-ms"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 名詞 -->
+<section class="view" id="v-terms" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 名詞對照</div>
+  <h1>名詞對照</h1>
+  <p class="sub">英文攻略和英文工具常見的系統名詞。</p>
+  <div class="filters"><input type="search" id="nq" placeholder="搜尋，例如：Echo、聲骸、Crit" aria-label="搜尋名詞"></div>
+  <div class="tablebox"><table><thead><tr><th>英文</th><th>繁體中文</th><th>分類</th></tr></thead><tbody id="n-body"></tbody></table></div>
+</section>
+
+<!-- 外部連結 -->
+<section class="view" id="v-links" hidden>
+  <div class="crumb"><a href="#home">首頁</a> › 外部連結</div>
+  <h1>外部連結</h1>
+  <p class="sub">其他鳴潮資料站與工具（第三方網站，與本頁無關）。</p>
+  <div class="tiles" id="l-grid"></div>
+</section>
+
+<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 養成與實戰</div><div class="lx-row"><h1 id="labTitle">養成與實戰</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v3.2 獨立版　2026/12/21 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 圖鑑含 <a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">4.0 預告</a>，三把新武器暫用文字圖示，活動與商店以遊戲內為準。</p>
+  <p>非官方粉絲工具，與庫洛遊戲無關。遊戲名稱與角色名稱的權利屬於 Kuro Games。</p>
+  <p>角色頭像與武器圖示取自 nanoka.cc 整理的遊戲素材。聲骸機率依據韓國官方公布的機率表。</p>
+  <p>角色與武器譯名來源：巴哈姆特鳴潮哈啦板〈鳴潮共鳴者及武器中英日韓名字對比（3.7 版本）〉，4.0 新增譯名依官方中英文公告。</p>
+</footer>
+</main>
+<script src="acct.js"></script><script src="official.js"></script><script src="app.js"></script><script src="acct-ui.js"></script><script src="firebase-config.js"></script><script src="gsync.js"></script><script src="catalog.js"></script><script src="mats.js"></script><script src="workshop.js"></script><script src="scan.js"></script></body></html>

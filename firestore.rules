@@ -1,0 +1,14 @@
+rules_version = '2';
+// 鳴潮繁中工具箱（獨立版）雲端同步規則：每個人只能讀寫自己的那一筆，其餘一律拒絕。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['z', 'data', 'updatedAt', 'size'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 1000000
+        && request.resource.data.updatedAt is int;
+    }
+  }
+}
