@@ -7084,13 +7084,13 @@ function drillGame(){
  if(!dlg){
   dlg=document.createElement('dialog');dlg.id='drGameDlg';dlg.setAttribute('aria-labelledby','dgTitle');
   dlg.innerHTML='<div class="dgBox"><div class="dgHead"><h3 id="dgTitle">🎮 在遊戲裡練這套軸</h3><button type="button" class="btn close" data-dg="close" aria-label="關閉">×</button></div>'+
-  '<p class="dgSub">免登入、免安裝。Windows 桌面練軸器會把提示疊在遊戲上，全螢幕也看得到。</p>'+
+  '<p class="dgSub">Windows 免安裝測試版，免登入。尚未簽章，請依遊戲規範使用。</p>'+
   '<p class="dgHelp">電腦版練習提示不會代打。可選動作會略過，特殊動作完成後按 F 確認。建議使用無邊框視窗。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://wuwa-toolbox.netlify.app/WuWaTrainer-v33.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
   '<li><b>完整解壓縮</b>，打開資料夾裡的 <kbd>WuWaTrainer.exe</kbd><small>只需下載一次。已開啟可直接從第 3 步開始。</small></li>'+
-  '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">📋 複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button></span></li>'+
-  '<li><b>在桌面版按「匯入網站軸」</b></li><li><b>切回遊戲</b>開始練。一般換人可直接切，變奏請先等協奏滿。</li></ol>'+
+  '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">📋 複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button><button type="button" class="btn" data-dg="manual">手動複製</button></span></li>'+
+  '<li><b>在桌面版按「匯入網站軸」</b>，確認隊名和 1、2、3 的角色順序。</li><li><b>切回遊戲</b>開始練。一般換人可直接切，變奏請先等協奏滿。</li></ol>'+
   '<p class="dgMsg" role="status" aria-live="polite"></p>'+
-  '<div class="dgManual" hidden><small>自動複製失敗，請全選下面文字手動複製（Ctrl+A、Ctrl+C）：</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
+  '<div class="dgManual" hidden><small>全選下方內容並複製（Ctrl+A、Ctrl+C），回到桌面版按「匯入網站軸」。</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
   document.body.appendChild(dlg);
   dlg.addEventListener('click',async e=>{
    if(e.target===dlg){dlg.close();return}
@@ -7101,10 +7101,13 @@ function drillGame(){
     const txt=dlg._copy;
     try{await navigator.clipboard.writeText(txt);man.hidden=true;msg.className='dgMsg ok';msg.textContent='✓ 已複製「'+dlg._title+'」。到桌面版按「匯入網站軸」；有沒有收到請看桌面版畫面。'}
     catch{ta.value=txt;man.hidden=false;msg.className='dgMsg bad';msg.textContent='複製失敗，請用下面的文字手動複製。';ta.focus();ta.select()}
+   }else if(b.dataset.dg==='manual'){
+    ta.value=dlg._copy;man.hidden=false;msg.className='dgMsg';msg.textContent='已選取「'+dlg._title+'」的匯入文字。';
+    ta.focus();ta.select();ta.scrollIntoView({block:'nearest'});
    }else if(b.dataset.dg==='save'){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dlg._txt],{type:'text/plain;charset=utf-8'}));a.download='鳴潮練軸-'+String(dlg._title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)+'.txt';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    msg.className='dgMsg ok';msg.textContent='已另存 TXT，桌面版匯入失敗時可改用這個檔。';
+    msg.className='dgMsg';msg.textContent='已請瀏覽器下載 TXT。收到檔案後請在桌面版選「從檔案匯入」。沒有下載？可直接複製下方文字。';ta.value=dlg._copy;man.hidden=false;man.scrollIntoView({block:'nearest'});
    }
   });
   // 關閉後恢復自動前進計時（開著時計時器會跳過），不重繪、不改跟打進度
