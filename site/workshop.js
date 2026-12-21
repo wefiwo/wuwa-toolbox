@@ -42,7 +42,7 @@ function crew(){
  let label=names?.join('/')||''
  if($('labCrew').dataset.seq===label)return
  $('labCrew').dataset.seq=label;lastTeam=names?.slice()||[]
- $('labCrew').innerHTML=label?`<details class="lx-min"><summary>這隊怎麼配裝？　<span>${names.join(' · ')}</span></summary><div class="lx-list">${names.map(c=>{const h=H[c];const o=O[c];return `<div class="lx-card"><div class="lx-row">${head(c)}<strong>${c}</strong>${btn('build',c,'怎麼養 →')}</div>${o?`<p>${o.weapons.slice(0,2).map(a=>a[0]).join(' 或 ')}</p><small>${o.main.echo} ＋ ${o.main.sets.join('、')}<br>${mainLine(o)}</small>`:'官方攻略站尚無資料'}</div>`}).join('')}</div></details>`:''
+ $('labCrew').innerHTML=label?`<details class="lx-min"><summary>這隊怎麼配裝？　<span>${names.join(' · ')}</span></summary><div class="lx-list">${names.map(c=>{const h=H[c];const o=O[c];return `<div class="lx-card"><div class="lx-row">${head(c)}<strong>${c}</strong>${btn('build',c,'怎麼養 →')}</div>${o?`<p>${o.weapons.slice(0,2).map(a=>a[0]).join(' 或 ')}</p><small>${o.main.echo} ＋ ${o.main.sets.join('、')}<br>${mainLine(o)}${o.stats.length?'<br>畢業面板　'+statLine(o):''}</small>`:'官方攻略站尚無資料'}</div>`}).join('')}</div></details>`:''
 }
 new MutationObserver(crew).observe($('guideShell'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
 function home(){
@@ -79,6 +79,7 @@ function rowStatus(x,v,k){
 }
 const O=window.WuOfficial||{}
 const step=(i,t,tip)=>`<h2><span class="lx-no">${i}</span>${t}</h2><small class="lx-tip">${tip}</small>`
+const statLine=o=>o.stats.map(([k,v])=>k+' '+v).join(' · ')
 const mainLine=o=>[...new Set(o.main.main.map(([c,a])=>'C'+c+' '+a))].join(' · ')
 const setLine=s=>s?`<b>${esc(s.echo)}</b><small>首位聲骸 · COST ${s.cost}</small><div class="lx-line">套裝　${s.sets.map(x=>btn('set',x,esc(x))).join(' ')}</div>`:''
 function statTargets(o,h){
@@ -86,7 +87,7 @@ function statTargets(o,h){
  return Object.fromEntries(['攻擊力','暴擊率','暴擊傷害','共鳴效率'].map(x=>[x,'']))
 }
 function panel(no,stats,a,given){
- return `<div class="lx-card">${step(no,'面板有沒有達標','打開遊戲裡的角色屬性頁，把數字填進來就會顯示還差多少。共鳴效率請填含基礎 100% 的總值。')}
+ return `<div class="lx-card">${step(no,'畢業面板（官方屬性推薦）','官方攻略站建議練到的數值。打開遊戲裡的角色屬性頁，把數字填進來就會顯示還差多少；共鳴效率請填含基礎 100% 的總值。')}
  ${entries(stats).map(([k,v],i)=>`<div class="lx-tr"><label for="lx-stat${i}">${k}<small>${esc(v)||'未提供'}</small></label><input id="lx-stat${i}" type="number" inputmode="decimal" step="any" min="0" max="999999" data-stat="${k}" placeholder="目前" value="${clamp(a[k])||''}"><span>${rowStatus(a[k],v,k)}</span></div>`).join('')}
  ${given?'':'<small>這位還沒有目標值，可以先記下自己的數值。</small>'}<p>${tab('scan','從截圖讀面板')}</p></div>`
 }
