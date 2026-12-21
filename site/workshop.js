@@ -96,7 +96,7 @@ function build(){
  if(!o)return buildOld()
  const tags=s=>s.main.map(([c,k])=>`<span class="lx-tag">C${c} ${esc(k)}</span>`).join('')
  const echo=s=>`<p><b>${esc(s.echo)}</b>　${s.sets.map(x=>esc(x)).join('、')}</p><div>${tags(s)}</div>`
- return pickHero()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
+ return pickHero()+overview()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
  <ol class="lx-order">${o.skill.map(([t,k])=>`<li title="${esc(k)}">${esc(t)}</li>`).join('')}</ol>
  <details><summary>基礎連招</summary><p>${esc(o.combo)}</p></details></div>
  <div class="lx-card">${step(2,'聲骸')}${echo(o.main)}
@@ -107,12 +107,11 @@ function build(){
  <div class="lx-card">${step(4,'隊友')}
  ${o.team.map(g=>`<div class="lx-row lx-mates">${g.map(x=>btn('build',x,head(x,32)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}</div></div>
  ${panel(5,statTargets(o,h),a,o.stats.length)}
- ${overview(true)}
  <small>資料來源：${guideLink(o.url,'庫洛官方攻略站 · '+(o.by?'玩家「'+o.by+'」':'攻略'))}</small>`
 }
 const pane=(k,t,v)=>`<div class="lx-tr"><span>${k}</span><strong>${t}</strong><span>${v}</span></div>`
 function buildOld(){
- return pickHero()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(5,statTargets(null,null),obj(p.panels[n]),false)+overview(true)
+ return pickHero()+overview()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(5,statTargets(null,null),obj(p.panels[n]),false)
 }
 function bag(){
  let all=bagType==='武器'?weps:roster
