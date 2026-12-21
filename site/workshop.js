@@ -42,7 +42,7 @@ function crew(){
  let label=names?.join('/')||''
  if($('labCrew').dataset.seq===label)return
  $('labCrew').dataset.seq=label;lastTeam=names?.slice()||[]
- $('labCrew').innerHTML=label?`<details class="lx-min"><summary>這隊怎麼配裝？　<span>${names.join(' · ')}</span></summary><div class="lx-list">${names.map(c=>{const h=H[c];const o=O[c];return `<div class="lx-card"><div class="lx-row">${head(c)}<strong>${c}</strong>${btn('build',c,'怎麼養 →')}</div>${o?`<p>${o.weapons.slice(0,2).map(a=>a[0]).join(' 或 ')}</p><small>${o.main.echo} ＋ ${o.main.sets.join('、')}<br>${mainLine(o)}</small>`:h?`<p>${h.weapons.slice(0,2).map(a=>a[0]).join(' 或 ')||h.parts.join('、')}</p><small>${h.suits.join('、')}<br>${h.main.map(x=>x[0].replace('COST ','C')+' '+x[1]).join(' · ')}</small>`:'尚無配置'}</div>`}).join('')}</div></details>`:''
+ $('labCrew').innerHTML=label?`<details class="lx-min"><summary>這隊怎麼配裝？　<span>${names.join(' · ')}</span></summary><div class="lx-list">${names.map(c=>{const h=H[c];const o=O[c];return `<div class="lx-card"><div class="lx-row">${head(c)}<strong>${c}</strong>${btn('build',c,'怎麼養 →')}</div>${o?`<p>${o.weapons.slice(0,2).map(a=>a[0]).join(' 或 ')}</p><small>${o.main.echo} ＋ ${o.main.sets.join('、')}<br>${mainLine(o)}</small>`:'官方攻略站尚無資料'}</div>`}).join('')}</div></details>`:''
 }
 new MutationObserver(crew).observe($('guideShell'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
 function home(){
@@ -83,7 +83,7 @@ const mainLine=o=>[...new Set(o.main.main.map(([c,a])=>'C'+c+' '+a))].join(' · 
 const setLine=s=>s?`<b>${esc(s.echo)}</b><small>首位聲骸 · COST ${s.cost}</small><div class="lx-line">套裝　${s.sets.map(x=>btn('set',x,esc(x))).join(' ')}</div>`:''
 function statTargets(o,h){
  if(o?.stats.length)return Object.fromEntries(o.stats.map(([k,v])=>[k==='暴擊'?'暴擊率':k,'建議 '+v]))
- return h&&Object.keys(h.stats).length?h.stats:Object.fromEntries(['攻擊力','暴擊率','暴擊傷害','共鳴效率'].map(x=>[x,'']))
+ return Object.fromEntries(['攻擊力','暴擊率','暴擊傷害','共鳴效率'].map(x=>[x,'']))
 }
 function panel(no,stats,a,given){
  return `<div class="lx-card">${step(no,'面板有沒有達標','打開遊戲裡的角色屬性頁，把數字填進來就會顯示還差多少。共鳴效率請填含基礎 100% 的總值。')}
@@ -93,7 +93,6 @@ function panel(no,stats,a,given){
 function build(){
  let o=O[n],h=H[n],a=obj(p.panels[n])
  if(!o)return buildOld()
- let best=h?Math.max(100,...h.weapons.map(x=>parseFloat(x[2])||0)):100
  return pickHero()+overview()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能先升什麼','照順序把技能等級升上去，排越前面對這位越重要。')}
  <ol class="lx-order">${o.skill.map(([t,k])=>`<li><b>${esc(t)}</b><small>${esc(k)}</small></li>`).join('')}</ol>
  <details><summary>基礎連招：照這個順序按</summary><p>${esc(o.combo)}</p></details>${tab('mats','算升級要的材料')}</div>
@@ -107,21 +106,11 @@ function build(){
  ${o.team.map((g,i)=>`<div class="lx-line">隊友 ${i+1}</div><div class="lx-row lx-mates">${g.map(x=>btn('build',x,head(x,36)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}
  <p>${btn('find',n,'用這位找能組的隊伍 →')}</p></div></div>
  ${panel(5,statTargets(o,h),a,o.stats.length)}
- ${h?`<details class="lx-min"><summary>其他參考　<span>鳴潮助手（Prydwen）的武器表現比較</span></summary><small>同一份攻略的相對表現，100% 是該表基準。</small>${h.weapons.map(([w,r,v])=>`<div class="lx-w"><div class="lx-row">${head(w,36)}${btn('weapon',w,w)}<small>${r}</small><b>${v||'—'}</b></div><div class="lx-bar"><i style="width:${(parseFloat(v)||0)*100/best}%"></i></div></div>`).join('')}<small>${src(n)}</small></details>`:''}
  <small>資料來源：${guideLink(o.url,'庫洛官方攻略站 · '+(o.by?'玩家「'+o.by+'」的攻略':'攻略'))}（2026/12/21 整理）。這裡只摘錄配置重點，詳細說明請看原文。</small>`
 }
 const pane=(k,t,v)=>`<div class="lx-tr"><span>${k}</span><strong>${t}</strong><span>${v}</span></div>`
 function buildOld(){
- let h=H[n],a=obj(p.panels[n])
- if(!h)return pickHero()+empty('這位共鳴者還沒有可核對的配置，先加入角色庫，之後可再回來查看。')
- let stats=Object.keys(h.stats).length?h.stats:Object.fromEntries(['攻擊力','暴擊率','暴擊傷害','共鳴效率'].map(x=>[x,'']))
- let best=Math.max(100,...h.weapons.map(x=>parseFloat(x[2])||0))
- return pickHero()+overview()+`<div class="lx-grid"><div class="lx-card"><h2>技能先升什麼？</h2><div class="lx-line">${chips(h.tags)}</div><p>${formatSkill(h.skill)||'尚無順序資料'}</p>${tab('mats','算養成材料')} ${btn('find',n,'找這位的隊伍')}<h2>常見搭檔</h2><div class="lx-row">${[...new Set(teamRows.filter(t=>t.m.includes(n)).flatMap(t=>t.m).filter(x=>x!==n))].slice(0,4).map(x=>btn('build',x,head(x,36)+'<small>'+x+'</small>')).join('')||'尚無推薦隊友'}</div></div><div class="lx-card"><h2>聲骸與詞條</h2><p>${h.suits.map(s=>btn('set',s,s)).join(' ')}</p>${h.main.map(r=>pane(r[0],r[1],r[2])).join('')}<p>${formatSkill(h.sub)}</p>${tab('scan','幫這位評分')}</div></div>
- <div class="lx-grid"><div class="lx-card"><h2>武器怎麼選</h2><small>同一份攻略的相對表現。100% 是該表基準，輔助角色也可能比較增益或治療。點武器看材料。</small>
- ${h.weapons.map(([w,r,v])=>`<div class="lx-w"><div class="lx-row">${head(w,36)}${btn('weapon',w,w)}<small>${r} ${owned(w)?'· 已有':''}</small><b>${v||'—'}</b></div><div class="lx-bar"><i style="width:${(parseFloat(v)||0)*100/best}%"></i></div></div>`).join('')||h.parts.join('、')}</div>
- <div class="lx-card"><h2>面板健檢</h2><small>${Object.keys(h.stats).length?'用攻略範圍下限試算，留意戰前及套裝條件。共鳴效率請輸入含基礎 100% 的總值。':'尚無可核對的目標值，可以先記錄自己的數值。'}</small>
- ${entries(stats).map(([k,v],i)=>`<div class="lx-tr"><label for="lx-stat${i}">${k}<small>${esc(v)||'未提供'}</small></label><input id="lx-stat${i}" type="number" inputmode="decimal" step="any" min="0" max="999999" data-stat="${k}" placeholder="目前" value="${clamp(a[k])||''}"><span>${rowStatus(a[k],v,k)}</span></div>`).join('')}<p>${tab('scan','從截圖讀面板')}</p></div></div>
- <small>配置參考 ${src(n)} · 原站標註 Prydwen。推薦配置與實際影片配裝可能不同。</small>`
+ return pickHero()+overview()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(5,statTargets(null,null),obj(p.panels[n]),false)
 }
 function bag(){
  let all=bagType==='武器'?weps:roster
@@ -178,7 +167,7 @@ function matches(){
  else if(mf==='抽誰能組隊'){
   const picks=roster.filter(x=>!has(x)&&!FOUR.includes(x)&&!STD_LIST.includes(x)&&!x.startsWith('漂泊者')).map(x=>[x,options.filter(r=>r.miss.length===1&&r.miss[0]===x)]).filter(z=>z[1].length).sort((a,b)=>b[1].length-a[1].length)
   let gap=worstGap({...plan,mode:'char',cHave:0,cWant:1,useChain:false})
-  return `<div class="lx-card"><h2>補一位限定五星</h2>依首頁的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#home">調整資源 ↗</a><p>依能新增的三人組合數排序，含替代隊員。請先核對當期卡池。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2><b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div><p>${rows[0].m.join(' ＋ ')}　·　${rows.filter(r=>r.v).length} 組有原片軸</p><small>參考武器　${H[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||empty('還沒有只差一位限定五星的隊伍。先標記手上的角色，或移除篩選條件。'))
+  return `<div class="lx-card"><h2>補一位限定五星</h2>依首頁的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#home">調整資源 ↗</a><p>依能新增的三人組合數排序，含替代隊員。請先核對當期卡池。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2><b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div><p>${rows[0].m.join(' ＋ ')}　·　${rows.filter(r=>r.v).length} 組有原片軸</p><small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||empty('還沒有只差一位限定五星的隊伍。先標記手上的角色，或移除篩選條件。'))
  }
  return `<p class="lx-line">${tip}　共 ${list.length} 組</p>`+(list.length?'<div class="lx-list">'+list.slice(0,take).map(squad).join('')+'</div>':empty('還沒有符合的隊伍，請先勾選已持有角色或放寬篩選。'))+(list.length>take?btn('more','match','再看 18 組'):'')
 }
@@ -233,7 +222,7 @@ function levelOpts(){
 }
 function weaponFor(){
  const allowed=weps.filter(x=>W[x].type===CH[n][3]&&M.weapons[x]&&M.weapons[x][0]>=3)
- const rec=(O[n]?.weapons||[]).map(x=>x[0]).concat(H[n]?.weapons.map(t=>t[0])||[]).find(x=>allowed.includes(x))
+ const rec=(O[n]?.weapons||[]).map(x=>x[0]).find(x=>allowed.includes(x))
  return allowed.includes(gear)?gear:allowed.includes(p.picked[n])?p.picked[n]:rec||allowed[0]
 }
 const chip=(i,need,useBag=true)=>{const [nm,q]=MI(i),have=bagOf(nm),short=useBag&&have<need
@@ -397,7 +386,7 @@ document.addEventListener('click',e=>{
  else if(d.weapon){
  let w=d.weapon
  if(!W[w])return notify('未收錄這把武器的突破資料。')
- if(CH[n][3]!==W[w].type)n=roster.find(x=>CH[x][3]===W[w].type&&H[x]?.weapons.some(a=>a[0]===w))||roster.find(x=>CH[x][3]===W[w].type)||n
+ if(CH[n][3]!==W[w].type)n=roster.find(x=>CH[x][3]===W[w].type&&O[x]?.weapons.some(a=>a[0]===w))||roster.find(x=>CH[x][3]===W[w].type)||n
  gear=w;go('mats')
  }
  else if(d.own){const x=d.own;if(has(x)){p.eq[x]=chain(x);delete p.owned[x]}else p.owned[x]=clamp(p.eq[x],6);save();render()}
