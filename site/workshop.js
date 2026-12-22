@@ -1,8 +1,8 @@
 (()=>{
 'use strict'
-const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代',scan:'截圖健檢'},TIP={bag:'勾你有的，或只勾你沒有的角色。組隊建議和副本自動排隊都會照這份名單。',match:'依你這個帳號的角色、鏈數和專武排出優先順序，也能看抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。',scan:'上傳截圖，看聲骸詞條和面板達標沒有。圖片只在本機辨識。'}
+const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代'},TIP={bag:'勾你有的，或只勾你沒有的角色。組隊建議和副本自動排隊都會照這份名單。',match:'依你這個帳號的角色、鏈數和專武排出優先順序，也能看抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。'}
 const sv='https://mc.appfeng.com/',link=(p,t)=>guideLink(sv+p,t),entries=Object.entries,own=(o,k)=>!!o&&Object.hasOwn(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},clamp=(n,max=99999999)=>Math.max(0,Math.min(max,+n||0)),head=(n,sz=43)=>iconOf(n)?`<img width="${sz}" height="${sz}" src="${iconOf(n)}" loading="lazy" alt="">`:'',option=(arr,v)=>arr.map((x,i)=>{let [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`}).join(''),select=(id,l,arr,v)=>`<label>${l}<select id="${id}">${option(arr,v)}</select></label>`,btn=(k,v,t,cl='')=>`<button class="lx-btn ${cl}" data-${k}="${esc(v)}">${t}</button>`,tab=(k,t=T[k])=>btn('lab',k,t,k===page?'hot':''),chips=(list)=>list.map(x=>`<span class="lx-tag">${esc(x)}</span>`).join(''),empty=t=>`<p class="lx-empty">${t}</p>`
-let setR=1,setC=0,undo=null,page='bag',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',take=18,lastTeam=[],fromTeam=false
+let setR=1,setC=0,undo=null,page='bag',n='心',who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',take=18,lastTeam=[],fromTeam=false
 const fields=['owned','arms','panels','items','track','levels','picked','eq','echoes','flags','refine','solo']
 function data(){
  if(waiting)flush();const db=store.get('workshop',{});const raw=validWorkshop(db,accts)?obj(db?.[accts.cur]):{};p={...raw};for(const key of fields)p[key]=obj(p[key]);who=accts.cur
@@ -51,8 +51,7 @@ function render(){
  $('labTitle').textContent=T[page];$('labSub').textContent=TIP[page];document.title=T[page]+'｜鳴潮工具箱'
  $('labUser').innerHTML=`<button type="button" class="lx-acct" data-acct="1" title="切換遊戲帳號">${acct()} ⇄</button>`
  $('labNav').innerHTML=Object.keys(T).map(k=>tab(k)).join('')
- root.innerHTML=({build,bag,match,arms,scan})[page]()
- if(page==='scan')showScan()
+ root.innerHTML=({build,bag,match,arms})[page]()
 }
 function go(k){
  if(!own(T,k))return
@@ -73,7 +72,7 @@ for(const [v,ks] of entries({characters:[['build','角色怎麼配裝'],['bag','
  const box=$('v-'+v),at=box.querySelector('.sub')||box.querySelector('h1')
  at.insertAdjacentHTML('afterend','<div class="lab lx-row lx-short lx-jump">'+ks.map(([k,l])=>`<button class="lx-btn" data-lab="${k}">${l} →</button>`).join('')+'</div>')
 }
-window.wuChanged=()=>{if(who!==accts.cur){data();slot=0;scanDraft=null}if(location.hash==='#workshop')render();window.wuTower?.()}
+window.wuChanged=()=>{if(who!==accts.cur)data();if(location.hash==='#workshop')render();window.wuTower?.()}
 let routeTeam=null
 function enter(){
  if(location.hash==='#workshop')render()
@@ -185,6 +184,10 @@ function buildOld(){
 }
 // 勾選方式：平常勾「有的」；flags.lack 時勾「沒有的」，其餘都算有。存的一律是 owned，其他頁面不用分辨
 const setName=()=>setC+'+'+setR
+// 大版本：登場版本的整數位（CHAR_VER 對照 wutheringwaves.wiki.gg，2026-12-22 核對 63 位）
+let bagVer=''
+const majorOf=x=>String(Math.floor(CHAR_VER[CH[x][1]]||1)),MAJORS=[...new Set(roster.map(majorOf))].sort(),inVer=x=>!bagVer||majorOf(x)===bagVer,verName=()=>bagVer?bagVer+'.0 ':''
+const verBar=()=>`<div class="bagVer"><span id="lx-verl">版本</span><div class="seg" role="group" aria-labelledby="lx-verl">${[['','全部'],...MAJORS.map(m=>[m,m+'.0'])].map(([v,t])=>{const g=roster.filter(x=>!v||majorOf(x)===v);return `<button type="button" data-bagver="${v}" aria-pressed="${bagVer===v}">${t}<small>${g.filter(has).length}/${g.length}</small></button>`}).join('')}</div></div>`
 function bagNote(){
  const yes=roster.filter(has).length,cnt=Array.from({length:7},(_,i)=>[i,roster.filter(x=>chain(x)===i).length]).filter(x=>x[1]),sig=roster.filter(x=>has(x)&&hasSign(x)).length,so=roster.filter(soloOf).length
  return `已有 <b>${yes}</b> 位，未持有 ${roster.length-yes} 位。${yes?cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'；'+sig+' 位有專武。':''}${so?`另有 ${so} 把專武還沒有角色。`:''}`
@@ -193,12 +196,12 @@ function bagMode(){
  if(['武器','社群排行','畢業面板'].includes(bagType))return ''
  const k=lack(),on=k?'lack':'own'
  return `<div class="bagMode"><div class="seg" role="group" aria-label="勾選方式">${[['own','勾我有的'],['lack','勾我沒有的']].map(([v,t])=>`<button type="button" data-bagmode="${v}" aria-pressed="${on===v}">${t}</button>`).join('')}</div></div>
- <div class="bagAll"><button type="button" class="lx-btn hot" data-bagall="1">全部當作我有（${setName()}）</button><label>鏈數<select id="lx-setc">${option([0,1,2,3,4,5,6].map(i=>[i,i+' 鏈']),setC)}</select></label><label>專武<select id="lx-setr">${option(REFS,setR)}</select></label>${undo?btn('bagundo','1','↶ 復原'):''}${btn('bagfour','1','四星設 6 鏈')}${btn('bagnone','1','全部取消')}</div>
+ ${verBar()}<div class="bagAll"><button type="button" class="lx-btn hot" data-bagall="1">${verName()}全部當作我有（${setName()}）</button><label>鏈數<select id="lx-setc">${option([0,1,2,3,4,5,6].map(i=>[i,i+' 鏈']),setC)}</select></label><label>專武<select id="lx-setr">${option(REFS,setR)}</select></label>${undo?btn('bagundo','1','↶ 復原'):''}${btn('bagfour','1',verName()+'四星設 6 鏈')}${btn('bagnone','1',verName()+'全部取消')}</div>
  <p class="lx-line">${k?'點你<b>沒有</b>的角色，其餘都當作你有。':'點頭像勾選你有的角色。角色多的話，先按「全部當作我有」再取消沒有的比較快。'}只抽了專武的，點那格右下的武器圖。</p><p class="lx-line" id="lx-note">${bagNote()}</p>`
 }
 function bag(){
  return `<div class="lx-row">${select('lx-bag','顯示',['全部','已持有','未持有','武器','畢業面板',['社群排行','角色排行']],bagType)}<label>搜尋<input id="lx-bq" value="${esc(bagFilter)}" placeholder="名字、武器類型或屬性"></label>${tab('match','看能組的隊伍')}</div>
- ${bagType==='畢業面板'?'':bagMode()||`<p class="lx-line">已選 ${roster.filter(has).length} 位角色 · ${weps.filter(owned).length} 把武器。點一下就能勾選。</p>`}
+ ${bagType==='畢業面板'?verBar():bagMode()||`<p class="lx-line">已選 ${roster.filter(has).length} 位角色 · ${weps.filter(owned).length} 把武器。點一下就能勾選。</p>`}
  <div id="lx-bags">${bagItems()}</div>`
 }
 function bagTile(x){
@@ -210,7 +213,7 @@ function bagTile(x){
 function redraw(x,sel){
  const el=root.querySelector('#lx-bags [data-tile="'+CSS.escape(x)+'"]');if(!el)return render()
  const t=document.createElement('template');t.innerHTML=bagTile(x).trim();const nu=t.content.firstChild,had=el.querySelector('img'),img=nu.querySelector('img');if(had&&img)img.replaceWith(had)
- el.replaceWith(nu);if(sel)nu.querySelector(sel)?.focus({preventScroll:true});const c=$('lx-note');if(c)c.innerHTML=bagNote()
+ el.replaceWith(nu);if(sel)nu.querySelector(sel)?.focus({preventScroll:true});const c=$('lx-note');if(c)c.innerHTML=bagNote();const vb=root.querySelector('.bagVer');if(vb)vb.outerHTML=verBar()
 }
 function setState(x,[c,k]){if(c<0){if(has(x))p.eq[x]=chain(x);delete p.owned[x]}else p.owned[x]=c;if(signOf(x))setSig(x,k)}
 // 一頁填完所有角色的面板
@@ -218,12 +221,12 @@ const pnState=x=>{const r=panelOf(x);return r===null?'<i>沒填</i>':`<b class="
 function panelRows(list){
  const mine=list.filter(has),rows=mine.filter(x=>Object.keys(panelGoal(x)).length),rest=mine.filter(x=>!rows.includes(x))
  if(!mine.length)return empty('先在「全部」勾選你有的角色，再回來填面板。')
- return `<p class="lx-line">照遊戲內角色面板填，只填你會用的角色就好。<b>超過畢業標準的會優先排，未達標的往後排</b>；沒填的當作剛好達標，不加分也不扣分。 ${btn('lab','scan','用截圖讀面板 →')}</p><div class="pnList">${rows.map(x=>`<div class="pnRow" data-pn="${x}">${head(x,44)}<div class="pnName"><strong>${x}</strong><span>${pnState(x)}</span></div><div class="pnIn">${entries(panelGoal(x)).map(([k,v])=>`<label>${k}<input type="number" inputmode="decimal" step="any" min="0" max="999999" data-pstat="${k}" data-ph="${x}" placeholder="${v}" value="${clamp(obj(p.panels[x])[k])||''}"></label>`).join('')}</div></div>`).join('')}</div>${rest.length?`<p class="lx-line">官方攻略站還沒有畢業標準：${rest.map(esc).join('、')}</p>`:''}<p class="lx-line">格子裡的淡色數字是${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}的建議值。達成率＝雙爆期望值 × 攻擊等主要屬性 × 共鳴效率，再和建議值相比；共鳴效率超過不加分。</p>`
+ return `<p class="lx-line">照遊戲內角色面板填，只填你會用的角色就好。<b>超過畢業標準的會優先排，未達標的往後排</b>；沒填的當作剛好達標，不加分也不扣分。</p><div class="pnList">${rows.map(x=>`<div class="pnRow" data-pn="${x}">${head(x,44)}<div class="pnName"><strong>${x}</strong><span>${pnState(x)}</span></div><div class="pnIn">${entries(panelGoal(x)).map(([k,v])=>`<label>${k}<input type="number" inputmode="decimal" step="any" min="0" max="999999" data-pstat="${k}" data-ph="${x}" placeholder="${v}" value="${clamp(obj(p.panels[x])[k])||''}"></label>`).join('')}</div></div>`).join('')}</div>${rest.length?`<p class="lx-line">官方攻略站還沒有畢業標準：${rest.map(esc).join('、')}</p>`:''}<p class="lx-line">格子裡的淡色數字是${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}的建議值。達成率＝雙爆期望值 × 攻擊等主要屬性 × 共鳴效率，再和建議值相比；共鳴效率超過不加分。</p>`
 }
 function bagItems(){
- if(bagType==='畢業面板')return panelRows(roster.filter(x=>CH[x].join(' ').toLowerCase().includes(bagFilter.toLowerCase().trim())))
+ if(bagType==='畢業面板')return panelRows(roster.filter(x=>inVer(x)&&CH[x].join(' ').toLowerCase().includes(bagFilter.toLowerCase().trim())))
  const arms=bagType==='武器',rank=bagType==='社群排行',filter=x=>x.toLowerCase().includes(bagFilter.toLowerCase().trim())
- const list=(arms?weps:roster).filter(x=>filter(arms?x+W[x].type:CH[x].join(' '))&&(bagType==='已持有'?has(x):bagType==='未持有'?!has(x):true))
+ const list=(arms?weps:roster).filter(x=>filter(arms?x+W[x].type:CH[x].join(' '))&&(bagType==='已持有'?has(x):bagType==='未持有'?!has(x):true)&&(arms||rank||inVer(x)))
  if(rank){
   const by=TIERS[rankBy],ls=['T0','T0.5','T1','T1.5','T2','T3','T4'],none=list.filter(x=>!by[x])
   return `<div class="seg rankSeg" role="group" aria-label="排行種類">${[['power','強度'],['value','培養價值']].map(([v,t])=>`<button type="button" data-rankby="${v}" aria-pressed="${rankBy===v}">${t}</button>`).join('')}</div><p class="lx-line">${rankBy==='power'?`角色在逆境深塔的強度。取自 ${guideLink('https://www.prydwen.gg/wuthering-waves/tier-list/','Prydwen')} 4.0 版（2026-12-22 更新），依玩家在深塔、海墟的使用經驗整理，不是傷害計算。`:`值不值得養，不等於強度。取自 ${link('tierList/value','鳴潮助手')}，看泛用性、能組幾種隊伍和低投入時的表現；免費角色加分，很依賴特定隊友的會降級。原站沒寫更新日期。`}點頭像看怎麼配；灰色是你沒有的。</p>`+['輸出','混合','輔助'].map(role=>`<section class="lx-card rankCard"><h2>${role}<small>${{輸出:'站場打傷害',混合:'打傷害也給增益',輔助:'治療、增益'}[role]}</small></h2>${ls.map(l=>{const ns=list.filter(x=>by[x]?.some(t=>t[0]===role&&t[1]===l));return ns.length?`<div class="rankRow"><b class="rk${l.replace('.','_')}">${l}</b><div>${ns.map(x=>`<button type="button" data-build="${x}" class="${has(x)?'':'none'}" aria-label="${x}，${l}${has(x)?'，'+chain(x)+' 鏈':'，沒有'}">${head(x,52)}<span>${x}</span></button>`).join('')}</div></div>`:''}).join('')}</section>`).join('')+(none.length&&!bagFilter?`<p class="lx-line">還沒有評級：${none.map(esc).join('、')}</p>`:'')
@@ -326,71 +329,6 @@ function list_(){
  }
  return (!needle&&(mf==='全部'||mf==='現在能組')?best_(ready):'')+`<p class="lx-line">${tip}　共 ${list.length} 組</p>`+(list.length?'<div class="lx-list">'+list.slice(0,take).map(squad).join('')+'</div>':empty('還沒有符合的隊伍，請先勾選已持有角色或放寬篩選。'))+(list.length>take?btn('more','match','再看 18 組'):'')
 }
-let scanDraft=null,run=0,scanMode='echo'
-function echo(n){return Array.from({length:5},(_,i)=>obj(p.echoes[n]?.[i]))}
-const focusKey=()=>['攻擊%','生命%','防禦%','共鳴效率'].includes(p.flags.focus)?p.flags.focus:'攻擊%'
-function score(e){return +(clamp(e.暴擊)*2+clamp(e.暴擊傷害)+clamp(e[focusKey()])).toFixed(1)}
-function results(){
- let a=echo(n),total=a.map(score),ids=total.map((v,i)=>i).filter(i=>Object.keys(a[i]).length)
- const full=ids.filter(i=>Object.keys(a[i]).length===5)
- return `<h2>先選第幾件</h2><div class="lx-row lx-pieces">${a.map((e,i)=>btn('slot',i,`聲骸 ${i+1}<br><b>${ids.includes(i)?total[i]+' 分':'待填'}</b>`,slot===i?'hot':'')).join('')}</div>
- <p>${full.length>1?'完整紀錄中，優先檢查第 '+(full.sort((a,b)=>total[a]-total[b])[0]+1)+' 件。':'至少輸入兩件完整副詞條來比較。'}<small>暴擊 × 2 ＋ 暴擊傷害 ＋ ${focusKey()}。不含主詞條及套裝效益。</small></p>`
-}
-function scan(){
- return pickHero()+`<div class="lx-grid"><div class="lx-card">
- <h2>讀取截圖</h2><p>每次一張角色屬性，或一件聲骸的五條副詞條。請裁掉主詞條和其他欄位，保留清晰名稱與數字。圖片僅在本機辨識。</p>
- <div class="lx-row">${select('lx-kind','辨識內容',[['echo','聲骸副詞條'],['stats','角色屬性']],scanMode)}${select('lx-lang','圖片語言',[['chi_tra','繁體中文'],['chi_sim','簡體中文']],'chi_tra')}</div>
- <label class="lx-drop" id="lx-drop"><b>選擇圖片</b>，或直接拖進來、貼上<input type="file" class="lx-file" accept="image/png,image/jpeg,image/webp" id="lx-file"></label><img id="lx-prev" hidden alt="待辨識的截圖">
- <p id="lx-msg" role="status"></p>
- <details id="lx-rawbox"><summary>校對辨識文字或貼上文字</summary><textarea id="lx-raw" rows="6" aria-label="辨識文字，可校對或貼上" placeholder="暴擊 6.9%&#10;暴擊傷害 15%"></textarea>${btn('parse','1','重新讀取文字')}</details>
- <small>辨識使用 Tesseract.js。無法執行時，可貼上裝置辨識的文字，或在右側手動輸入。</small></div>
- <div class="lx-card"><div id="lx-scores">${results()}</div><div id="lx-rev"></div><div class="lx-row">${select('lx-focus','重視屬性',['攻擊%','生命%','防禦%','共鳴效率'],focusKey())}${tab('build','看面板')}</div></div></div>`
-}
-const attrs=['生命值','攻擊力','防禦力','暴擊率','暴擊傷害','共鳴效率',CH[n][2]+'傷害']
-function statsKeys(){return [...attrs.slice(0,-1),CH[n][2]+'傷害']}
-function review(){
- const mode=$('lx-kind').value,stats=mode==='stats',target=$('lx-rev'),items=stats?statsKeys():SUBS.map(x=>x[0]),draft=scanDraft||(stats?obj(p.panels[n]):echo(n)[slot]),vs=entries(draft)
- $('lx-scores').hidden=stats
- target.innerHTML=`<h2>${stats?'角色面板':('第 '+(slot+1)+' 件聲骸')} · ${n}</h2><p>${scanDraft?'以下是辨識草稿，請逐欄核對數字及小數點。':'填入數值後按下儲存。'}</p>`+(stats?items.map(k=>`<div class="lx-row"><label>${k}<input type="number" min="0" max="999999" step="any" data-attr="${k}" value="${clamp(draft[k])||''}"></label></div>`):Array.from({length:5},(_,i)=>{let [k,v]=vs[i]||[];return `<div class="lx-row"><select aria-label="副詞條 ${i+1}" data-sub="${i}">${option([['','未選擇'],...items],k)}</select><input type="number" min="0" max="9999" step="any" aria-label="數值 ${i+1}" id="lx-sub${i}" value="${clamp(v)||''}" placeholder="數值"></div>`}).join(''))+`<p>${btn('record','1',stats?'合併到面板':'儲存這一件','hot')} ${btn('abort','1','取消修改')}</p>`
-}
-function showScan(){
- scanDraft=null;run++;review()
- const drop=$('lx-drop')
- drop.ondragover=e=>e.preventDefault()
- drop.ondrop=e=>{e.preventDefault();readShot(e.dataTransfer.files[0])}
- $('lx-file').onchange=e=>readShot(e.target.files[0])
-}
-async function readShot(file){
- if(!file||!/^image\/(?:png|jpeg|webp)$/.test(file.type)||file.size>15000000)return notify('請選 15 MB 以下的 PNG、JPEG 或 WebP。')
- const id=++run,log=t=>{if(id===run&&$('lx-msg'))$('lx-msg').textContent=t}
- try{
-  log('正在載入本機辨識工具…')
-  const res=await window.WuScan.read(file,$('lx-lang').value,log,$('lx-prev'))
-  if(id!==run||!$('lx-raw'))return
-  $('lx-raw').value=res;parseShot()
- }catch{log('此環境無法完成辨識，可貼上文字或手動輸入。');if($('lx-rawbox'))$('lx-rawbox').open=true}
-}
-document.addEventListener('paste',e=>{if(location.hash==='#workshop'&&page==='scan'&&e.clipboardData?.files.length){e.preventDefault();readShot(e.clipboardData.files[0])}})
-function parseShot(){
- const stats=$('lx-kind').value==='stats'
- scanDraft=window.WuScan.parse($('lx-raw').value,stats,statsKeys())
- $('lx-msg').textContent=Object.keys(scanDraft).length?'已辨識 '+Object.keys(scanDraft).length+' 欄，尚未存檔。':'沒有找到符合的數值，請檢查原文或手動輸入。'
- $('lx-rawbox').open=true;review()
-}
-async function record(){
- const stats=$('lx-kind').value==='stats',v={}
- if(stats){for(let e of root.querySelectorAll('[data-attr]'))if(e.value&&+e.value>0)v[e.dataset.attr]=clamp(e.value,999999)}
- else for(let e of root.querySelectorAll('[data-sub]')){
-  let k=e.value,x=$('lx-sub'+e.dataset.sub).value
-  if(!k&&!x)continue
-  if(!k||!x||own(v,k)||!SUBS.find(t=>t[0]===k)?.[1].includes(+x))return notify('請確認沒有重複，且數值符合遊戲檔位。'+(k?'可用數值 '+SUBS.find(t=>t[0]===k)[1].join('、'):''))
-  v[k]=+x
- }
- if(!entries(v).length)return notify('請至少填一項數值。')
- if(stats)p.panels[n]={...obj(p.panels[n]),...v}
- else{let a=echo(n);if(entries(a[slot]).length&&!await ask('取代第 '+(slot+1)+' 件聲骸的副詞條？'))return;a[slot]=v;p.echoes[n]=a}
- if(save()){notify('已儲存');scanDraft=null;review();$('lx-scores').innerHTML=results()}
-}
 function narrow(id,s){let el=$(id);if(el)el.innerHTML=s}
 root.addEventListener('input',e=>{
  let b=e.target,d=b.dataset
@@ -405,14 +343,12 @@ root.addEventListener('change',e=>{
  if(d.ref){const x=d.ref;setSig(x,+v);later();redraw(x,'[data-ref]');return}
  if(d.wref){setRef(d.wref,+v);later();redraw(d.wref,'[data-wref]');return}
  if(id==='lx-setc'||id==='lx-setr'){if(id==='lx-setc')setC=+v;else setR=+v;render();$(id)?.focus({preventScroll:true});return}
- if(id==='lx-hero'){n=v;slot=0}
+ if(id==='lx-hero')n=v
  else if(id==='lx-bag')bagType=v
  else if(id==='lx-mf'){mf=v;take=18}
  else if(id==='lx-find'){needle=v;take=18}
  else if(id==='lx-film')withFilm=b.checked
  else if(id==='lx-am'){armMine=b.checked;armOne=''}
- else if(id==='lx-kind'){scanDraft=null;run++;review();return}
- else if(id==='lx-focus'){p.flags.focus=v;save();$('lx-scores').innerHTML=results();return}
  else return
  render()
 })
@@ -420,28 +356,25 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
  if(d.acct){$('data').showModal();$('t-acct').focus()}
- else if(d.lab){if(d.bagview)bagType=d.bagview;if(d.lab==='scan')scanMode=b.textContent.includes('面板')?'stats':'echo';if($('directory').open)$('directory').close();if(d.lab==='arms')armOne='';if(d.mf){mf=d.mf;needle='';take=18}fromTeam=location.hash==='#teams';go(d.lab)}
- else if(d.build){n=d.build;slot=0;fromTeam=location.hash==='#teams';go('build')}
+ else if(d.lab){if(d.bagview)bagType=d.bagview;if($('directory').open)$('directory').close();if(d.lab==='arms')armOne='';if(d.mf){mf=d.mf;needle='';take=18}fromTeam=location.hash==='#teams';go(d.lab)}
+ else if(d.build){n=d.build;fromTeam=location.hash==='#teams';go('build')}
  else if(d.sig){const x=d.sig;setSig(x,sigOf(x)?0:setR||1);later();redraw(x,'[data-sig]')}
  else if(d.rankby){rankBy=d.rankby==='value'?'value':'power';render();root.querySelector('[data-rankby="'+rankBy+'"]')?.focus({preventScroll:true})}
- else if(d.bagfour){for(const x of roster)if(has(x)&&H[x]?.rar==='4★')p.owned[x]=6;save();render();notify('你有的四星都設成 6 鏈了')}
+ else if(d.bagver!==undefined){bagVer=d.bagver;render();root.querySelector('[data-bagver="'+bagVer+'"]')?.focus({preventScroll:true})}
+ else if(d.bagfour){for(const x of roster)if(inVer(x)&&has(x)&&H[x]?.rar==='4★')p.owned[x]=6;save();render();notify('你有的'+(bagVer?' '+verName():'')+'四星都設成 6 鏈了')}
  else if(d.own){const x=d.own;if(has(x))dropHero(x);else addHero(x);if(b.closest('#lx-bags')){later();redraw(x,'[data-own]')}else{save();render()}}
  else if(d.bagmode){p.flags.lack=d.bagmode==='lack';if(lack()&&!roster.some(has))giveAll();save();render()}
- else if(d.bagall){undo=JSON.stringify([who,p.owned,p.arms,p.refine,p.solo]);for(const x of roster)setState(x,[setC,setR]);save();render();notify(`${roster.length} 位都設成 ${setName()} 了，按「復原」可以還原`)}
+ else if(d.bagall){undo=JSON.stringify([who,p.owned,p.arms,p.refine,p.solo]);const g=roster.filter(inVer);for(const x of g)setState(x,[setC,setR]);save();render();notify(`${verName()}${g.length} 位都設成 ${setName()} 了，按「復原」可以還原`)}
  else if(d.bagundo){const u=undo&&JSON.parse(undo);undo=null;if(u&&u[0]===who){[,p.owned,p.arms,p.refine,p.solo]=u;save()}render()}
- else if(d.bagnone)ask('取消全部角色和專武的勾選？按錯可以按「復原」。').then(y=>{if(!y)return;undo=JSON.stringify([who,p.owned,p.arms,p.refine,p.solo]);for(const x of roster)if(has(x))dropHero(x);save();render()})
+ else if(d.bagnone)ask(`取消${bagVer?' '+verName()+'版本':'全部'}角色和專武的勾選？按錯可以按「復原」。`).then(y=>{if(!y)return;undo=JSON.stringify([who,p.owned,p.arms,p.refine,p.solo]);for(const x of roster)if(inVer(x)&&has(x))dropHero(x);save();render()})
  else if(d.alt){armOne=d.alt;armQ='';go('arms')}
  else if(d.altall){armOne='';render()}
  else if(d.arm){p.arms[d.arm]=!owned(d.arm);const o=roster.find(x=>signOf(x)===d.arm);if(o&&!has(o)&&owned(d.arm))p.solo[o]=true;else if(o)delete p.solo[o];if(b.closest('#lx-bags')){later();redraw(d.arm,'[data-arm]');return}save();if(location.hash==='#workshop')render();else{$('labCrew').dataset.seq='';crew(true)}}
  else if(d.find||d.need){mf=d.need?'只差一位':'全部';needle=d.find||d.need;take=18;go('match')}
  else if(d.more){take+=18;narrow('lx-matches',matches())}
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
- else if(d.slot!==undefined){slot=+d.slot;scanDraft=null;run++;$('lx-kind').value='echo';review();$('lx-scores').innerHTML=results()}
- else if(d.record)record()
- else if(d.abort){scanDraft=null;review()}
- else if(d.parse)parseShot()
 })
-addEventListener('hashchange',()=>{run++;enter()})
+addEventListener('hashchange',enter)
 window.WuLab={panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
 if(typeof filterAxes==='function'&&document.getElementById('teamList')?.children.length)filterAxes()
