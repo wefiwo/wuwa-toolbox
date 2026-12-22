@@ -138,7 +138,7 @@ let mine=true
 const grown=(x,main,m)=>mine&&L.has(x)?L.grow(x,main,m):0
 const grownText=x=>mine&&L.has(x)?(L.chain(x)?'，'+L.chain(x)+' 鏈':'')+(L.hasSign(x)?'，有專武'+(L.refOf(x)>1?'精 '+L.refOf(x):''):'')+(L.panelText(x)?'，'+L.panelText(x):''):''
 function fit(m,s,live,bs){
- const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=L.base(m)-(adhoc.get(m.join())||0)
+ const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=L.base(m)-(adhoc.get(m.join())||0)-(m.length===3&&!L.dpsOf(m)&&!m.some(x=>tags(x).includes('生存治療'))?.8:0)  // 沒有補師又沒有實測的隊往後排
  for(const x of m)v+=grown(x,x===c?1:0,m)
  if(e){if(e.up.includes(CH[c][2]))v+=.7;if(e.down.includes(CH[c][2]))v-=e.list?2:.8;v+=m.filter(x=>e.pick.includes(x)).length*.6}
  if(e&&e.like){const k=traits(m),w=e.like,two=k.includes('異常效應')&&k.includes('諧度偏移')&&w.異常效應&&w.諧度偏移;for(const x in w)if(k.includes(x)&&!(two&&x==='諧度偏移'))v+=w[x]} // 兩者解除的是同一個抗性，只算一次
@@ -186,9 +186,10 @@ function rows(own,rest){
  const led=new Set(out.filter(m=>m.length===3).map(lead)),pairs=new Set
  for(const r of L.teamRows)if(r.m.length===3){const c=lead(r.m);for(const x of r.m)if(x!==c&&!(tags(x).includes('生存治療')&&role(x,'輔助')))pairs.add(c+x)}
  const add=(c,x,h,v)=>{const m=[c,x,h];if(new Set(m.map(base)).size<3||seen.has(guideKey(m))||lead(m)!==c)return;seen.add(guideKey(m));adhoc.set(m.join(),v);out.push(m)}
- for(const c of mine)if(role(c,'輸出'))for(const x of mine){
-  if(x===c||heal.includes(x))continue;const listed=pairs.has(c+x),fit=helps(x,c).length&&!role(x,'輸出')
-  for(const h of heal)if(listed)add(c,x,h,.4+tier(h)*.15);else if(fit&&(rest||!led.has(c)))add(c,x,h,.6+tier(h)*.15);else if(rest&&!role(x,'輸出'))add(c,x,h,2+tier(h)*.15)
+ const subs=c=>mine.filter(x=>x!==c&&!heal.includes(x)&&base(x)!==base(c))
+ for(const c of mine)if(role(c,'輸出'))for(const x of subs(c)){
+  const listed=pairs.has(c+x),fit=helps(x,c).length&&!role(x,'輸出'),alone=!led.has(c)&&!subs(c).some(y=>pairs.has(c+y)||helps(y,c).length&&!role(y,'輸出'))  // 完全沒有合適搭檔的主力也要能上場
+  for(const h of heal)if(listed)add(c,x,h,.4+tier(h)*.15);else if(fit&&(rest||!led.has(c)))add(c,x,h,.6+tier(h)*.15);else if((rest||alone||tier(c,'輸出')<=1)&&!role(x,'輸出'))add(c,x,h,(alone?.8:1.6)+tier(h)*.15+tier(x)*.1)
  }
  return out
 }
