@@ -277,7 +277,7 @@ function mats(){
  const bagIds=[...new Set([...expIds,...Object.keys(pl.need).map(Number)])]
  const need=i=>pl.need[i]||(re.rows.concat(we.rows).filter(([x])=>x===i).reduce((s,[,u])=>s+u,0))
  const lack=bagIds.filter(i=>bagOf(MI(i)[0])<need(i)).length+(bagOf('貝幣')<tot?1:0)
- const bag=bagIds.map(i=>{const [nm,q,ic]=MI(i),v=need(i),h=bagOf(nm);return `<div class="lx-tr lx-bag q${q}"><span>${ic?`<img src="img/m/${ic}.webp" alt="" loading="lazy" width="32" height="32">`:''}${esc(nm)}<small>需要 ${num(v)}</small></span><input aria-label="已持有 ${esc(nm)}" placeholder="已持有" type="number" min="0" data-qty="${v}" data-item="${esc(nm)}" data-re="1" value="${h||''}"><b>${h>=v?'已備齊':'缺 '+num(v-h)}</b></div>`}).join('')
+ const bag=bagIds.map(i=>{const [nm,q,ic]=MI(i),v=need(i),h=bagOf(nm);return `<div class="lx-tr lx-stock q${q}"><span>${ic?`<img src="img/m/${ic}.webp" alt="" loading="lazy" width="32" height="32">`:''}${esc(nm)}<small>需要 ${num(v)}</small></span><input aria-label="已持有 ${esc(nm)}" placeholder="已持有" type="number" min="0" data-qty="${v}" data-item="${esc(nm)}" data-re="1" value="${h||''}"><b class="${h>=v?'':'lack'}">${h>=v?(v?'已備齊':'有就填，會先用掉'):'缺 '+num(v-h)}</b></div>`}).join('')
  const sets=O[n]?.main
  return pickHero()+overview(true)+`<div class="lx-grid">
  ${sec('角色','選目前和目標等級；「Lv.40 / 50」代表 40 級、已突破到上限 50。',`<div class="lx-row">${select('lv-s0','目前',opts(rs),o.s0)}${select('lv-s1','目標',opts(rs),o.s1)}</div>`,re.html+sectionRows(pl,'role',true),cr.role)}
@@ -286,7 +286,7 @@ function mats(){
  <div class="lx-card lx-plan"><h2>聲骸</h2>${sets?`<div class="lx-mrow"><span>推薦套裝</span><div>${sets.sets.map(s=>`<span class="lx-tag">${esc(s)}</span>`).join(' ')}</div></div><div class="lx-mrow"><span>首位聲骸</span><div><b>${esc(sets.echo)}</b></div></div>`:'<p class="lx-line">尚無推薦配置。</p>'}<p>${tab('build','看完整配裝')}</p>
  <h2>還缺多少？</h2><p class="lx-total">合計貝幣 <b>${num(tot)}</b><span>${lack?'還有 '+lack+' 項不足':'全部備齊'}</span></p>
  <small class="lx-tip">輸入背包數量（同名材料各角色共用）。經驗材料改數量後，會重新分配要用哪幾階。</small>
- <div class="lx-tr lx-bag q3"><span><img src="img/m/${M.coinIcon}.webp" alt="" width="32" height="32">貝幣<small>需要 ${num(tot)}</small></span><input aria-label="已持有 貝幣" placeholder="已持有" type="number" min="0" data-qty="${tot}" data-item="貝幣" data-re="1" value="${bagOf('貝幣')||''}"><b>${bagOf('貝幣')>=tot?'已備齊':'缺 '+num(tot-bagOf('貝幣'))}</b></div>${bag}</div></div>
+ <div class="lx-tr lx-stock q3"><span><img src="img/m/${M.coinIcon}.webp" alt="" width="32" height="32">貝幣<small>需要 ${num(tot)}</small></span><input aria-label="已持有 貝幣" placeholder="已持有" type="number" min="0" data-qty="${tot}" data-item="貝幣" data-re="1" value="${bagOf('貝幣')||''}"><b class="${bagOf('貝幣')>=tot?'':'lack'}">${bagOf('貝幣')>=tot?'已備齊':'缺 '+num(tot-bagOf('貝幣'))}</b></div>${bag}</div></div>
  ${matSource()}<small>估計：遊戲內的培養計畫會依突破階段分段使用經驗材料，最高階的數量可能比這裡多 1～2 個。</small>`
 }
 

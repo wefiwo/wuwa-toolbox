@@ -434,3 +434,30 @@ body.drillMini .drOrder{display:none}
 .giBar{display:block;height:6px;margin-top:6px;border-radius:3px;background:#24344f;overflow:hidden}.giBar i{display:block;height:100%;background:#99baff}
 .giSum,.giWarn{display:block;margin-top:4px;color:#c3d0e4}.giWarn{color:#ffcf8a}
 @media(max-width:510px){.giPair{grid-template-columns:1fr}.giSteps>li{padding-left:38px}.giBox>summary small{display:block;margin:2px 0 0}}
+/* v3.7 修正：表格不再逐字斷行；手機的價格表改成卡片 */
+td{overflow-wrap:break-word}td.num,th.num{white-space:nowrap}
+#g-tbl td:first-child{white-space:nowrap}
+#drill.typing{user-select:none;-webkit-user-select:none}
+.card.pic>div{flex:1 1 auto}
+#c-grid{grid-template-columns:repeat(auto-fill,minmax(212px,1fr))}
+#c-grid .card.pic:has(.mini){padding:12px 12px 12px 14px;gap:10px}
+#c-grid .card .zh{padding:0 40px 0 0;text-align:left;overflow-wrap:anywhere}
+#c-grid .card button.mini{top:auto;bottom:9px;right:9px;min-height:32px;font-size:12px}
+#c-grid .card .meta{padding-right:62px}#c-grid .card .zh{padding-right:0}
+@media(max-width:640px){
+ table:has(#g-tbl) :is(th,td):is(:nth-child(3),:nth-child(4)){display:none}
+ table:has(#g-tbl) :is(th,td){padding-left:8px;padding-right:8px;font-size:12.5px}
+ .tablebox:has(#p-body),.tablebox:has(#u-body){border:0;background:none;overflow:visible}
+ table:has(#p-body),table:has(#u-body),#p-body,#u-body{display:block}
+ table:has(#p-body) thead,table:has(#u-body) thead{display:none}
+ #p-body tr,#u-body tr{display:grid;gap:4px 12px;margin-bottom:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+ #p-body tr{grid-template-columns:1fr 1fr}#u-body tr{grid-template-columns:repeat(4,auto) ;justify-content:space-between}
+ #p-body td,#u-body td{display:block;padding:0;border:0;text-align:left;white-space:normal;background:none}
+ #p-body td:first-child,#u-body td:first-child{grid-column:1/-1;font-weight:700;font-size:15px;margin-bottom:4px}
+ #p-body td:first-child .hint,#u-body td:first-child .hint{font-weight:400}
+ #p-body td.num:before,#u-body td.num:before{display:block;font:500 12px var(--body);color:var(--muted)}
+ #p-body td:nth-child(2):before{content:'價格'}#p-body td:nth-child(3):before{content:'月相／星聲'}#p-body td:nth-child(4):before{content:'等於幾抽'}#p-body td:nth-child(5):before{content:'每抽'}#p-body td:nth-child(6):before{content:'每 1000 星聲'}
+ #u-body td:nth-child(2):before{content:'點數'}#u-body td:nth-child(3):before{content:'抽數'}#u-body td:nth-child(4):before{content:'價格'}#u-body td:nth-child(5):before{content:'每抽'}
+ #u-body td:last-child{grid-column:1/-1;margin-top:6px}
+ #u-body tr.sel{border-color:var(--pick);background:#16243d}
+}
