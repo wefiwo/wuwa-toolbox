@@ -38,8 +38,16 @@ const ENV={
    {n:'那逐浪浮沈的幽寂',eff:'角色附加諧度偏移時，全隊攻擊 +30%、暴擊傷害 +60%',fit:'琳奈、達妮婭的隊伍',is:m=>{const x=m.filter(y=>SHIFT.includes(y));return x.length?[3,x.join('、')+'會附加諧度偏移，全隊攻擊 +30%、暴擊傷害 +60%']:0}},
    {n:'那踏碎夜幕的回聲',eff:'普攻最終傷害 +30%；變奏入場後熱熔最終傷害 +25%（15 秒）',fit:'普攻主力、熱熔主力，安可兩項都吃',is:m=>{const c=lead(m),a=kinds(c).includes('普攻'),b=CH[c][2]==='熱熔';return a||b?[a&&b?4:a?2.4:1.8,c+(a?'的普攻最終傷害 +30%':'')+(a&&b?'，':'')+(b?'的熱熔最終傷害 +25%（變奏入場後）':'')]:0}},
    {n:'聲骸技能信物',eff:'聲骸技能最終傷害 +50%（中文名待確認）',fit:'西格莉卡、嘉貝莉娜、弗洛洛',is:m=>{const c=lead(m);return kinds(c).includes('聲骸技能')?[3.6,c+'的聲骸技能最終傷害 +50%']:0}}],
+  // 紫色信物：不隨每期輪換（上次調整是 2026/2/16）；同一隊吃得到多枚時取前面的
+  purple:[
+   {n:'編造者—長夜孤燈',eff:'敵人受到的傷害最終 +15%；聲骸技能最終傷害再 +25%',fit:'西格莉卡、嘉貝莉娜、弗洛洛',is:m=>{const c=lead(m);return kinds(c).includes('聲骸技能')&&c+'的聲骸技能最終傷害 +25%，敵人受到的傷害最終 +15%'}},
+   {n:'慰藉者—長夜孤燈',eff:'敵人受到的傷害最終 +15%；附加異常效應時最終傷害再 +15%（30 秒）',fit:'緋雪、卡提希婭、秧秧·玄翎等異常效應隊',is:m=>abnLead(lead(m),m)&&'隊上會附加異常效應，兩段最終傷害 +15% 都吃得到'},
+   {n:'鐫刻者—長夜孤燈',eff:'敵人受到的傷害最終 +15%；震諧傷害 +50%',fit:'愛彌斯＋琳奈（震諧）',is:m=>tags(lead(m)).includes('震諧響應')&&lead(m)+'的震諧傷害 +50%，敵人受到的傷害最終 +15%'},
+   {n:'希冀者—長夜孤燈',eff:'敵人受到的傷害最終 +15%；攻擊集諧偏移或集諧干涉的敵人時最終傷害再 +15%',fit:'陸·赫斯、清宵的集諧隊',is:m=>tags(lead(m)).includes('集諧響應')&&m.some(x=>SHIFT.includes(x))&&'敵人處於集諧狀態時，兩段最終傷害 +15% 都吃得到'},
+   {n:'狂歡者—船長印章',eff:'全屬性傷害加成 +25%',fit:'任何隊伍都能用',is:()=>'沒有專門加強這隊的紫色信物，用全屬性傷害 +25% 的'},
+   {n:'珍奇契約',eff:'召喚一隻聲骸加入戰鬥，不限使用次數',fit:'其他信物用完時的替補',is:()=>0}],
   // 玩家本期實際打出的成績，同一隊直接沿用當時的信物
-  proof:[{m:['緋雪','洛瑟菈','穗穗'],t:'慰藉者',s:2830},{m:['心','鎖暝','莉莉'],t:'狂歡者',s:2830}]},
+  proof:[{m:['緋雪','洛瑟菈','穗穗'],t:'慰藉者—長夜孤燈',s:2830},{m:['心','鎖暝','莉莉'],t:'狂歡者—船長印章',s:2830}]},
  // 首領與增幅開放後才看得到：boss 填 {name,down:'抗性高的屬性',like:'吃香的打法'}；沒填時由玩家自己設定
  matrix:{from:'2026-12-29T04:00:00+08:00',to:'',src:[['官方公告','https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5978']],boss:[]}
 }
@@ -62,12 +70,15 @@ const LIKES=['普攻','重擊','共鳴技能','共鳴解放','聲骸技能','異
 const abnLead=(c,m)=>abn(c)||(c==='愛彌斯'&&m.some(abn))
 const traits=(m,own)=>{const c=lead(m),k=kinds(c);if(own?abnLead(c,m):m.some(abn))k.push('異常效應');if(tags(c).includes('同奏'))k.push('同奏');if(m.some(x=>SHIFT.includes(x)))k.push('諧度偏移');if(!own&&tags(c).includes('虛湮'))k.push('虛湮');return k}
 const proofOf=m=>(ENV.waste.proof||[]).find(p=>p.m.every(x=>m.includes(x)))
-// 海墟信物：有實戰紀錄就沿用，否則挑吃得到的金色信物，都吃不到就用低階通用的
-function token(m){
- const p=proofOf(m);if(p)return {n:p.t,v:2.5,why:'玩家本期用這隊帶它打出 '+p.s.toLocaleString()+' 分'}
- const g=ENV.waste.token.map(k=>({k,r:k.is(m)})).filter(x=>x.r).sort((a,b)=>b.r[0]-a.r[0])[0];if(g)return {n:g.k.n,gold:1,v:g.r[0],why:g.r[1]}
- const c=lead(m);return abnLead(c,m)?{n:'慰藉者',v:1.4,why:'金色信物都吃不到，改用加強異常效應的這一枚'}:{n:'狂歡者',v:.6,why:'金色信物都吃不到，改用加全屬性傷害的這一枚'}
+// 海墟信物：金、紫各挑一枚。有實戰紀錄的排首選，否則先金後紫
+function tokens(m){
+ const p=proofOf(m),g=ENV.waste.token.map(k=>({k,r:k.is(m)})).filter(x=>x.r).sort((a,b)=>b.r[0]-a.r[0])[0],list=[]
+ if(g)list.push({n:g.k.n,gold:1,v:g.r[0],why:g.r[1]})
+ for(const k of ENV.waste.purple){const w=k.is(m);if(w){list.push({n:k.n,v:/^狂歡者/.test(k.n)?.6:1.4,why:w});break}}
+ if(p){const i=list.findIndex(x=>x.n===p.t),t={n:p.t,v:2.5,why:'玩家本期用這隊帶它打出 '+p.s.toLocaleString()+' 分'};if(i>=0)list.splice(i,1);list.unshift(t)}
+ return list
 }
+const token=m=>tokens(m)[0]
 // 矩陣專怪：主力不撞抗性、打法又對得上的首領
 const bosses=t=>ENV.matrix.boss.length?ENV.matrix.boss:(t.boss||[]).map((b,i)=>({name:'首領 '+(i+1),...b})).filter(b=>b.down||b.like)
 const bossV=(m,b)=>(b.down&&CH[lead(m)][2]===b.down?-4:0)+(b.like&&traits(m,1).includes(b.like)?3:0)
@@ -182,8 +193,9 @@ function envHtml(m,k){
  if(e.list)return '<div class="twEnv">'+e.list.map(([a,x])=>'<div><b>'+a+'</b>'+x.map(y=>'<span class="twEl down" style="--el:'+elVar(y)+'">'+y+' 抗性高</span>').join('')+'</div>').join('')+'</div>'
  return '<div class="twEnv"><div>'+e.up.map(x=>el(x,'up')).join('')+e.down.map(x=>el(x,'down')).join('')+'</div><p>'+e.note+'</p><small>攻略站推薦：'+e.pick.map(esc).join('、')+'</small></div>'
 }
-const tokHtml=m=>{const k=token(m);return '<p class="twTok'+(k.gold?' gold':'')+'"><b>信物　'+k.n+'</b>'+esc(k.why)+'</p>'}
-const toksHtml=()=>'<div class="twToks"><h2>本期金色信物</h2><ul>'+ENV.waste.token.map(k=>'<li><b>'+k.n+'</b><span>'+k.eff+'</span><small>適合：'+k.fit+'</small></li>').join('')+'</ul><p class="hint">選好隊伍後，下面會標出每隊該帶哪一枚。第 12 層不限使用次數，其他層同一枚金色信物最多用 2 次。</p></div>'
+const tokHtml=m=>tokens(m).map((k,i)=>'<p class="twTok'+(k.gold?' gold':' purple')+'"><b>'+(i?'備選':'首選')+'信物　'+k.n+'</b>'+esc(k.why)+'</p>').join('')
+const tokList=(k,c)=>'<ul class="'+c+'">'+k.map(k=>'<li><b>'+k.n+'</b><span>'+k.eff+'</span><small>適合：'+k.fit+'</small></li>').join('')+'</ul>'
+const toksHtml=()=>'<div class="twToks"><h2>金色信物<small>本期 3 枚，每期更換</small></h2>'+tokList(ENV.waste.token,'gold')+'<h2>紫色信物<small>共 6 枚，不隨每期輪換</small></h2>'+tokList(ENV.waste.purple,'purple')+'<p class="hint">第 12 層不限使用次數，其他層金、紫信物每枚最多用 2 次（珍奇契約不限），用完就換每隊的備選。</p></div>'
 // 矩陣每隊：該選哪類增幅、適合打哪隻首領
 function mxHtml(m,bs){
  const c=lead(m),k=traits(m,1),good=bs.map(b=>[b,bossV(m,b)]).filter(x=>x[1]>0).map(x=>x[0].name),bad=bs.filter(b=>bossV(m,b)<0).map(b=>b.name)
@@ -218,12 +230,12 @@ function draw(){
  '<div class="twBar"><div><b>已排 '+n+(mx?' 隊':' / '+ss.length)+'</b><span>打完 '+d+'</span>'+'<span>'+(live?'本期還剩 '+left(Date.parse(ENV[t.mode].to)-Date.now()):mx?(notYet('matrix')?'本期 12/29 04:00 開放':'每次改版重置'):'新一期環境資料整理中，請先看遊戲內說明')+'</span>'+'</div><div class="btns"><button type="button" class="btn primary" id="twAuto">'+(full?'全部重排':n?'自動補滿':'自動排隊')+'</button><button type="button" class="btn" id="twCopy"'+(n?'':' disabled')+'>複製排表</button><button type="button" class="plain" id="twClear"'+(n?'':' disabled')+'>清空</button></div></div>'+
  '<div class="twOpt"><label class="check"><input type="checkbox" id="twAll"'+(t.all?' checked':'')+'> 用全部角色排（不看我的角色庫）</label>'+(t.mode==='tower'?'<label class="check"><input type="checkbox" id="twSkip"'+(t.skip?' checked':'')+'> 左右塔 1～3 層已自動通關，不用排</label>':'')+'<span>我的角色庫：'+owned+' 位　<button type="button" class="plain" data-lab="bag">'+(owned?'編輯':'去勾選')+' →</button></span></div>'+
  (help.length?'<div class="twHelp"><b>還缺隊伍，最接近能組成的：</b>'+help.map(({m,miss})=>'<span>'+m.map(x=>face(x,28)).join('')+m.map(esc).join('＋')+'<em>缺 '+miss.map(esc).join('、')+'</em></span>').join('')+'</div>':'')+
- (t.mode==='waste'?envHtml('waste','W')+(live?toksHtml():''):'')+(mx?bossHtml(t):'')+(t.mode==='tower'&&n?'<details class="twSum" open><summary>每層放誰</summary><ul>'+M.cols.map(c=>'<li><b>'+c.pos+'</b>'+groups(c).flatMap(g=>g.slots).filter(q=>ss.some(s=>s.id===q.id)).sort((a,b)=>a.t<b.t?1:-1).map(q=>'<span><i>'+q.t.replace(/\D/g,'')+' 層</i>'+(t.slots[q.id]?t.slots[q.id].map(esc).join('・'):'<u>未排</u>')+'</span>').join('')+'</li>').join('')+'</ul></details>':'')+
+ (t.mode==='waste'?envHtml('waste','W'):'')+(mx?bossHtml(t):'')+(t.mode==='tower'&&n?'<details class="twSum" open><summary>每層放誰</summary><ul>'+M.cols.map(c=>'<li><b>'+c.pos+'</b>'+groups(c).flatMap(g=>g.slots).filter(q=>ss.some(s=>s.id===q.id)).sort((a,b)=>a.t<b.t?1:-1).map(q=>'<span><i>'+q.t.replace(/\D/g,'')+' 層</i>'+(t.slots[q.id]?t.slots[q.id].map(esc).join('・'):'<u>未排</u>')+'</span>').join('')+'</li>').join('')+'</ul></details>':'')+
  '<div class="twCols m-'+t.mode+'">'+M.cols.map(c=>'<section class="twCol"><h2>'+(c.pos?'<small>'+c.pos+'</small>':'')+c.name+'</h2>'+groups(c).map(g=>{const u=used(t,'',c.pool||'');return (t.mode==='waste'?'':envHtml(t.mode,g.env))+ss.filter(s=>g.slots.some(q=>q.id===s.id)).map(s=>slotHtml(s,t,u,bs)).join('')}).join('')+'</section>').join('')+'</div>'+
- (mx?supHtml(t):'')+(bars?'<section class="panel twTire'+(mx?' mx':'')+'">'+bars+'</section>':'')+
+ (mx?supHtml(t):'')+(t.mode==='waste'&&live?toksHtml():'')+(bars?'<section class="panel twTire'+(mx?' mx':'')+'">'+bars+'</section>':'')+
  '<details class="note"><summary>怎麼排比較好？</summary><p>'+({tower:'深境區共 12 層、36 枚印記。中塔 4 層每層 5 點疲勞，左右塔第 1～4 層是 1、2、3、4 點，全部滿編要 12 位角色、約 4 支隊伍。先把最強的隊伍留給中塔和左右塔第 4 層，1～3 層敵人等級較低，可以用剩下的角色，左右塔 1、2 層單人主力就能打。</p><p>上期拿到 30 枚以上印記，並滿印記打完左右塔 1～3 層，新一期會沿用同樣陣容自動通關。',
  waste:'每關分上下半場，各用一隊，同一位角色不能放在兩隊。同一組兩隊可以從第 7 層用到第 12 層。敵人成群出現，優先選能打群體的隊伍，主力輸出避開該層抗性高的屬性。近幾期上半場開場協奏全滿、下半場開場共鳴能量全滿。',
- matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。</p><p>4.0～4.4 是同一個週期「心明魘滅」，共五個階段，第一階段 2026/12/29 04:00 開放。奇點擴張拿到 56,000 分，下一階段可以直接跳過穩態協議。階段獎勵改看累積擊敗幾波敵人。（'+guideLink(ENV.matrix.src[0][1],'官方公告')+'）</p><p>增幅建議依主力的傷害類型推算，實際迴路名稱和數值以遊戲內為準。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）'+(live?t.mode==='waste'?'、本期敵人抗性、吃得到哪枚信物，以及玩家本期的實戰成績':'、本期抗性加減、環境加強的打法、攻略站推薦和該層敵人屬性':mx?'、你設定的首領抗性與打法':'')+'。每格下面會寫理由。它不知道你的練度，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'（日文），譯名與完整效果以遊戲內為準。'+(t.mode==='waste'?'兩枚金色信物的中文名取自玩家整理，第三枚還沒查到。非金色信物只列最常用的兩枚，其他看遊戲內說明。':'')+'</p>':'')+'</details>'
+ matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。</p><p>4.0～4.4 是同一個週期「心明魘滅」，共五個階段，第一階段 2026/12/29 04:00 開放。奇點擴張拿到 56,000 分，下一階段可以直接跳過穩態協議。階段獎勵改看累積擊敗幾波敵人。（'+guideLink(ENV.matrix.src[0][1],'官方公告')+'）</p><p>增幅建議依主力的傷害類型推算，實際迴路名稱和數值以遊戲內為準。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）'+(live?t.mode==='waste'?'、本期敵人抗性、吃得到哪枚信物，以及玩家本期的實戰成績':'、本期抗性加減、環境加強的打法、攻略站推薦和該層敵人屬性':mx?'、你設定的首領抗性與打法':'')+'。每格下面會寫理由。它不知道你的練度，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'（日文），譯名與完整效果以遊戲內為準。'+(t.mode==='waste'?'兩枚金色信物的中文名取自玩家整理，第三枚還沒查到。紫色信物效果整理自 '+guideLink('https://gamewith.jp/wutheringwaves/484064','GameWith')+' 與 '+guideLink('https://www.araoji-game.com/entry/wuthering-waves118','アラおじ')+'。藍、綠色信物沒有列入。':'')+'</p>':'')+'</details>'
 }
 
 // ---- 選隊伍視窗 ----
@@ -259,7 +271,7 @@ dlg.addEventListener('input',e=>{if(e.target.id==='twQ'){q=e.target.value;$('twL
 
 function goTeam(m){location.hash==='#teams'?pickTeam(m):(location.hash='teams',setTimeout(()=>pickTeam(m),60))}
 function copyPlan(){
- const t=plan(),lines=['【'+MODES[t.mode].name+(t.mode==='tower'?'　深境區':'')+'】'].concat(shown(t).map(s=>s.where+'：'+(t.slots[s.id]?t.slots[s.id].join(' / ')+(t.mode==='waste'&&envLive('waste')?'｜信物 '+token(t.slots[s.id]).n:'')+(t.done[s.id]?'（打完）':''):'未排'))),text=lines.join('\n')
+ const t=plan(),lines=['【'+MODES[t.mode].name+(t.mode==='tower'?'　深境區':'')+'】'].concat(shown(t).map(s=>s.where+'：'+(t.slots[s.id]?t.slots[s.id].join(' / ')+(t.mode==='waste'&&envLive('waste')?'｜信物 '+tokens(t.slots[s.id]).map((k,i)=>(i?'備選 ':'')+k.n).join('，'):'')+(t.done[s.id]?'（打完）':''):'未排'))),text=lines.join('\n')
  const show=()=>{const d=$('axCopyDlg');$('axClipboard').value=text;d.querySelector('p').textContent='請複製下面的排表。';d.showModal();$('axClipboard').select()}
  navigator.clipboard?navigator.clipboard.writeText(text).then(()=>notify('已複製排表'),show):show()
 }
