@@ -125,7 +125,7 @@ window.wuDrillLog=(members,ms,errs)=>{
  const keys=Object.keys(all);if(keys.length>200)keys.sort((a,b)=>(all[a].last||0)-(all[b].last||0)).slice(0,keys.length-200).forEach(x=>delete all[x])
  L.p.log=all;L.save();const el=$('recLine');if(el)el.outerHTML=recLine(members)
 }
-const recLine=m=>{const r=recOf(m);return '<p class="recLine" id="recLine">'+(r?''+recText(r)+(r.clean>=3?'　<b>熟練</b>':''):'還沒有練習紀錄。選「動手練」完整打完一圈就會記下來。')+'</p>'}
+const recLine=m=>{const r=recOf(m);return '<p class="recLine" id="recLine">'+(r?'<span>'+recText(r)+'</span>'+(r.clean>=3?'<b>✓ 熟練了，進遊戲打打看。打不過就回來按「打不過？」</b>':'<b>再全對 '+(3-(r.clean||0))+' 圈就算熟練</b>'):'還沒有練習紀錄。選「動手練」完整打完一圈就會記下來。')+'</p>'}
 window.wuRecLine=recLine
 window.wuRecTag=m=>{const r=recOf(m);return r?'<em class="tmRec'+(r.clean>=3?' ok':'')+'">'+(r.clean>=3?'熟練':'練過 '+r.n+' 圈')+'</em>':''}
 window.wuTeamHas=m=>m.every(L.has)
@@ -162,7 +162,7 @@ function facts(m,s,live=envLive(s.mode)){
 function why(m,s){
  const c=lead(m),{g,b}=facts(m,s),t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
- const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):t?'，強度榜 '+t[1]+grownText(c):'')+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
+ const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
 }
 // 低樓層沒有完整隊伍可用時，改派還有疲勞的單人主力；第 3 層再加一位輔助
 function soloFill(t,pick,own){
@@ -285,7 +285,7 @@ function supHtml(t){
 }
 function slotHtml(s,t,u,bs){
  const m=t.slots[s.id],over=m?m.filter(x=>u[base(x)]>capOf(t,x)):[],g=m&&m.length===3?matching(m):null,done=t.done[s.id]
- return '<div class="twSlot'+(m?' on':'')+(over.length?' bad':'')+(done?' done':'')+'">'+(done?DONE:'')+'<div class="twHead"><b>'+s.t+'</b><small>'+(t.mode==='tower'?'每人 '+s.cost+' 疲勞'+(foeOf(s,envLive('tower')).length?'　敵人 '+foeOf(s,true).join('、'):''):'')+'</small>'+(m?'<label class="twDone"><input type="checkbox" data-twdone="'+s.id+'"'+(done?' checked':'')+'><span>'+(done?'已打完':'打完了')+'</span></label>':'')+'</div>'+
+ return '<div class="twSlot'+(m?' on':'')+(over.length?' bad':'')+(done?' done':'')+'">'+(done?DONE:'')+'<div class="twHead"><b>'+(t.mode==='waste'?'這半場放這隊':s.t)+'</b><small>'+(t.mode==='tower'?'每人 '+s.cost+' 疲勞'+(foeOf(s,envLive('tower')).length?'　敵人 '+foeOf(s,true).join('、'):''):'')+'</small>'+(m?'<label class="twDone"><input type="checkbox" data-twdone="'+s.id+'"'+(done?' checked':'')+'><span>'+(done?'已打完':'打完了')+'</span></label>':'')+'</div>'+
  (m?'<button type="button" class="twTeam" data-twpick="'+s.id+'" aria-label="'+esc(s.where)+'，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+
   (t.mode==='matrix'?mxHtml(m,bs):why(m,{...s,mode:t.mode}))+(t.mode==='waste'&&envLive('waste')?tokHtml(m):'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+(clash(m,s)?'<button type="button" class="btn primary twFix" data-twfix="'+s.id+'">換成不會被剋的隊伍</button>':'')+
   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+s.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+s.id+'">換一隊</button>'+'<button type="button" class="plain" data-stuck="'+s.id+'">打不過？</button>'+'<button type="button" class="plain twX" title="清掉這一隊" data-twdel="'+s.id+'" aria-label="清掉 '+esc(s.where)+'">✕</button>'+(m.length===3?window.wuRecTag(m):'')+'</div>'
