@@ -237,7 +237,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <nav aria-label="常用工具"><a href="#home" class="way"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>抽卡規劃</a><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>抽卡紀錄</a><a href="#echo-score" class="way" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>聲骸評分</a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg>配隊工具</a><button class="way" id="all"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg>全部工具</button></nav>
 <button id="backup" class="way"><svg viewBox="0 0 24 24"><path d="M4 4H17L21 8V20H4ZM8 4V11H16V4M8 20V15H17V20"/></svg><span>資料管理</span><small id="gBadge" class="acctBadge">本機</small></button></div></header>
 <dialog id="directory"><div class="flex"><h2>全部工具</h2><button class="btn close" aria-label="關閉">×</button></div>
-<h3>養成與實戰</h3><div id="labMenu" class="ways"></div><h3>抽卡工具</h3><div class="ways"><a href="#home" class="way"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>抽卡規劃</a><a href="#gacha" class="way"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>機率試算</a><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>抽卡紀錄</a></div><h3>養成搭配</h3><div class="ways"><a href="#echo-score" class="way" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>聲骸評分</a><a href="#echo-odds" class="way"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/></svg>聲骸機率</a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg>配隊工具</a><a href="#tierlist" class="way"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg>節奏榜</a></div><h3>圖鑑查詢</h3><div class="ways"><a href="#characters" class="way"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>角色圖鑑</a><a href="#weapons" class="way"><svg viewBox="0 0 24 24"><path d="M14 4l6 0 0 6-10 10-6-6z"/><path d="M4 20l3-3"/></svg>武器圖鑑</a><a href="#terms" class="way"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>名詞對照</a><a href="#links" class="way"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2"/></svg>外部連結</a></div><h3>消費試算</h3><div class="ways"><a href="#topup" class="way"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l4 2M17 3h4v4"/></svg>歷史累儲</a><a href="#packs" class="way"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M12 8v12"/></svg>禮包比較</a></div></dialog>
+<div id="labMenu"><h3>抽卡</h3><div class="ways"><a href="#home" class="way"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>抽卡規劃<small>離保底還差幾抽</small></span></a><a href="#gacha" class="way"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>抽卡機率<small>抽到的機會有多大</small></span></a><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg><span>抽卡紀錄<small>匯入紀錄，看歐非</small></span></a></div><h3>配隊與練習</h3><div class="ways"><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg><span>配隊工具<small>選一隊，學怎麼打</small></span></a><button class="way" type="button" data-lab="match"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 19c1-4 3-5 5-5s4 1 5 5M13 15c3-2 6 0 7 4"/></svg><span>我能組的隊伍<small>用手上的角色組隊</small></span></button><button class="way" type="button" data-lab="bag"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/><path d="M20 12v7H4V5h9"/></svg><span>我的角色庫<small>勾選你有的角色</small></span></button></div><h3>養成</h3><div class="ways"><button class="way" type="button" data-lab="build"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 10l7-7 7 7"/></svg><span>角色養成<small>技能、聲骸、武器怎麼配</small></span></button><button class="way" type="button" data-lab="mats"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg><span>材料計算<small>升級還缺多少</small></span></button><button class="way" type="button" data-lab="scan"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="13" rx="2"/><circle cx="12" cy="12.500" r="3.200"/></svg><span>截圖健檢<small>上傳截圖自動評分</small></span></button><a href="#echo-odds" class="way"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/></svg><span>聲骸機率<small>練出好詞條的機會</small></span></a></div><h3>查資料</h3><div class="ways"><a href="#characters" class="way"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>角色圖鑑<small>屬性、武器類型</small></span></a><a href="#weapons" class="way"><svg viewBox="0 0 24 24"><path d="M14 4l6 0 0 6-10 10-6-6z"/><path d="M4 20l3-3"/></svg><span>武器圖鑑<small>中英名稱、星級</small></span></a><a href="#terms" class="way"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>名詞對照<small>英文攻略對照</small></span></a><a href="#links" class="way"><svg viewBox="0 0 24 24"><path d="M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2"/></svg><span>外部連結<small>官網與資料站</small></span></a></div><h3>其他</h3><div class="ways"><a href="#tierlist" class="way"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span>節奏榜<small>排自己的角色排行</small></span></a><a href="#topup" class="way"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l4 2M17 3h4v4"/></svg><span>歷史累儲<small>3.7 版累儲試算</small></span></a><a href="#packs" class="way"><svg viewBox="0 0 24 24"><path d="M4 8h16v12H4zM4 8l2-4h12l2 4M12 8v12"/></svg><span>禮包比較<small>每抽多少錢</small></span></a></div></div></dialog>
 <dialog id="data"><div class="flex"><h2>資料管理</h2><button class="btn close" aria-label="關閉">×</button></div><section id="gBox" class="acctBox"><h3>Google 帳號同步</h3><p id="gStatus" role="status"></p><div class="btns" id="gBtns"></div><p class="hint">只會取得你的 Google 帳號 ID、名稱與 email，不會取得密碼；雲端資料只有你本人登入後能讀寫。不登入也能使用所有工具。</p></section><section id="acctBox" class="acctBox" hidden><h3>帳號記憶</h3><p id="acctStatus" role="status"></p><div class="btns" id="acctBtns"></div><details id="cloudBox" hidden><summary>私人雲端同步（選用）</summary><p class="hint">預設關閉。開啟後，你的帳號資料會複製到只有你本人能讀取的 Claude 私人空間，用來在其他裝置取回；不會放到公開區域，關閉後不再更新。訪客資料永遠只存在這個瀏覽器。</p><label class="acctCheck"><input type="checkbox" id="cloudOn"> 同步到我的私人雲端</label><p id="cloudSt" class="hint" role="status"></p></details></section><p>規劃、紀錄、聲骸、隊伍與排行儲存在目前瀏覽器；登入 Google 後會另外同步一份到你的雲端空間。沒有登入時，更換裝置或清除網站資料前請先下載備份。備份含帳號名稱及已匯入的 UID，請妥善保管。</p><div class="btns"><button id="exportAll" class="btn primary">下載完整備份</button><button id="loadAll" class="btn">從備份還原</button><input type="file" id="upload" hidden accept=".json"></div><details id="textBackup"><summary>複製備份文字或貼上還原</summary><p class="hint">在無法下載檔案的環境中使用。複製下面的完整備份文字並自行保存；還原時貼上後按「檢查備份」，再按「確認取代本機資料」。</p><div class="btns"><button type="button" id="copyAll" class="btn">複製完整備份</button></div><textarea id="backupText" readonly aria-label="完整備份文字" rows="4"></textarea><textarea id="restoreText" aria-label="貼上備份文字" rows="4" placeholder="在這裡貼上完整備份文字"></textarea><div class="btns"><button type="button" id="checkText" class="btn">檢查備份</button></div></details><p id="loadMsg" role="status"></p><button class="btn danger" hidden id="restore">確認取代本機資料</button><details id="legacyBox" hidden><summary>舊版資料取回與撤榜</summary><p class="hint">只給曾在舊版登入、開啟雲端同步或上過排行榜的使用者。按下按鈕才會以你的 Claude 身分讀取「你自己的」舊雲端資料；不會自動同步、不會上傳，也看不到別人的私人資料。</p><div class="btns"><button type="button" id="lgLoad" class="btn">讀取我的舊雲端資料</button><button type="button" id="lgExport" class="btn primary" hidden>下載舊雲端備份</button><button type="button" id="lgUnpub" class="btn danger" hidden>撤下我的舊排行榜資料</button></div><p id="lgSt" role="status"></p><textarea id="lgText" readonly rows="4" aria-label="舊雲端備份文字" hidden></textarea><p class="hint">下載的檔案可在上方「從備份還原」匯入，匯入前會再次確認。</p></details></dialog>
 <dialog id="axEditor" aria-labelledby="axEditTitle">
 <h2 id="axEditTitle"></h2>
@@ -262,7 +262,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <div class="fields"><label>現有星聲<input type="number" id="stars" min="0" max="9999999" inputmode="numeric" placeholder="0"></label><div id="cash" class="hint"></div></div>
 <div id="charFields" class="fields"><label>角色抽 <small>浮金波紋</small><input type="number" id="ct" min="0" max="9999" inputmode="numeric" placeholder="0"></label><label>角色池已墊幾抽<input type="number" id="cp" min="0" max="79" inputmode="numeric" placeholder="0"></label><label class="check"><input type="checkbox" id="guar">上次歪了，下次五星必出限定角色</label></div>
 <div id="weaponFields" class="fields"><label>武器抽 <small>鑄潮波紋</small><input type="number" id="wt" min="0" max="9999" inputmode="numeric" placeholder="0"></label><label>武器池已墊幾抽<input type="number" id="wp" min="0" max="79" inputmode="numeric" placeholder="0"></label></div>
-<details id="goals"><summary id="goalSummary"></summary><div class="fields" id="targets"></div></details>
+<details id="goals" open><summary id="goalSummary"></summary><div class="fields" id="targets"></div></details>
 <div id="historyLine" hidden></div><div id="colorShop"><label class="toggleRow"><input id="useChain" type="checkbox" role="switch"><span class="knob"></span>用彩珊瑚換共鳴鏈</label>
 <div id="shopFields" hidden><div class="fields"><label>現有彩珊瑚<input id="corals" type="number" min="0" max="99999" inputmode="numeric" placeholder="0"></label>
 <label>這隻角色已換過<select id="usedChain"><option value="0">沒換過</option><option value="1">1 次</option><option value="2">2 次</option></select></label></div>
@@ -272,7 +272,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="panel result" tabindex="-1" id="planResult"><div class="flex"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>保底還差多少</h2><span id="modeLabel"></span></div>
 <div aria-live="polite" id="output"></div><div id="shopImpact" hidden></div><details id="future"><summary id="futureTitle">試算未來收入</summary>
 <div class="fields"><label>預計存幾天<input id="days" type="number" min="0" max="999" placeholder="0" inputmode="numeric"></label><label>每天可存星聲<input id="daily" type="number" min="0" max="99999" placeholder="0" inputmode="numeric"></label></div>
-<p class="hint">自行估算，預期收入不會加到持有星聲。</p></details><div id="futureOutput" aria-live="polite"></div><a href="#gacha" class="btn primary" id="moreCalc">查看單池機率</a>
+<p class="hint">自行估算，預期收入不會加到持有星聲。</p></details><div id="futureOutput" aria-live="polite"></div><a href="#gacha" class="btn primary" id="moreCalc">算抽到的機率 →</a>
 <div class="fine"><span id="saved">本機自動儲存</span> · 只算手上已有的資源</div></section></div>
 <div class="lab" id="labHome"></div><div class="flex quickhead"><h2>常用工具</h2><button class="plain" id="browse">瀏覽全部</button></div><div class="quick"><a href="#tracker" class="way"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg><div><strong>抽卡紀錄</strong><small id="quick0">從遊戲匯入，看歐非和墊抽</small></div></a><a href="#echo-score" class="way" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><div><strong>聲骸評分</strong><small id="quick1">計算雙暴與詞條</small></div></a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg><div><strong>配隊工具</strong><small id="quick2">建立三人隊伍</small></div></a><a href="#characters" class="way"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><div><strong>角色圖鑑</strong><small id="quick3">查詢屬性與武器</small></div></a></div>
 <details class="note"><summary>保底怎麼算？</summary><p>以每抽 160 星聲、五星硬保底 80 抽估算。角色小保底最多需 160 抽，大保底最多 80 抽，限定武器每把最多 80 抽。已墊抽數和大保底只抵扣第一份尚未取得的目標。角色抽和武器抽各用各的，剩下的才用星聲補。彩珊瑚只換共鳴鏈，第一隻仍要自己抽。這是最壞情境，實際抽數依遊戲結果而定。</p><a href="https://www.prydwen.gg/wuthering-waves/guides/gacha" target="_blank" rel="noopener">查看喚取機制資料</a></details></section>
@@ -347,8 +347,8 @@ footer p { margin: 4px 0; max-width: 80ch; }
 
 <section class="view" id="v-characters" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 角色圖鑑</div>
-  <h1>角色圖鑑</h1><a href="#teams" id="goTeam">查看配隊</a>
-  <p class="sub">共鳴者的中英名字、屬性和武器類型。可以用中文或英文搜尋，按「＋配隊」直接放進配隊工具。</p>
+  <h1>角色圖鑑</h1>
+  <p class="sub">點角色名字看怎麼養；按「＋配隊」放進配隊工具。</p>
   <div class="filters">
     <input type="search" id="cq" placeholder="搜尋角色，例如：鎖暝、Suoming" aria-label="搜尋角色">
     <div class="chips" id="c-el" role="group" aria-label="屬性"></div>
@@ -362,7 +362,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="view" id="v-weapons" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 武器圖鑑</div>
   <h1>武器圖鑑</h1>
-  <p class="sub">依武器類型分類的中英譯名，可以搜尋。</p>
+  <p class="sub">點武器名字看升級要哪些材料。</p>
   <div class="filters">
     <input type="search" id="wq" placeholder="搜尋武器，例如：裁春、Red Spring" aria-label="搜尋武器">
     <div class="chips" id="w-type" role="group" aria-label="武器類型"></div>
@@ -374,9 +374,10 @@ footer p { margin: 4px 0; max-width: 80ch; }
 
 <!-- 抽卡計算 -->
 <section class="view" id="v-gacha" hidden>
-  <div class="crumb"><a href="#home">首頁</a> › 抽卡計算</div>
-  <h1>抽卡計算</h1>
-<p class="sub">各池分開試算，每次使用全部星聲，請勿相加。從首頁帶入資源與換鏈選擇，這裡修改不會改到首頁。機率試算會估計抽卡途中拿到的彩珊瑚，首頁保底只算現有的。取得首隻與不使用珊瑚時採機率模型計算，涉及珊瑚兌換時使用固定亂數模擬 10,000 次。<a href="#home">回到保底規劃</a></p>
+  <div class="crumb"><a href="#home">首頁</a> › 抽卡機率</div>
+  <h1>抽卡機率</h1>
+<p class="sub">填手上的資源和目標，看抽到的機率有多少。<a href="#home">回到保底規劃</a></p>
+<details class="note" style="margin:-6px 0 14px"><summary>怎麼算的？</summary><p>每個卡池分開算，每次都當作把全部星聲用在這一池，結果不能相加。資源會從首頁帶入，在這裡修改不影響首頁。機率會估計抽卡途中拿到的彩珊瑚；沒用珊瑚時採機率模型計算，用珊瑚兌換時以固定亂數模擬 10,000 次。</p></details>
   <div class="row2">
     <form class="panel" id="g-form" autocomplete="off"><div id="g-error" role="alert" style="color:var(--bad)"></div>
       <div class="field"><span class="lbl">卡池</span>
@@ -409,20 +410,20 @@ footer p { margin: 4px 0; max-width: 80ch; }
     </form>
     <div class="panel" aria-live="polite">
       <div class="stat-row">
-        <div class="stat"><span>達成機率</span><div class="big" id="g-p">–</div></div>
-        <div class="stat"><span>可用抽數</span><b id="g-n">–</b></div>
-        <div class="stat"><span>成功樣本中位抽數</span><b id="g-msucc">–</b></div>
-        <div class="stat"><span>所有樣本中位抽數</span><b id="g-mall">–</b></div>
-        <div class="stat"><span>中位補抽</span><b id="g-extra">–</b></div>
-        <div class="stat"><span>中位補錢</span><b id="g-money">–</b></div>
-        <div class="stat"><span>90% 把握需要</span><b id="g-90">–</b></div>
+        <div class="stat"><span>抽到的機率</span><div class="big" id="g-p">–</div></div>
+        <div class="stat"><span>你現在有</span><b id="g-n">–</b></div>
+        <div class="stat"><span>一半機會要</span><b id="g-mall">–</b></div>
+        <div class="stat"><span>九成把握要</span><b id="g-90">–</b></div>
+        <div class="stat"><span>離一半機會還差</span><b id="g-extra">–</b></div>
+        <div class="stat"><span>補足約要花</span><b id="g-money">–</b></div>
+        <b id="g-msucc" hidden></b>
       </div>
       <p id="g-verdict"></p>
       <svg class="chart" id="g-chart" viewBox="0 0 600 200" role="img" aria-label="抽數與達成機率曲線"></svg>
       <div class="dist" id="g-dist"></div>
-      <h3 style="margin:20px 0 4px">達成與失敗分布</h3>
+      <details class="note" style="margin-top:18px"><summary>看每個抽數區間的機率和花費</summary>
       <p class="hint" style="margin:0 0 8px">綠色是手上資源內就能達成，金色是要再補錢才能達成。補錢按月相 6480（NT$3,290）= 50.5 抽換算。</p>
-      <div class="tablebox"><table><thead><tr><th>抽數區間</th><th class="num">要補的錢</th><th style="min-width:120px">分布</th><th class="num">區間占比</th><th class="num">累計占比</th></tr></thead><tbody id="g-tbl"></tbody></table></div>
+      <div class="tablebox"><table><thead><tr><th>抽數區間</th><th class="num">要補的錢</th><th style="min-width:120px">分布</th><th class="num">區間占比</th><th class="num">累計占比</th></tr></thead><tbody id="g-tbl"></tbody></table></div></details>
     </div>
   </div>
 </section>
@@ -431,12 +432,13 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="view" id="v-tracker" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 抽卡紀錄</div>
   <h1>抽卡紀錄</h1>
-<p class="sub">從遊戲匯入喚取紀錄，也可以手動記錄。帳號只存在此瀏覽器。常駐五星以內建名單判定，缺少歷史紀錄時請自行確認大保底。</p>
+<p class="sub">匯入遊戲的喚取紀錄，看墊了幾抽、平均幾抽出金。也可以自己手動記。</p>
   <div class="banner" id="t-demo">目前顯示的是範例資料。照下面「匯入喚取紀錄」的步驟匯入後就會換成你自己的。</div>
   <div class="acctbar">
     <label for="t-acct">遊戲帳號</label><select id="t-acct"></select>
+    <details class="acctMore"><summary>改名、新增或刪除帳號</summary><div>
     <input type="text" id="t-aname" maxlength="20" aria-label="帳號名稱" placeholder="帳號名稱">
-    <button class="btn" type="button" id="t-anew">＋ 新增帳號</button><button class="btn danger" type="button" id="t-adel">刪除這個帳號</button>
+    <button class="btn" type="button" id="t-anew">＋ 新增帳號</button><button class="btn danger" type="button" id="t-adel">刪除這個帳號</button></div></details>
   </div>
   <details class="panel giBox" id="giBox"><summary>匯入喚取紀錄<small>從遊戲自動帶入全部卡池</small></summary>
     <div class="tabs giTabs" id="giTabs" role="group" aria-label="遊戲平台"></div>
@@ -448,22 +450,22 @@ footer p { margin: 4px 0; max-width: 80ch; }
       <div class="stat-row" id="t-stats"></div>
       <div class="pitywrap"><span class="hint">距離硬保底（80 抽）</span><div class="meter"><div id="t-pitybar" style="width:0"></div></div></div>
       <p id="t-luck"></p>
-      <div id="addPity"><div class="flex"><b>這次沒出五星</b><span class="hint" id="remaining"></span></div>
-<div class="inlineActions"><button class="btn" data-count="1">＋1 抽</button><button class="btn" data-count="10">＋10 抽</button><input id="customCount" type="number" min="1" max="79" inputmode="numeric" aria-label="自訂新增抽數" placeholder="自訂抽數"><button class="btn" id="addCustom">補登</button></div>
-<div class="hint">只更新目前卡池的紀錄，不扣星聲、角色抽或武器抽。手動紀錄請另存備份，無法與不相符的明細合併。</div></div>
-<div class="btns recordActions"><button type="button" class="btn primary" id="applyHistory">帶入保底規劃</button><button class="btn" id="undoPull" hidden>復原上一筆</button></div><p id="pullMsg" role="status"></p><div class="five-list" id="t-five"></div>
+      <div id="addPity"><div class="flex"><b>抽了但沒出五星？加上抽數</b><span class="hint" id="remaining"></span></div>
+<div class="inlineActions"><button class="btn" data-count="1">＋1 抽</button><button class="btn" data-count="10">＋10 抽</button><input id="customCount" type="number" min="1" max="79" inputmode="numeric" aria-label="自訂新增抽數" placeholder="幾抽"><button class="btn" id="addCustom">加上</button></div>
+<div class="hint">只會改這個卡池的紀錄，不會扣你的星聲。</div></div>
+<div class="btns recordActions"><button type="button" class="btn primary" id="applyHistory">把墊抽帶到抽卡規劃 →</button><button class="btn" id="undoPull" hidden>復原上一筆</button></div><p id="pullMsg" role="status"></p><div class="five-list" id="t-five"></div>
     </div>
     <div class="panel">
-<h2>新增紀錄</h2>      <details class="note" open><summary>手動記一筆 5★</summary>
+<h2>手動記一筆 5★</h2><p class="hint" id="t-poolname" style="margin:4px 0 0"></p>
         <form id="t-form" autocomplete="off" style="margin-top:10px">
-          <div class="field"><label for="t-pool">卡池</label><select id="t-pool"><option value="1">角色活動</option><option value="2">武器活動</option><option value="3">角色常駐</option><option value="4">武器常駐</option></select></div>
+          <div hidden><select id="t-pool" aria-label="卡池"><option value="1">角色活動</option><option value="2">武器活動</option><option value="3">角色常駐</option><option value="4">武器常駐</option></select></div>
           <div class="field"><label for="t-name">抽到的 5★</label><input type="text" id="t-name" required list="t-names" placeholder="例如：鎖暝"><datalist id="t-names"></datalist></div>
           <div class="field"><label for="t-at">在第幾抽出（1–80）</label><input type="number" id="t-at" min="1" max="80" required placeholder="1–80"></div>
           <div class="field"><label for="t-date">日期</label><input type="date" id="t-date"></div>
-          <button class="btn" type="submit">新增</button>
-          <p class="hint">手動紀錄只知道 5★ 在第幾抽出，4★ 數量不會算進去。</p>
+          <button class="btn primary" type="submit">記下來</button>
+          <p class="hint">手動紀錄只知道 5★ 在第幾抽出，4★ 數量不會算進去。常駐五星依內建名單判定，紀錄不完整時請自己確認大保底。</p>
         </form>
-      </details><details class="note"><summary>匯入舊版或單一帳號 JSON</summary><p class="hint">只貼含 pools 的備份。遊戲的紀錄連結請用上面的「匯入喚取紀錄」。不同 UID 會另建帳號，紀錄順序由舊至新。</p><textarea id="t-paste" aria-label="貼上紀錄" placeholder="貼上 JSON"></textarea><button class="btn" id="t-import">匯入</button></details><p aria-live="polite" id="t-msg"></p>
+      <details class="note"><summary>匯入舊版或單一帳號 JSON</summary><p class="hint">只貼含 pools 的備份。遊戲的紀錄連結請用上面的「匯入喚取紀錄」。不同 UID 會另建帳號，紀錄順序由舊至新。</p><textarea id="t-paste" aria-label="貼上紀錄" placeholder="貼上 JSON"></textarea><button class="btn" id="t-import">匯入</button></details><p aria-live="polite" id="t-msg"></p>
 
 
 
@@ -541,7 +543,8 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="view" id="v-echo-odds" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 聲骸機率</div>
   <h1>聲骸機率</h1>
-  <p class="sub">機率依據韓國官方依《遊戲產業振興法》公布的聲骸副詞條機率：13 種副詞條出現機率相同，已出現的詞條不會重複；每種詞條的數值檔位各有固定機率。</p>
+  <p class="sub">勾選想要的副詞條，看練出來的機會有多大、大概要練幾個。</p>
+  <details class="note" style="margin:-6px 0 14px"><summary>機率從哪裡來？</summary><p>韓國官方依《遊戲產業振興法》公布的副詞條機率：13 種副詞條出現機率相同，已出現的不會重複；每種詞條的數值檔位各有固定機率。</p></details>
   <div class="tabs" id="o-mode" role="group" aria-label="計算模式">
     <button type="button" aria-pressed="true" data-m="a">整顆聲骸</button>
     <button type="button" aria-pressed="false" data-m="b">評分機率</button>
@@ -599,36 +602,35 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="view" id="v-teams" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 配隊工具</div>
   <h1>配隊與打法</h1>
-  <ol class="howto"><li><b>挑一隊</b>在下方「找角色」打名字、從選單挑一隊，或按「官方推薦隊友」看官方攻略的組合。</li><li><b>看怎麼打</b>每一步要按什麼、何時換人都列出來；按「▶ 一步一步練」跟著練。</li><li><b>帶進遊戲</b>按「一步一步練」再選「🎮 遊戲內練」，下載 Windows 練軸器並匯入隊伍。</li></ol>
-  <details class="howtoMore"><summary>第一次用練軸器？看完整教學</summary>
+  <p class="sub">選一隊，看每一步按什麼、什麼時候換人，再跟著練。</p>
+  <details class="howtoMore"><summary>第一次使用？看教學</summary>
   <div class="hmGrid">
-  <section><h3>1 開始練</h3><ol><li>在下方挑一隊，按「▶ 一步一步練」。</li><li>先看「你的隊伍：1／2／3」和遊戲裡的號位是否一樣；不一樣按「⚙ 角色順序與按鍵」調整。</li><li>「看步驟」照畫面看，按 → 或空白鍵下一步；「按鍵跟打」實際按鍵練。</li></ol></section>
+  <section><h3>1 開始練</h3><ol><li>在「① 選隊伍」挑一隊，再按「▶ 一步一步練」。</li><li>確認 1／2／3 和遊戲裡的號位一樣；不一樣，在練習畫面按「⚙ 角色順序與按鍵」調整。</li><li>「看步驟」照畫面看，按 → 或空白鍵下一步；「按鍵跟打」實際按鍵練。</li></ol></section>
   <section><h3>2 按鍵跟打</h3><ul><li>普攻：在練習框空白處點滑鼠左鍵；長按約 0.4 秒是重擊（也可按 Z）。</li><li>其他：E 技能、R 大招、Q 聲骸、Shift 閃避、Space 跳、F 其他動作、1／2／3 換人；手機用畫面按鈕。</li><li>按對亮綠色 ✓，按錯亮紅色 ✗ 並顯示該按的鍵；「變奏換人」要等協奏滿再切。</li></ul></section>
   <section><h3>3 練得更快</h3><ul><li>「弱點」會列出最常錯、最慢的段落。</li><li>「🔁 只練這段」（O）重複同一段，連續全對 3 次再回整套。</li><li>「🧠 記憶模式」（M）把鍵藏起來，用來背軸。</li></ul></section>
   <section><h3>4 在遊戲裡練</h3><ol><li>練習中按「🎮 遊戲內練」，下載 Windows 練軸器並解壓縮，打開 WuWaTrainer.exe。</li><li>按「📋 複製軸」，到桌面版按「匯入網站軸」。</li><li>切回遊戲練，提示會疊在畫面上，不會代打。網頁設定的角色順序和按鍵會隨軸自動套用（3.4 版）。</li></ol></section>
   </div>
   <small>角色順序與按鍵存在這個瀏覽器的工具箱存檔；練習紀錄重新整理後清空。</small>
   </details>
-  <p class="sub">角色的技能、聲骸、武器怎麼配，點「這隊怎麼配裝？」或到 <button class="lx-link" data-lab="build" type="button">角色養成</button>。想照自己的方式打，拉到最下面「我的隊伍」自己選三人編軸。</p>
-<div id="guideShell" class="panel"><div class="guideHead"><h2>這隊怎麼打？</h2><span id="guideCount"></span></div><div id="axFilter" class="edFlex"><button class="plain" data-filter="all" aria-pressed="true">全部</button><button class="plain" data-filter="off" aria-pressed="false">官方推薦隊友</button><button class="plain" data-filter="cf">長風ei · 影片軸</button><button class="plain" data-filter="mine">我的軸</button></div><section id="recPanel" hidden aria-label="鳴潮助手推薦隊伍">
-<div class="recLine"><b>鳴潮助手配隊</b><span id="recCount"></span><label><input id="recOnly" type="checkbox"> 只看有原片軸的隊伍</label></div>
-<div class="recSearch"><label>找隊員<input id="recFind" type="search" placeholder="心鎖守、愛彌斯、#23"></label><label>推薦卡<select id="recCard"></select></label></div>
-<div id="recNone" hidden>找不到符合的配隊。可以清除搜尋或取消「只看有原片軸的隊伍」。</div>
-<div id="recPick"></div><div id="recBody"></div>
-</section>
-<section id="offPanel" hidden aria-label="官方推薦隊伍"><div class="recLine"><b>官方攻略站 · 推薦隊友</b><span id="offCount"></span></div><p class="hint">每位角色的官方攻略都列了兩格隊友，同一格可以互換。選好三人後，有排好的軸會直接顯示打法。</p><div class="recSearch"><label>找隊員<input id="offFind" type="search" placeholder="例如 緋雪、千咲、守岸人"></label><label>選主角<select id="offCard"></select></label></div><div id="offNone" hidden>找不到符合的角色，清掉搜尋字再試試。</div><div id="offPick"></div><div id="offBody"></div></section>
-<div class="guidePick"><label>找角色<input id="findGuide" type="search" placeholder="例如 心鎖守、緋琳千" autocomplete="off"></label><label>選一隊看操作順序<select id="chooseGuide"></select></label></div>
-<div class="lab" id="labCrew"></div><div id="guideBody"></div></div>
-<div class="flex editorTitle"><h2>我的隊伍</h2><button type="button" id="showTeamGuide" class="plain">看這隊的打法 ↑</button></div>
-<details class="panel" open><summary>自己選角色，點一下加入或移除</summary><input type="search" id="tm-search" aria-label="搜尋隊員" placeholder="搜尋名字、屬性或武器" style="margin-top:10px"><div class="roster" id="roster" style="max-height:166px;overflow:auto"></div></details>
-  <div class="panel">
-    <div id="suggest"></div><div class="team" id="tm-slots"></div>
-    <div class="field" style="margin-top:14px"><label for="tm-name">隊伍名稱</label><input type="text" id="tm-name" placeholder="例如：深塔左半"></div>
-    <div class="field"><label for="tm-note">備註</label><input type="text" id="tm-note" placeholder="例如：輸出手法、聲骸套裝"></div>
-    <p id="tm-sum" class="hint"></p>
-    <div class="btns"><button class="btn primary" type="button" id="tm-save">儲存隊伍</button><button class="btn" type="button" id="tm-reset">清空</button></div>
+  <div class="panel" id="pickPanel">
+    <div class="stepHead"><h2><i>1</i>選隊伍</h2><div class="btns"><button type="button" class="btn" id="pickToggle" aria-expanded="false" aria-controls="pickBody" hidden>換一隊</button><button type="button" class="plain" id="tm-fav" hidden>☆ 收藏這隊</button><button type="button" class="plain" id="tm-reset" hidden>清空</button></div></div>
+    <div id="tm-slots"></div>
+    <div id="saveBox" hidden><label>名稱（可不填）<input type="text" id="tm-name" maxlength="40" placeholder="例如：深塔左半"></label><label>備註（可不填）<input type="text" id="tm-note" placeholder="例如：聲骸還差一件"></label><button class="btn primary" type="button" id="tm-save">收藏</button></div>
+    <div id="pickBody">
+      <div class="seg" id="pickTabs" role="group" aria-label="選隊伍的方式"><button type="button" data-tab="ready">現成打法</button><button type="button" data-tab="custom">自己挑三位</button><button type="button" data-tab="saved">我的收藏<span id="savedCount"></span></button></div>
+      <div id="pick-ready">
+        <div class="pickBar"><input id="findGuide" type="search" placeholder="找角色，例如 心、緋雪、心鎖守" aria-label="找隊伍" autocomplete="off"><select id="axFilter" aria-label="打法來源"><option value="all">全部打法</option><option value="cf">有長風ei 影片</option><option value="mine">我編過的</option></select><span id="guideCount" class="hint"></span></div>
+        <div id="teamList"></div>
+        <div class="lab" id="pickLinks"></div>
+      </div>
+      <div id="pick-custom" hidden>
+        <div id="suggest"></div>
+        <input type="search" id="tm-search" aria-label="搜尋角色" placeholder="搜尋名字、屬性或武器"><div class="roster" id="roster"></div>
+      </div>
+      <div id="pick-saved" hidden><div class="saved" id="tm-list"></div></div>
+    </div>
   </div>
-  <div class="saved" id="tm-list"></div>
+  <div id="guideShell" class="panel"><div class="stepHead"><h2><i>2</i>看怎麼打</h2></div><div id="guideBody"></div><div class="lab" id="labCrew"></div></div>
 </section>
 
 <!-- 節奏榜 -->
@@ -708,7 +710,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="tiles" id="l-grid"></div>
 </section>
 
-<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 養成與實戰</div><div class="lx-row"><h1 id="labTitle">養成與實戰</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v3.7 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄，三把新武器的圖示待補，活動與商店以遊戲內為準。</p>
+<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 養成與配隊</div><div class="lx-row"><h1 id="labTitle">養成與配隊</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v3.8 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄，三把新武器的圖示待補，活動與商店以遊戲內為準。</p>
   <p>非官方粉絲工具，與庫洛遊戲無關。遊戲名稱與角色名稱的權利屬於 Kuro Games。</p>
   <p>角色頭像與武器圖示取自 nanoka.cc 整理的遊戲素材。聲骸機率依據韓國官方公布的機率表。</p>
   <p>角色與武器譯名來源：巴哈姆特鳴潮哈啦板〈鳴潮共鳴者及武器中英日韓名字對比（3.7 版本）〉，4.0 新增譯名依官方中英文公告。</p>

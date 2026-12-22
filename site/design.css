@@ -461,3 +461,68 @@ td{overflow-wrap:break-word}td.num,th.num{white-space:nowrap}
  #u-body td:last-child{grid-column:1/-1;margin-top:6px}
  #u-body tr.sel{border-color:var(--pick);background:#16243d}
 }
+/* v3.8 配隊頁：一條流程、一支隊伍 */
+#pickPanel{margin:0 0 14px;padding:18px 22px;scroll-margin-top:84px}
+#v-teams .howtoMore{margin:0 0 14px}
+.stepHead{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px}
+.stepHead h2{display:flex;align-items:center;gap:10px;margin:0;font-size:20px}
+.stepHead h2 i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#99baff;color:#0c1b31;font:800 16px var(--body)}
+.stepHead .btns{display:flex;align-items:center;gap:6px 14px;margin:0}
+.stepHead .btn{min-height:40px;padding:6px 16px}
+#tm-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tmSlot{position:relative;min-width:0}
+.tmSlot>button:first-child{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px;width:100%;min-height:76px;padding:10px 34px 10px 12px;text-align:left;color:var(--fg);background:var(--raise);border:1px dashed #4a658b;border-radius:12px;cursor:pointer}
+.tmSlot.on>button:first-child{border:1px solid var(--line);border-left:3px solid var(--el)}
+.tmSlot>button:first-child:hover,.tmSlot.aim>button:first-child{border-color:#ffda98}
+.tmSlot.aim>button:first-child{box-shadow:0 0 0 2px #ffda9855}
+.tmSlot i{position:absolute;left:6px;top:5px;z-index:1;min-width:18px;padding:0 4px;border-radius:5px;background:#0c1626;color:#ffbf65;font:700 12px/18px var(--mono);text-align:center}
+.tmSlot img,.tmPlus{grid-row:1/3;width:54px;height:54px;border-radius:50%}
+.tmPlus{display:grid;place-items:center;border:1px dashed #4a658b;color:#99baff;font-size:24px}
+.tmSlot b{font-size:16px;overflow-wrap:anywhere;align-self:end}.tmSlot:not(.on) b{grid-row:1/3;align-self:center;color:#99baff}
+.tmSlot small{color:var(--muted);font-size:13px;align-self:start}
+.tmX{position:absolute;right:4px;top:4px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:19px;cursor:pointer}.tmX:hover{background:#0c1626;color:#ff9f9f}
+#saveBox{display:grid;grid-template-columns:1fr 1.4fr auto;gap:10px;align-items:end;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0e182a}
+#saveBox label{font-size:13px;color:var(--muted)}#saveBox input{display:block;width:100%;min-height:42px;margin-top:4px}
+#saveBox[hidden],#pickBody [hidden]{display:none!important}
+#pickBody{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+#pickTabs{width:min(100%,460px)}#pickTabs button{white-space:nowrap}
+.pickBar{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;gap:10px;align-items:center;margin:12px 0}
+.pickBar :is(input,select),#tm-search{min-height:44px;width:100%}
+#teamList{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;max-height:392px;overflow:auto;padding:2px}
+#teamList .empty{grid-column:1/-1}
+.tmCard{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 12px;text-align:left;color:var(--fg);background:var(--raise);border:1px solid var(--line);border-radius:11px;cursor:pointer}
+.tmCard:hover{border-color:#99baff}.tmCard[aria-pressed=true]{border-color:#ffda98;background:#2b2a26}
+.tmFaces{grid-row:1/3;display:flex}.tmFaces img{width:40px;height:40px;border-radius:50%;border:2px solid var(--raise);background:var(--surface)}.tmFaces img+img{margin-left:-13px}
+.tmCard b{font-size:14.5px;line-height:1.35;align-self:end}.tmCard small{color:var(--muted);font-size:12.5px;align-self:start}
+.tmCard small:empty{display:none}
+#pickLinks{margin-top:10px}
+#pick-custom{margin-top:12px}#suggest{border:0;padding:0;margin:0 0 6px}#suggest p{margin:0 0 6px}
+#v-teams #roster{max-height:300px!important;overflow:auto;margin:10px 0 0}
+#pick-saved .saved{margin-top:12px}#pick-saved .item{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;border:0;background:none}
+#guideShell{margin-bottom:0}.lessonTitle{margin-top:0}
+#labCrew{margin-top:16px}
+.axMore{margin:8px 0}.axMore summary{cursor:pointer;color:#9fcaff;font-size:14px;padding:6px 0}.axMore>div{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px}
+.axMore .plain{background:#192941;border:1px solid #385173;padding:7px 13px;border-radius:8px;font-size:14px}
+.noMatch{padding:8px 0}.noMatch>b{font-size:17px}
+.soloCombo{list-style:none;margin:14px 0;padding:0;display:grid;gap:10px}.soloCombo li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#0e182a}.soloCombo img{width:44px;height:44px;border-radius:50%}.soloCombo p{margin:2px 0 0;font-size:14px;color:#c3d0e4}
+@media(max-width:640px){
+ #pickPanel{padding:14px 12px}
+ #tm-slots{gap:6px}
+ .tmSlot>button:first-child{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:3px;padding:12px 4px 9px;text-align:center;min-height:118px}
+ .tmSlot img,.tmPlus{grid-row:auto;width:52px;height:52px}.tmSlot:not(.on) b{grid-row:auto}.tmSlot b{font-size:14px;align-self:auto}.tmSlot small{font-size:11.5px}
+ .tmX{right:0;top:0}
+ #saveBox{grid-template-columns:1fr}
+ #pickTabs{width:100%}#pickTabs button{padding:8px 4px;font-size:14px}
+ .pickBar{grid-template-columns:minmax(0,1fr) 128px;gap:8px}.pickBar #guideCount{grid-column:1/-1;margin:-2px 0}
+ #teamList{grid-template-columns:1fr;max-height:min(60vh,430px)}
+ .rhythm .practiceGo{width:100%}
+}
+/* v3.8 全站版面 */
+#labMenu h3{margin:16px 0 7px}#labMenu .way{align-items:center;text-align:left;width:100%}#labMenu .way span{display:block;min-width:0}#labMenu .way small{display:block;margin-top:1px;color:var(--muted);font-size:12px;font-weight:400}
+#labMenu .way svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
+#acctBox{margin-top:14px}#legacyBox{margin-top:14px}
+.acctMore summary{cursor:pointer;color:#9fcaff;font-size:14px;padding:8px 4px}.acctMore>div{display:flex;flex-wrap:wrap;gap:8px;padding-top:6px}
+.drMore{flex:none}.drMore summary{cursor:pointer;color:#9fb3d3;padding:5px 2px}.drMore[open]{flex:1 1 100%}.drMore>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 10px;border:1px solid #2a3b55;border-radius:10px;background:#0e182a}
+#labMenu .way{background:var(--surface);cursor:pointer;font-family:inherit}#labMenu button.way:hover{border-color:var(--pick)}
+.drTop{align-items:flex-start}.drTop .drLap{padding-top:10px}.drTools{flex:1 1 300px;padding-top:4px}
+.acctBox{margin-top:14px}

@@ -1,6 +1,6 @@
 (()=>{
 'use strict'
-const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={build:'角色養成',bag:'我的角色庫',match:'配隊與抽取',mats:'材料計算',scan:'截圖健檢'},TIP={build:'選一位角色，照 1～5 步看技能、聲骸、武器、隊友怎麼配，再檢查面板夠不夠。',bag:'勾選你擁有的角色和武器，配隊和抽卡建議會用這份名單。',match:'用你擁有的角色找能組的隊伍，也能排深塔三隊、看抽誰最划算。',mats:'選角色和目標等級，算出還缺多少突破與技能材料。',scan:'上傳遊戲截圖，自動讀出聲骸或面板數值並評分。'}
+const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={build:'角色養成',bag:'我的角色庫',match:'我能組的隊伍',mats:'材料計算',scan:'截圖健檢'},TIP={build:'選一位角色，照 1～6 步看技能、聲骸、武器、隊友怎麼配，面板夠不夠，要準備多少素材。',bag:'勾選你擁有的角色和武器，配隊和抽卡建議會用這份名單。',match:'用你擁有的角色找能組的隊伍，也能排深塔三隊、看抽誰最划算。',mats:'先選目前和目標等級，再填背包有的數量，就知道還缺多少。',scan:'上傳遊戲截圖，自動讀出聲骸或面板數值並評分。'}
 const sv='https://mc.appfeng.com/',link=(p,t)=>guideLink(sv+p,t),entries=Object.entries,own=(o,k)=>!!o&&Object.hasOwn(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},clamp=(n,max=99999999)=>Math.max(0,Math.min(max,+n||0)),head=(n,sz=43)=>iconOf(n)?`<img width="${sz}" height="${sz}" src="${iconOf(n)}" loading="lazy" alt="">`:'',option=(arr,v)=>arr.map((x,i)=>{let [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`}).join(''),select=(id,l,arr,v)=>`<label>${l}<select id="${id}">${option(arr,v)}</select></label>`,btn=(k,v,t,cl='')=>`<button class="lx-btn ${cl}" data-${k}="${esc(v)}">${t}</button>`,tab=(k,t=T[k])=>btn('lab',k,t,k===page?'hot':''),chips=(list)=>list.map(x=>`<span class="lx-tag">${esc(x)}</span>`).join(''),empty=t=>`<p class="lx-empty">${t}</p>`
 let page='build',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',gear='',mc='',mr='',take=18,selected='',lastTeam=[],fromTeam=false
 const fields=['owned','arms','panels','items','track','levels','picked','eq','echoes','flags']
@@ -37,8 +37,7 @@ function go(k){
  else{render();scrollTo(0,0)}
 }
 function crew(){
- let names=!$('offPanel').hidden?offPicks:!$('recPanel').hidden&&!$('recNone').hidden?recPicks:currentGuide?.members
- if(!names?.length)names=team.slots.filter(Boolean)
+ const names=team.slots.filter(Boolean)
  let label=names?.join('/')||''
  if($('labCrew').dataset.seq===label)return
  $('labCrew').dataset.seq=label;lastTeam=names?.slice()||[]
@@ -46,12 +45,12 @@ function crew(){
 }
 new MutationObserver(crew).observe($('guideShell'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
 function home(){
- $('labHome').innerHTML=`<div class="lx-row"><h2>養成與實戰</h2><small>${acct()} · 已持有 ${roster.filter(has).length} 位</small></div><div class="lx-home">${entries(T).map(([k,t],i)=>`<button data-lab="${k}"><span>${t}</span><small>${['技能、聲骸、武器怎麼配','勾選你有的角色','用手上角色找隊伍','升級還缺多少材料','上傳截圖自動評分'][i]}</small></button>`).join('')}</div>`
+ $('labHome').innerHTML=`<div class="lx-row"><h2>養成與配隊</h2><small>${acct()} · 已持有 ${roster.filter(has).length} 位</small></div><div class="lx-home">${entries(T).map(([k,t],i)=>`<button data-lab="${k}"><span>${t}</span><small>${['技能、聲骸、武器怎麼配','勾選你有的角色','用手上角色找隊伍','升級還缺多少材料','上傳截圖自動評分'][i]}</small></button>`).join('')}</div>`
 }
-$('labMenu').innerHTML=entries(T).map(([k,t])=>`<button class="way" data-lab="${k}">${t}</button>`).join('')
-$('v-teams').querySelector('.sub').insertAdjacentHTML('afterend','<div class="lab lx-row lx-short">'+tab('match','依持有角色配隊')+tab('bag','管理角色庫')+tab('build','養成攻略')+'</div>')
-for(let [v,k,l] of [['characters','bag','我的角色庫'],['characters','build','角色養成與排行'],['weapons','mats','突破材料'],['echo-score','scan','貼圖評分與五件比較'],['tierlist','bag','查看養成排行']]){
- $('v-'+v).querySelector('h1').insertAdjacentHTML('afterend',`<button class="lx-btn" data-lab="${k}">${l} ↗</button>`)
+$('pickLinks').innerHTML=tab('match','只看我有的角色能組的隊伍 →')
+for(const [v,ks] of entries({characters:[['build','角色怎麼養'],['bag','勾選我有的角色']],weapons:[['mats','算突破材料']],'echo-score':[['scan','貼圖評分與五件比較']],tierlist:[['bag','查看養成排行']]})){
+ const box=$('v-'+v),at=box.querySelector('.sub')||box.querySelector('h1')
+ at.insertAdjacentHTML('afterend','<div class="lab lx-row lx-short lx-jump">'+ks.map(([k,l])=>`<button class="lx-btn" data-lab="${k}">${l} →</button>`).join('')+'</div>')
 }
 function stars(){
  refreshPlan()
@@ -62,10 +61,7 @@ function enter(){
  if(location.hash==='#workshop')render()
  if(location.hash==='#home'||!location.hash){home();stars()}
  if(location.hash==='#teams'&&routeTeam){
- const {m,i}=routeTeam;routeTeam=null;axisBase=false;
- if(i===-2)window.offShow(m)
- else if(i>=0){$('recOnly').checked=false;$('recFind').value='';recMode(true);recIndex=i;$('recCard').value=String(recCards[i].id);recPicks=m.slice();recDraw()}
- else{let g=matching(m);recMode(false);axisFilter='cf';$('findGuide').value='';optionsFor(rotationBook.filter(x=>x.cf),g);drawGuide(g)}
+ const {m}=routeTeam;routeTeam=null;pickTeam(m)
  }
  crew()
 }
@@ -96,7 +92,7 @@ function build(){
  if(!o)return buildOld()
  const tags=s=>s.main.map(([c,k])=>`<span class="lx-tag">C${c} ${esc(k)}</span>`).join('')
  const echo=s=>`<p><b>${esc(s.echo)}</b>　${s.sets.map(x=>esc(x)).join('、')}</p><div>${tags(s)}</div>`
- return pickHero()+overview()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
+ return pickHero()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
  <ol class="lx-order">${o.skill.map(([t,k])=>`<li title="${esc(k)}">${esc(t)}</li>`).join('')}</ol>
  <details><summary>基礎連招</summary><p>${esc(o.combo)}</p></details></div>
  <div class="lx-card">${step(2,'聲骸')}${echo(o.main)}
@@ -107,11 +103,12 @@ function build(){
  <div class="lx-card">${step(4,'隊友')}
  ${o.team.map(g=>`<div class="lx-row lx-mates">${g.map(x=>btn('build',x,head(x,32)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}</div></div>
  ${panel(5,statTargets(o,h),a,o.stats.length)}
+ ${overview(6)}
  <small>資料來源：${guideLink(o.url,'庫洛官方攻略站 · '+(o.by?'玩家「'+o.by+'」':'攻略'))}</small>`
 }
 const pane=(k,t,v)=>`<div class="lx-tr"><span>${k}</span><strong>${t}</strong><span>${v}</span></div>`
 function buildOld(){
- return pickHero()+overview()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(5,statTargets(null,null),obj(p.panels[n]),false)
+ return pickHero()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+panel(1,statTargets(null,null),obj(p.panels[n]),false)+overview(2)
 }
 function bag(){
  let all=bagType==='武器'?weps:roster
@@ -123,7 +120,7 @@ function bagItems(){
  const arms=bagType==='武器',rank=bagType==='養成排行',filter=x=>x.toLowerCase().includes(bagFilter.toLowerCase().trim())
  const list=(arms?weps:roster).filter(x=>filter(arms?x+W[x].type:CH[x].join(' '))&&(bagType==='已持有'?has(x):bagType==='未持有'?!has(x):true))
  const tile=x=>{let on=arms?owned(x):has(x);return `<div class="lx-unit ${on?'on':''}"><button aria-pressed="${on}" data-${arms?'arm':'own'}="${x}">${head(x,49)}<span>${on?'✓ ':''}${x}</span></button>
- ${arms?btn('weapon',x,W[x].type+' ↗'):on?`<select aria-label="${x}的共鳴鏈" data-chain="${x}">${option(Array.from({length:7},(_,k)=>[k,k+' 鏈']),chain(x))}</select>`:btn('build',x,CH[x][2]+' ↗')}</div>`}
+ ${arms?btn('weapon',x,'看材料 →'):on?`<select aria-label="${x}的共鳴鏈" data-chain="${x}">${option(Array.from({length:7},(_,k)=>[k,k+' 鏈']),chain(x))}</select>`:btn('build',x,'怎麼養 →')}</div>`}
  if(rank)return `<small>${link('tierList/value','鳴潮助手養成排行')} · Prydwen 參考，依泛用性、投入與定位分組。</small>`+['輸出','混合','輔助'].map(r=>'<h2>'+r+'</h2>'+[...new Set(Object.values(D.tier).flat().map(t=>t[1]))].sort().map(l=>{let ns=list.filter(x=>D.tier[x]?.some(t=>t[0]===r&&t[1]===l));return ns.length?`<div class="lx-line"><b>${l}</b> ${ns.map(x=>btn('build',x,x,has(x)?'hot':'')).join(' ')}</div>`:''}).join('')).join('')
  return list.length?'<div class="lx-bag">'+list.map(tile).join('')+'</div>':empty('沒有符合的項目。')
 }
@@ -147,17 +144,18 @@ function tower(list){
 function squad(r){
  const {m,miss}=r
  const alt=miss.length===1&&r.i>=0?recCards[r.i].slots[m.indexOf(miss[0])].filter(x=>has(x)&&recMatch(recCards[r.i],m.map(y=>y===miss[0]?x:y))):[]
- return `<div class="lx-card lx-party"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈':'缺少'}</small></button>`).join('')}</div>${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,hasVideo(m)?'看原片軸 →':axes[guideKey(m)]?'看我的軸 →':r.i===-2?'看官方推薦 →':'看隊員手法 →')}</div></div>`
+ return `<div class="lx-card lx-party"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈':'缺少'}</small></button>`).join('')}</div>${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'看打法 →':'看連招 →')}</div></div>`
 }
 function match(){
+ if(!roster.some(has)&&!needle)return `<div class="lx-card lx-start"><h2>先勾選你有的角色</h2><p>勾好之後，這裡會列出你現在就能組的隊伍、只差一位的隊伍，以及抽誰最划算。</p><div class="lx-row">${tab('bag','去勾選角色 →')}<a class="lx-btn" href="#teams">先看全部打法 →</a></div></div>`
  return `<p>比對 ${teamRows.length} 種三人組合，已有 ${roster.filter(has).length} 位。${tab('bag','編輯角色庫')}</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','深塔三隊','抽誰能組隊'],mf)}
- ${select('lx-find','包含隊員',[['','不限'],...roster],needle)}<label class="lx-check"><input type="checkbox" id="lx-film" ${withFilm?'checked':''}> 只看長風 ei 影片軸</label></div>
+ ${select('lx-find','包含隊員',[['','不限'],...roster],needle)}<label class="lx-check"><input type="checkbox" id="lx-film" ${withFilm?'checked':''}> 只看有影片的</label></div>
  <div id="lx-matches">${matches()}</div>`
 }
 function matches(){
  let all=teamRows.map((r,id)=>({...r,id,miss:r.m.filter(x=>!has(x)),v:hasVideo(r.m)})).filter(r=>!withFilm||r.v).sort((a,b)=>a.miss.length-b.miss.length||b.v-a.v)
  const options=all.filter(r=>!needle||r.m.includes(needle)),ready=options.filter(r=>r.miss.length===0)
- let list=options,tip='符合條件的隊伍會先列出有原片軸的組合。'
+ let list=options,tip='符合條件的隊伍會先列出有影片的組合。'
  if(mf==='深塔三隊'){
    let group=all.filter(r=>!r.miss.length)
    if(!needle)list=tower(group)
@@ -168,7 +166,7 @@ function matches(){
  else if(mf==='抽誰能組隊'){
   const picks=roster.filter(x=>!has(x)&&!FOUR.includes(x)&&!STD_LIST.includes(x)&&!x.startsWith('漂泊者')).map(x=>[x,options.filter(r=>r.miss.length===1&&r.miss[0]===x)]).filter(z=>z[1].length).sort((a,b)=>b[1].length-a[1].length)
   let gap=worstGap({...plan,mode:'char',cHave:0,cWant:1,useChain:false})
-  return `<div class="lx-card"><h2>補一位限定五星</h2>依首頁的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#home">調整資源 ↗</a><p>依能新增的三人組合數排序，含替代隊員。請先核對當期卡池。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2><b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div><p>${rows[0].m.join(' ＋ ')}　·　${rows.filter(r=>r.v).length} 組有原片軸</p><small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||empty('還沒有只差一位限定五星的隊伍。先標記手上的角色，或移除篩選條件。'))
+  return `<div class="lx-card"><h2>補一位限定五星</h2>依首頁的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#home">調整資源 →</a><p>依能新增的三人組合數排序，含替代隊員。請先核對當期卡池。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2><b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div><p>${rows[0].m.join(' ＋ ')}　·　${rows.filter(r=>r.v).length} 組有影片</p><small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||empty('還沒有只差一位限定五星的隊伍。先標記手上的角色，或移除篩選條件。'))
  }
  return `<p class="lx-line">${tip}　共 ${list.length} 組</p>`+(list.length?'<div class="lx-list">'+list.slice(0,take).map(squad).join('')+'</div>':empty('還沒有符合的隊伍，請先勾選已持有角色或放寬篩選。'))+(list.length>take?btn('more','match','再看 18 組'):'')
 }
@@ -247,19 +245,19 @@ function expRow(label,exp,list,per,useBag){
  return {html:mrow(label+`<small>${num(exp)} 經驗</small>`,pt.rows.filter(([,u])=>u>0||useBag&&bagOf(MI(pt.rows[0][0])[0])).map(([i,u])=>chip(i,u,useBag)).join('')),credit:pt.credit,rows:pt.rows}
 }
 function fullPlan(name,wep){return matPlan(name,{s0:0,s1:13,wep,w0:0,w1:13,a:[1,1,1,1,1],b:[10,10,10,10,10],i0:0,i1:2,n0:0,n1:8})}
-function overview(fold){
+function overview(no){
  if(!M||!M.chars[n])return ''
  const w=weaponFor(),pl=fullPlan(n,w);pl.wep=w
  const re=expRow('共鳴者經驗',pl.exp.role,M.roleExpItems,M.roleCredit,false),we=expRow('武器經驗',pl.exp.weapon,M.weapExpItems,wRate(),false)
  const cr={role:pl.credit.role+re.credit,skill:pl.credit.skill,weapon:pl.credit.weapon+we.credit},tot=cr.role+cr.skill+cr.weapon
  const box=(t,sub,body,c)=>`<div class="lx-mbox"><h3>${t}<small>${sub}</small></h3>${body}${mrow('貝幣',coin(c,false))}</div>`
- const head_=fold?`<details class="lx-min lx-overview"><summary>養成素材一覽　<span>全部養成滿共需 ${num(tot)} 貝幣</span></summary>`:`<div class="lx-card lx-overview"><h2>養成素材一覽<small>角色 1→90、技能全滿、武器 1→90 的完整用量</small></h2>`
+ const head_=`<div class="lx-card lx-overview">${step(no,'養成素材','角色 1→90、技能全滿、武器 1→90 的完整用量')}`
  return head_+`
  <div class="lx-mgrid">${box('角色','等級 1→90 與 6 次突破',re.html+sectionRows(pl,'role',false),cr.role)}
  ${box('技能','5 項技能 1→10、2 個固有技能、8 個屬性加成',sectionRows(pl,'skill',false),cr.skill)}
  ${w?box('武器 · '+esc(w),M.weapons[w][0]+' 星 · 等級 1→90 與 6 次突破',we.html+sectionRows(pl,'weapon',false),cr.weapon):''}</div>
  <p class="lx-total">合計貝幣 <b>${num(tot)}</b><span>角色 ${num(cr.role)}（突破 ${num(pl.credit.role)}＋升級 ${num(re.credit)}）· 技能 ${num(cr.skill)}${w?` · 武器 ${num(cr.weapon)}（突破 ${num(pl.credit.weapon)}＋升級 ${num(we.credit)}）`:''}</span></p>
- ${fold?'':`<div class="lx-row">${tab('mats','依我的進度和背包計算還缺多少 →')}</div>`}${matSource()}${fold?'</details>':'</div>'}`
+ <div class="lx-row">${tab('mats','用我的進度和背包算還缺多少 →')}</div>${matSource()}</div>`
 }
 const matSource=()=>`<small>材料數量依遊戲 4.0 版資料表計算，名稱用官方繁中。武器升級貝幣採用五星武器 1→90 合計 1,421,200（突破 330,000＋升級 1,091,200）；其他區間與星級依同一比例換算（假設）。</small>`
 function mats(){
@@ -278,15 +276,15 @@ function mats(){
  const need=i=>pl.need[i]||(re.rows.concat(we.rows).filter(([x])=>x===i).reduce((s,[,u])=>s+u,0))
  const lack=bagIds.filter(i=>bagOf(MI(i)[0])<need(i)).length+(bagOf('貝幣')<tot?1:0)
  const bag=bagIds.map(i=>{const [nm,q,ic]=MI(i),v=need(i),h=bagOf(nm);return `<div class="lx-tr lx-stock q${q}"><span>${ic?`<img src="img/m/${ic}.webp" alt="" loading="lazy" width="32" height="32">`:''}${esc(nm)}<small>需要 ${num(v)}</small></span><input aria-label="已持有 ${esc(nm)}" placeholder="已持有" type="number" min="0" data-qty="${v}" data-item="${esc(nm)}" data-re="1" value="${h||''}"><b class="${h>=v?'':'lack'}">${h>=v?(v?'已備齊':'有就填，會先用掉'):'缺 '+num(v-h)}</b></div>`}).join('')
- const sets=O[n]?.main
- return pickHero()+overview(true)+`<div class="lx-grid">
+ return pickHero()+`<div class="lx-need"><span>還缺　<b>${lack?lack+' 項材料':'全部備齊 ✓'}</b></span><span>貝幣還差　<b>${num(Math.max(0,tot-bagOf('貝幣')))}</b></span><button class="lx-btn hot" data-tobag="1">填背包數量 ↓</button></div>
+ <div class="lx-stage">${step(1,'選目前和目標等級')}</div><div class="lx-grid lx-lv">
  ${sec('角色','選目前和目標等級；「Lv.40 / 50」代表 40 級、已突破到上限 50。',`<div class="lx-row">${select('lv-s0','目前',opts(rs),o.s0)}${select('lv-s1','目標',opts(rs),o.s1)}</div>`,re.html+sectionRows(pl,'role',true),cr.role)}
+ ${sec('技能','含共鳴回路的固有技能與屬性加成；週本材料每週可領 3 次。',skRows+`<div class="lx-tr"><span>固有技能<small>${esc(c[8].join('、'))}</small></span>${select('lv-i0','已解鎖',[0,1,2],o.i0)}${select('lv-i1','目標',[0,1,2],o.i1)}</div><div class="lx-tr"><span>屬性加成<small>共 8 個節點（前 4 個較便宜）</small></span>${select('lv-n0','已點',Array.from({length:9},(_,x)=>x),o.n0)}${select('lv-n1','目標',Array.from({length:9},(_,x)=>x),o.n1)}</div>`,sectionRows(pl,'skill',true),cr.skill)}
  ${sec('武器','同類型武器都能選；經驗材料會先用掉背包裡較低階的。',`<div class="lx-row">${select('lx-w','武器',allowed.map(k=>[k,k+' · '+M.weapons[k][0]+'★'+(owned(k)?' ✓':'')]),w)}</div><div class="lx-row">${select('lv-w0','目前',opts(ws),o.w0)}${select('lv-w1','目標',opts(ws),o.w1)}</div>`,we.html+sectionRows(pl,'weapon',true),cr.weapon)}</div>
- <div class="lx-grid">${sec('技能','含共鳴回路的固有技能與屬性加成；週本材料每週可領 3 次。',skRows+`<div class="lx-tr"><span>固有技能<small>${esc(c[8].join('、'))}</small></span>${select('lv-i0','已解鎖',[0,1,2],o.i0)}${select('lv-i1','目標',[0,1,2],o.i1)}</div><div class="lx-tr"><span>屬性加成<small>共 8 個節點（前 4 個較便宜）</small></span>${select('lv-n0','已點',Array.from({length:9},(_,x)=>x),o.n0)}${select('lv-n1','目標',Array.from({length:9},(_,x)=>x),o.n1)}</div>`,sectionRows(pl,'skill',true),cr.skill)}
- <div class="lx-card lx-plan"><h2>聲骸</h2>${sets?`<div class="lx-mrow"><span>推薦套裝</span><div>${sets.sets.map(s=>`<span class="lx-tag">${esc(s)}</span>`).join(' ')}</div></div><div class="lx-mrow"><span>首位聲骸</span><div><b>${esc(sets.echo)}</b></div></div>`:'<p class="lx-line">尚無推薦配置。</p>'}<p>${tab('build','看完整配裝')}</p>
- <h2>還缺多少？</h2><p class="lx-total">合計貝幣 <b>${num(tot)}</b><span>${lack?'還有 '+lack+' 項不足':'全部備齊'}</span></p>
+ <div class="lx-card lx-plan" id="lx-bagstep">${step(2,'填背包有的數量，看還缺多少')}
+<p class="lx-total">合計貝幣 <b>${num(tot)}</b><span>${lack?'還有 '+lack+' 項不足':'全部備齊'}</span></p>
  <small class="lx-tip">輸入背包數量（同名材料各角色共用）。經驗材料改數量後，會重新分配要用哪幾階。</small>
- <div class="lx-tr lx-stock q3"><span><img src="img/m/${M.coinIcon}.webp" alt="" width="32" height="32">貝幣<small>需要 ${num(tot)}</small></span><input aria-label="已持有 貝幣" placeholder="已持有" type="number" min="0" data-qty="${tot}" data-item="貝幣" data-re="1" value="${bagOf('貝幣')||''}"><b class="${bagOf('貝幣')>=tot?'':'lack'}">${bagOf('貝幣')>=tot?'已備齊':'缺 '+num(tot-bagOf('貝幣'))}</b></div>${bag}</div></div>
+ <div class="lx-stocks"><div class="lx-tr lx-stock q3"><span><img src="img/m/${M.coinIcon}.webp" alt="" width="32" height="32">貝幣<small>需要 ${num(tot)}</small></span><input aria-label="已持有 貝幣" placeholder="已持有" type="number" min="0" data-qty="${tot}" data-item="貝幣" data-re="1" value="${bagOf('貝幣')||''}"><b class="${bagOf('貝幣')>=tot?'':'lack'}">${bagOf('貝幣')>=tot?'已備齊':'缺 '+num(tot-bagOf('貝幣'))}</b></div>${bag}</div></div>
  ${matSource()}<small>估計：遊戲內的培養計畫會依突破階段分段使用經驗材料，最高階的數量可能比這裡多 1～2 個。</small>`
 }
 
@@ -299,23 +297,24 @@ function score(e){return +(clamp(e.暴擊)*2+clamp(e.暴擊傷害)+clamp(e[focus
 function results(){
  let a=echo(n),total=a.map(score),ids=total.map((v,i)=>i).filter(i=>Object.keys(a[i]).length)
  const full=ids.filter(i=>Object.keys(a[i]).length===5)
- return `<div class="lx-row">${a.map((e,i)=>btn('slot',i,`聲骸 ${i+1}<br><b>${ids.includes(i)?total[i]+' 分':'待填'}</b>`,slot===i?'hot':'')).join('')}</div>
+ return `<h2>先選第幾件</h2><div class="lx-row lx-pieces">${a.map((e,i)=>btn('slot',i,`聲骸 ${i+1}<br><b>${ids.includes(i)?total[i]+' 分':'待填'}</b>`,slot===i?'hot':'')).join('')}</div>
  <p>${full.length>1?'完整紀錄中，優先檢查第 '+(full.sort((a,b)=>total[a]-total[b])[0]+1)+' 件。':'至少輸入兩件完整副詞條來比較。'}<small>暴擊 × 2 ＋ 暴擊傷害 ＋ ${focusKey()}。不含主詞條及套裝效益。</small></p>`
 }
 function scan(){
  return pickHero()+`<div class="lx-grid"><div class="lx-card">
  <h2>讀取截圖</h2><p>每次一張角色屬性，或一件聲骸的五條副詞條。請裁掉主詞條和其他欄位，保留清晰名稱與數字。圖片僅在本機辨識。</p>
  <div class="lx-row">${select('lx-kind','辨識內容',[['echo','聲骸副詞條'],['stats','角色屬性']],scanMode)}${select('lx-lang','圖片語言',[['chi_tra','繁體中文'],['chi_sim','簡體中文']],'chi_tra')}</div>
- <label class="lx-drop" id="lx-drop">點選、拖放或貼上圖片<input type="file" accept="image/png,image/jpeg,image/webp" id="lx-file"></label><img id="lx-prev" hidden alt="待辨識的截圖">
+ <label class="lx-drop" id="lx-drop"><b>選擇圖片</b>，或直接拖進來、貼上<input type="file" class="lx-file" accept="image/png,image/jpeg,image/webp" id="lx-file"></label><img id="lx-prev" hidden alt="待辨識的截圖">
  <p id="lx-msg" role="status"></p>
  <details id="lx-rawbox"><summary>校對辨識文字或貼上文字</summary><textarea id="lx-raw" rows="6" aria-label="辨識文字，可校對或貼上" placeholder="暴擊 6.9%&#10;暴擊傷害 15%"></textarea>${btn('parse','1','重新讀取文字')}</details>
  <small>辨識使用 Tesseract.js。無法執行時，可貼上裝置辨識的文字，或在右側手動輸入。</small></div>
- <div class="lx-card"><div id="lx-rev"></div><div class="lx-row">${select('lx-focus','重視屬性',['攻擊%','生命%','防禦%','共鳴效率'],focusKey())}${tab('build','看面板')}</div><div id="lx-scores">${results()}</div></div></div>`
+ <div class="lx-card"><div id="lx-scores">${results()}</div><div id="lx-rev"></div><div class="lx-row">${select('lx-focus','重視屬性',['攻擊%','生命%','防禦%','共鳴效率'],focusKey())}${tab('build','看面板')}</div></div></div>`
 }
 const attrs=['生命值','攻擊力','防禦力','暴擊率','暴擊傷害','共鳴效率',CH[n][2]+'傷害']
 function statsKeys(){return [...attrs.slice(0,-1),CH[n][2]+'傷害']}
 function review(){
  const mode=$('lx-kind').value,stats=mode==='stats',target=$('lx-rev'),items=stats?statsKeys():SUBS.map(x=>x[0]),draft=scanDraft||(stats?obj(p.panels[n]):echo(n)[slot]),vs=entries(draft)
+ $('lx-scores').hidden=stats
  target.innerHTML=`<h2>${stats?'角色面板':('第 '+(slot+1)+' 件聲骸')} · ${n}</h2><p>${scanDraft?'以下是辨識草稿，請逐欄核對數字及小數點。':'填入數值後按下儲存。'}</p>`+(stats?items.map(k=>`<div class="lx-row"><label>${k}<input type="number" min="0" max="999999" step="any" data-attr="${k}" value="${clamp(draft[k])||''}"></label></div>`):Array.from({length:5},(_,i)=>{let [k,v]=vs[i]||[];return `<div class="lx-row"><select aria-label="副詞條 ${i+1}" data-sub="${i}">${option([['','未選擇'],...items],k)}</select><input type="number" min="0" max="9999" step="any" aria-label="數值 ${i+1}" id="lx-sub${i}" value="${clamp(v)||''}" placeholder="數值"></div>`}).join(''))+`<p>${btn('record','1',stats?'合併到面板':'儲存這一件','hot')} ${btn('abort','1','取消修改')}</p>`
 }
 function showScan(){
@@ -399,6 +398,7 @@ document.addEventListener('click',e=>{
  else if(d.more){take+=18;narrow('lx-matches',matches())}
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
  else if(d.slot!==undefined){slot=+d.slot;scanDraft=null;run++;$('lx-kind').value='echo';review();$('lx-scores').innerHTML=results()}
+ else if(d.tobag)$('lx-bagstep').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
  else if(d.record)record()
  else if(d.abort){scanDraft=null;review()}
  else if(d.parse)parseShot()

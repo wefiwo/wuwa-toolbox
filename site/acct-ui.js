@@ -31,7 +31,7 @@
    return;
   }
   if(A.state==='loading'){say('正在確認 Claude 身分；未確認前照常以訪客模式使用。');return}
-  if(!me){say('目前是訪客模式，資料只存在這個瀏覽器。登入 Claude 且平台提供身分時，可以另外建立自己的帳號記憶；所有工具不需登入也能使用。');return}
+  if(!me){say('目前沒有登入。資料存在這個瀏覽器裡，所有功能都能直接用。');return}
   if(ix[me]){say('這個分頁目前使用訪客資料。你的帳號資料仍保留在這個瀏覽器。');box.append(button('acctUse','切換到我的帳號','primary',useMine));return}
   say('目前是訪客模式。可以用你的 Claude 身分另建一份帳號記憶，和訪客資料分開，不需要密碼。');
   box.append(button('acctNew','以我的 Claude 帳號記住資料','primary',createMine));

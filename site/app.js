@@ -166,7 +166,7 @@ function renderChars() {
   const list = CHARS.filter(([zh, en, el, wp]) => (!q || zh.replaceAll("·","・").includes(q.replaceAll("·","・")) || en.toLowerCase().includes(q)) && (!cEl.size || cEl.has(el)) && (!cWp.size || cWp.has(wp)));
   $('c-count').textContent = `共 ${list.length} 位共鳴者`;
   $('c-grid').innerHTML = list.length ? list.map(([zh, en, el, wp]) =>
-    `<div class="card pic" style="--el:${elVar(el)}"><button class="mini" type="button" data-add="${esc(zh)}" aria-label="把${esc(zh)}加入配隊">＋配隊</button><img class="ava" src="${iconOf(zh)}" alt="" loading="lazy"><div><button class="zh lx-link" data-build="${esc(zh)}" title="查看養成攻略">${esc(zh)} ↗</button><div class="en">${esc(en)}</div><div class="meta"><span class="el">${el}</span><span>${wp}</span></div></div></div>`).join('')
+    `<div class="card pic" style="--el:${elVar(el)}"><button class="mini" type="button" data-add="${esc(zh)}" aria-label="把${esc(zh)}加入配隊">＋配隊</button><img class="ava" src="${iconOf(zh)}" alt="" loading="lazy"><div><button class="zh lx-link" data-build="${esc(zh)}" title="查看養成攻略">${esc(zh)}</button><div class="en">${esc(en)}</div><div class="meta"><span class="el">${el}</span><span>${wp}</span></div></div></div>`).join('')
     : '<p class="empty">沒有符合的角色。試試清除篩選或換個關鍵字。</p>';
 }
 toggleChips('c-el', Object.keys(EL), cEl, renderChars, elVar);
@@ -175,8 +175,8 @@ $('cq').addEventListener('input', renderChars);
 $('c-grid').addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if (!b) return;
   if(hasMember(b.dataset.add))return notify('此角色已在隊伍中'); const i=team.slots.findIndex(s=>!s)
-  if (i < 0) { b.textContent = '隊伍已滿'; return; }
-  team.slots[i]=b.dataset.add;if(!store.set('teamDraft',team))return notify('草稿尚未保存，請先備份');b.textContent='已加入 ✓';notify('已加入 '+b.dataset.add+'，可前往配隊工具編輯');
+  if (i < 0) return notify('隊伍已經有三位。到「配隊工具」點要換掉的那一位就能換人');
+  team.slots[i]=b.dataset.add;if(!store.set('teamDraft',team))return notify('草稿尚未保存，請先備份');b.textContent='已加入 ✓';notify('已加入 '+b.dataset.add+'，到「配隊工具」看打法');
 });
 
 // ================= 武器 =================
@@ -187,7 +187,7 @@ function renderWeaps() {
     .filter(([en, zh, t]) => (!q || zh.includes(q) || en.toLowerCase().includes(q)) && (!wType.size || wType.has(t)) && (!$('w-five').checked || FIVE.has(en)));
   $('w-count').textContent = `共 ${list.length} 把武器`;
   $('w-grid').innerHTML = list.length ? list.map(([en, zh, t]) =>
-    `<div class="card pic"${FIVE.has(en) ? ' style="--el:var(--accent)"' : ''}><img class="wicon${FIVE.has(en) ? ' r5' : ''}" src="${iconOf(zh)}" alt="" loading="lazy"><div><button class="zh lx-link" data-weapon="${esc(zh)}" title="查看武器及突破材料">${esc(zh)} ↗</button><div class="en">${esc(en)}</div><div class="meta"><span>${t}</span>${FIVE.has(en) ? '<span style="color:var(--accent)">★★★★★</span>' : ''}</div></div></div>`
+    `<div class="card pic"${FIVE.has(en) ? ' style="--el:var(--accent)"' : ''}><img class="wicon${FIVE.has(en) ? ' r5' : ''}" src="${iconOf(zh)}" alt="" loading="lazy"><div><button class="zh lx-link" data-weapon="${esc(zh)}" title="查看武器及突破材料">${esc(zh)}</button><div class="en">${esc(en)}</div><div class="meta"><span>${t}</span>${FIVE.has(en) ? '<span style="color:var(--accent)">★★★★★</span>' : ''}</div></div></div>`
   ).join('') : '<p class="empty">找不到這把武器。</p>';
 }
 toggleChips('w-type', WP, wType, renderWeaps);
@@ -226,7 +226,7 @@ function setPool(p) {
   [['g-char', 'char'], ['g-weap', 'weap'], ['g-cor', 'coral']].forEach(([id, k]) => $(id).setAttribute('aria-pressed', p === k));
   $('g-guar-f').hidden = p === 'weap'; $('g-coral-f').hidden = p === 'weap';
   ['g-target-f', 'g-own-f', 'g-cstrat-f', 'g-used-f'].forEach(id => { $(id).hidden = p === 'coral' || (p === 'weap' && id !== 'g-target-f'); });
-  $('g-goal-f').hidden = p !== 'coral';
+  $('g-goal-f').hidden = p !== 'coral'; coralFields();
   $('g-tides-l').textContent = p === 'weap' ? '武器抽（鑄潮波紋）' : '角色抽（浮金波紋）';
   if (p !== 'coral') {
     const sel = $('g-target'), prev = +sel.value || 1, max = p === 'char' ? 7 : 5;
@@ -304,6 +304,12 @@ function simCoral(m, o) {
 const NT_PER_PULL = 3290 / 50.5;
 const nt = v => 'NT$' + Math.round(v).toLocaleString();
 let whatIf={},timer;
+// 沒用珊瑚時，不顯示用不到的珊瑚欄位
+function coralFields(){
+ const off=gPool==='char'&&$('g-cstrat').value==='off';
+ $('g-coral').closest('.field').hidden=$('g-inv-box').hidden=off;$('g-used-f').hidden=gPool!=='char'||$('g-cstrat').value!=='chain';
+}
+$('g-cstrat').addEventListener('change',coralFields);
 function calcGacha(){
  const err=$('g-error'),bad=[...$('g-form').querySelectorAll('input[type=number]')].some(x=>!x.closest('[hidden]')&&(x.value===''||!x.validity.valid));
  const over=(+$('g-astrite').value/160|0)+ +$('g-tides').value>2000;
@@ -326,7 +332,7 @@ function calcGacha(){
     const sim=simulate(m,pity,base.guar,maxC,Math.max(pulls,maxC*m.hard*2),gPool);
     curve=sim.snaps.map(s=>target<=own?1:sim.atLeast(s,target-own));
     atNow=j=>j<=own?1:sim.atLeast(sim.snaps[pulls],j-own);
-    extra='未計珊瑚，已持有 '+own+' 份。';
+    extra=own?'已扣掉你現有的 '+own+' '+(gPool==='weap'?'把':'隻')+'。':'';
   } else {
     const mc = simCoral(m, { ...base, own: +$('g-own').value, used: +$('g-used').value, mode: $('g-cstrat').value, target, goal: 0, steps: Math.max(pulls, maxC * m.hard * 2) });
     curve = mc.curve; atNow = mc.atLeast;
@@ -348,7 +354,7 @@ function calcGacha(){
   $('g-90').textContent = n90 == null ? '—' : n90 + ' 抽';
   const what = gPool === 'coral' ? `攢到 ${goal} 餘波珊瑚` : `拿到 ${target} ${gPool === 'char' ? '隻' : '把'}`;
   $('g-verdict').textContent = (p >= .9 ? `依模型估計，${pulls} 抽大概率能${what}。` : p >= .5 ? `一半以上的機會${what}，但不保證。想要 90% 把握需要 ${n90 ?? '—'} 抽。`
-    : `機會偏低。要有一半把握${what}需要 ${mAll ?? '—'} 抽，中位要補 ${ext ?? '—'} 抽（約 ${ext == null ? '—' : nt(ext * NT_PER_PULL)}）。`) + (extra ? '　' + extra : '');
+    : `機會偏低。要有一半把握${what}需要 ${mAll ?? '—'} 抽，還差 ${ext ?? '—'} 抽（約 ${ext == null ? '—' : nt(ext * NT_PER_PULL)}）。`) + (extra ? '　' + extra : '');
   if(gPool!=='coral'&&target<=(gPool==='weap'?plan.wHave:+$('g-own').value))$('g-verdict').textContent='目前持有量已達標，無需追加抽取。';
   drawCurve(curve, pulls, m.hard);
   $('g-dist').hidden = !atNow;
@@ -480,6 +486,7 @@ let undoPull=null;
 function renderTracker() {
   if(+tPool>4&&!gacha.pools[tPool]?.length)tPool='1';
   if(+tPool<=4){$('t-pool').value=tPool;syncPoolOptions()}
+  $('t-form').hidden=+tPool>4;$('t-poolname').textContent=+tPool>4?'這個卡池只能用匯入的方式記錄':'記到「'+(POOLS[tPool]?.zh||POOLS[tPool]?.name||POOLS[tPool]||'')+'」，要換卡池請按上面的分頁';
   $('pullMsg').textContent='';
   $('undoPull').hidden=!canUndo();
   $('addPity').hidden=!['1','2'].includes(tPool);
@@ -720,38 +727,57 @@ let teams = store.get('teams', null);
 if(!Array.isArray(teams))teams=[];
 const squadKey=t=>JSON.stringify([t.slots,t.name,t.note]);
 let editIndex=teams.findIndex(t=>squadKey(t)===team.editSource);
-if(editIndex>=0)$('tm-save').textContent='更新隊伍';
-else delete team.editSource;
+if(editIndex<0)delete team.editSource;
+// 配隊頁只有一支隊伍 team.slots：從現成打法、自己挑或收藏選好後，下面的打法、配裝、練習都跟著它。
+let pickOpen=null,pickTab='ready',slotAim=-1;
+const teamFull=()=>team.slots.every(Boolean);
 function showMatchingGuide(){
- if(team.slots.every(Boolean))$('guideShell').scrollIntoView?.({block:'start'});
+ if(teamFull())$('pickPanel').scrollIntoView?.({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 function saveDraft() { team.name = $('tm-name').value; team.note = $('tm-note').value; store.set('teamDraft', team); }
-const charOptions = sel => '<option value="">（空）</option>' + Object.keys(EL).map(el => `<optgroup label="${el}">${CHARS.filter(c => c[2] === el).map(c => `<option ${c[0] === sel ? 'selected' : ''}>${c[0]}</option>`).join('')}</optgroup>`).join('');
-function renderTeams() {
-  matchGuide();renderAdvice();
-  renderRoster(); $('tm-name').value = team.name || ''; $('tm-note').value = team.note || '';
-  $('tm-slots').innerHTML = team.slots.map((s, i) => {
-    const c = CH[s];
-    return `<div class="slotcard" style="--el:${c ? elVar(c[2]) : 'var(--line)'}"><label class="lbl" for="tm-s${i}">第 ${i + 1} 位</label>${c ? `<img class="ava" src="${iconOf(s)}" alt="">` : ""}<select id="tm-s${i}" data-slot="${i}">${charOptions(s)}</select>
-      <div class="meta" style="margin-top:8px;font-size:13px">${c ? `<span class="el" style="color:var(--el);font-weight:700">${c[2]}</span> · ${c[3]} · <span class="hint">${esc(c[1])}</span>` : '<span class="hint">還沒選</span>'}</div></div>`;
-  }).join('');
-  const picked = team.slots.filter(Boolean).map(s => CH[s]);
-  const els = [...new Set(picked.map(c => c[2]))];
-  $('tm-sum').textContent = picked.length ? `屬性：${els.join('、')}${els.length === 1 && picked.length === 3 ? '（單屬性隊）' : ''}。武器：${picked.map(c => c[3]).join('、')}。` : '從下拉選單或角色圖鑑的「＋配隊」加入角色。';
-  $('tm-list').innerHTML = teams.length ? teams.map((t, i) => `<div class="item"><div><b>${esc(t.name || '未命名隊伍')}</b>${t.ex ? ' <span class="hint">範例</span>' : ''}<div class="chips" style="margin-top:4px">${t.slots.filter(Boolean).map(s => `<span class="chip" style="--el:${elVar(CH[s]?.[2])}"><img class="mini-ava" src="${iconOf(s)}" alt="">${esc(s)}</span>`).join('')}</div>${t.note ? `<div class="hint">${esc(t.note)}</div>` : ''}</div><div class="btns"><button class="btn" type="button" data-load="${i}">載入</button><button class="btn danger" type="button" data-rm="${i}">刪除</button></div></div>`).join('')
-    : '<p class="empty">還沒有儲存的隊伍。</p>';
+function setTeam(m){
+ // 換隊前，填過名稱或備註但還沒收藏的隊伍先收進「我的收藏」，不會不見
+ if((team.name||team.note)&&dirtyTeam()){teams.unshift({name:team.name,note:team.note,slots:[...team.slots]});store.set('teams',teams);notify('原本的隊伍已收進「我的收藏」')}
+ team.slots=(drillOrder({members:m})||m).slice();team.name=team.note='';editIndex=-1;delete team.editSource;store.set('teamDraft',team);
 }
-$('tm-slots').onchange = e => { const s = e.target.closest('[data-slot]'); if (!s) return; if(s.value&&hasMember(s.value,+s.dataset.slot)){renderTeams();return notify("同一角色無法重複加入")}team.slots[+s.dataset.slot] = s.value || null; saveDraft(); renderTeams(); showMatchingGuide(); };
+function pickTeam(m){
+ if(guideKey(team.slots)!==guideKey(m))setTeam(m);
+ pickOpen=false;slotAim=-1;renderTeams();showMatchingGuide();
+}
+function renderTeams(){renderTeamBox();matchGuide()}
+function renderTeamBox(){
+ const full=teamFull(),open=pickOpen??!full,saved=teams.some(t=>guideKey(t.slots)===guideKey(team.slots));
+ $('tm-name').value=team.name||'';$('tm-note').value=team.note||'';
+ $('tm-slots').innerHTML=team.slots.map((n,i)=>{const c=CH[n];return '<div class="tmSlot'+(c?' on':'')+(slotAim===i&&open?' aim':'')+'" style="--el:'+(c?elVar(c[2]):'var(--line)')+'"><button type="button" data-seat="'+i+'" aria-label="'+(i+1)+' 號位，'+(c?esc(n)+'，點一下換人':'點一下選角色')+'"><i>'+(i+1)+'</i>'+(c?'<img src="'+iconOf(n)+'" alt=""><b>'+esc(n)+'</b><small>'+c[2]+' · '+c[3]+'</small>':'<span class="tmPlus">＋</span><b>選角色</b>')+'</button>'+(c?'<button type="button" class="tmX" data-clear="'+i+'" aria-label="移除'+esc(n)+'">×</button>':'')+'</div>'}).join('');
+ $('pickToggle').hidden=!full;$('pickToggle').textContent=open?'收起':'換一隊';$('pickToggle').setAttribute('aria-expanded',open);
+ $('tm-fav').hidden=!full;$('tm-fav').textContent=saved?'★ 已收藏':'☆ 收藏這隊';$('tm-reset').hidden=!team.slots.some(Boolean);
+ $('tm-save').textContent=editIndex>=0?'更新收藏':'收藏';if(!full)$('saveBox').hidden=true;
+ $('pickBody').hidden=!open;
+ $('pickTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===pickTab));
+ for(const k of ['ready','custom','saved'])$('pick-'+k).hidden=k!==pickTab;
+ $('savedCount').textContent=teams.length?' '+teams.length:'';
+ if(open&&pickTab==='ready')filterAxes();
+ if(open&&pickTab==='custom'){renderAdvice();renderRoster()}
+ $('tm-list').innerHTML=teams.length?teams.map((t,i)=>'<div class="item"><button type="button" class="tmCard" data-load="'+i+'"><span class="tmFaces">'+t.slots.filter(Boolean).map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+esc(t.name||t.slots.filter(Boolean).join(' / '))+'</b><small>'+esc([t.name?t.slots.filter(Boolean).join(' / '):'',t.note].filter(Boolean).join('　'))+'</small></button><button class="btn danger" type="button" data-rm="'+i+'">刪除</button></div>').join(''):'<p class="empty">還沒有收藏。選好隊伍後按「☆ 收藏這隊」，之後就能從這裡直接叫出來。</p>';
+}
+$('tm-slots').onclick=e=>{
+ const x=e.target.closest('[data-clear]'),b=e.target.closest('[data-seat]');
+ if(x){team.slots[+x.dataset.clear]=null;slotAim=+x.dataset.clear;pickOpen=null;pickTab='custom';saveDraft();renderTeams();return}
+ if(!b)return;
+ const i=+b.dataset.seat;slotAim=slotAim===i&&$('pickBody').hidden===false&&pickTab==='custom'?-1:i;pickOpen=true;pickTab='custom';renderTeamBox();$('tm-slots').querySelector('[data-seat="'+i+'"]')?.focus({preventScroll:true});
+};
+$('pickToggle').onclick=()=>{pickOpen=$('pickBody').hidden;slotAim=-1;renderTeamBox()};
+$('pickTabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){pickTab=b.dataset.tab;slotAim=-1;renderTeamBox()}};
+$('tm-fav').onclick=()=>{$('saveBox').hidden=!$('saveBox').hidden;if(!$('saveBox').hidden)$('tm-name').focus()};
 $('tm-name').oninput = $('tm-note').oninput = saveDraft;
 $('tm-save').onclick = () => {
-  if (!team.slots.some(Boolean)) { $('tm-sum').textContent = '先選至少一位角色再儲存。'; return; }
-  saveDraft(); if(editIndex>=0){teams.splice(editIndex,1);editIndex=-1;delete team.editSource;$('tm-save').textContent='儲存隊伍'} teams = teams.filter(t => !t.ex && !(t.name===team.name && t.note===team.note && t.slots.join()===team.slots.join())); teams.unshift({ name: team.name, note: team.note, slots: [...team.slots] }); const ok=store.set('teams',teams);store.set('teamDraft',team);renderTeams();notify(ok?'已儲存隊伍':'尚未保存隊伍，請先備份');
+  saveDraft(); if(editIndex>=0){teams.splice(editIndex,1);editIndex=-1;delete team.editSource} teams = teams.filter(t => !t.ex && !(t.name===team.name && t.note===team.note && t.slots.join()===team.slots.join())); teams.unshift({ name: team.name, note: team.note, slots: [...team.slots] }); const ok=store.set('teams',teams);store.set('teamDraft',team);$('saveBox').hidden=true;renderTeamBox();notify(ok?'已收藏，在「我的收藏」可以找到':'尚未保存，請先備份');
 };
-$('tm-reset').onclick = async () => { if(dirtyTeam()&&!await ask('清空尚未儲存的隊伍草稿？'))return; editIndex=-1;delete team.editSource;$('tm-save').textContent='儲存隊伍';team.slots = [null, null, null]; team.name = team.note = ''; store.set('teamDraft', team); renderTeams(); };
+$('tm-reset').onclick = async () => { if((team.name||team.note)&&dirtyTeam()&&!await ask('清空這支還沒收藏的隊伍？'))return; editIndex=-1;delete team.editSource;team.slots = [null, null, null]; team.name = team.note = '';slotAim=-1;pickOpen=null; store.set('teamDraft', team); renderTeams(); };
 $('tm-list').onclick = async e => {
   const l = e.target.closest('[data-load]'), r = e.target.closest('[data-rm]');
-  if (l) {if(dirtyTeam()&&!await ask('載入將取代尚未儲存的隊伍草稿，繼續嗎？'))return;editIndex=+l.dataset.load;$('tm-save').textContent='更新隊伍'; const t = teams[+l.dataset.load]; team.editSource=squadKey(t); team.slots = [...t.slots]; team.name = t.name; team.note = t.note; store.set('teamDraft', team); renderTeams(); window.scrollTo(0, 0); }
-  if (r) ask("確定刪除此隊伍？").then(ok=>{if(!ok)return; if(editIndex===+r.dataset.rm){editIndex=-1;delete team.editSource;$('tm-save').textContent='儲存隊伍'}else if(editIndex>+r.dataset.rm)editIndex--;teams.splice(+r.dataset.rm, 1); store.set('teams', teams); store.set('teamDraft',team); renderTeams(); });
+  if (l) {const t = teams[+l.dataset.load];if(guideKey(t.slots)!==guideKey(team.slots)&&(team.name||team.note)&&dirtyTeam()&&!await ask('目前這隊填了名稱或備註但還沒收藏，要換掉嗎？'))return;editIndex=+l.dataset.load; team.editSource=squadKey(t); team.slots = [...t.slots]; team.name = t.name; team.note = t.note;pickOpen=null;slotAim=-1; store.set('teamDraft', team); renderTeams(); showMatchingGuide(); }
+  if (r) ask("確定刪除這個收藏？").then(ok=>{if(!ok)return; if(editIndex===+r.dataset.rm){editIndex=-1;delete team.editSource}else if(editIndex>+r.dataset.rm)editIndex--;teams.splice(+r.dataset.rm, 1); store.set('teams', teams); store.set('teamDraft',team); renderTeamBox(); });
 };
 
 // ================= 節奏榜 =================
@@ -987,7 +1013,21 @@ function renderRoster(){
  $('roster').innerHTML=CHARS.filter(a=>a.join(' ').toLowerCase().includes(q)).map(([n])=>'<button data-member="'+n+'" aria-pressed="'+team.slots.includes(n)+'"><img loading="lazy" src="'+iconOf(n)+'" alt="">'+n+'</button>').join('')||'查無角色';
 }
 $('tm-search').oninput=renderRoster;
-$('roster').onclick=e=>{const n=e.target.closest('button')?.dataset.member;if(!n)return;const idx=team.slots.indexOf(n),empty=team.slots.indexOf(null);if(idx>=0)team.slots[idx]=null;else if(hasMember(n))return notify('同一位漂泊者只能選一種屬性');else if(empty>=0)team.slots[empty]=n;else return notify('隊伍已滿，先點選已加入的角色即可移除');saveDraft();renderTeams();showMatchingGuide()};
+$('roster').onclick=e=>{
+ const n=e.target.closest('[data-member]')?.dataset.member;if(!n)return;
+ const idx=team.slots.indexOf(n);
+ if(idx>=0&&slotAim>=0&&idx!==slotAim){ // 點號位再點隊上另一位＝兩人對調
+  [team.slots[idx],team.slots[slotAim]]=[team.slots[slotAim],n];slotAim=-1;
+  if(teamFull()){const p=structuredClone(drillPrefs());p.order={...(p.order||{}),[guideKey(team.slots)]:team.slots.slice()};drillPrefsSave(p);pickOpen=false}
+ }else if(idx>=0){team.slots[idx]=null;slotAim=idx;pickOpen=null}
+ else{
+  const pos=slotAim>=0?slotAim:team.slots.indexOf(null);
+  if(pos<0)return notify('三位都選好了。要換人，先點上面那一位');
+  if(hasMember(n,pos))return notify('同一位漂泊者只能選一種屬性');
+  team.slots[pos]=n;slotAim=-1;if(teamFull())pickOpen=false;
+ }
+ saveDraft();renderTeams();if(idx<0)showMatchingGuide();
+};
 // 手動補登只增加本池紀錄。復原只對原陣列有效，匯入、清空或換帳號後不跨表操作。
 function remember(k,list){undoPull={key:accts.cur,k,list,length:list.length}}
 function canUndo(){return undoPull&&undoPull.key===accts.cur&&undoPull.k===tPool&&gacha.pools[tPool]===undoPull.list}
@@ -6179,9 +6219,9 @@ function axisPanel(g,loop,step){
  const btn=(id,title,pr)=>'<button type="button" id="'+id+'" class="plain" '+(pr==null?'':'aria-pressed="'+pr+'"')+'>'+title+'</button>';
  const sub=laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
  return sub+source+check+'<div class="axTools"><div>'+btn('axDiagram','圖解軸',!axisText)+btn('axText','文字軸',axisText)+'</div><div>'+
- (has&&!g.custom?btn('axBase',chosen.custom?'看原教學':'看我的軸'):'')+btn('axEdit','編輯排軸')+btn('axCopy','複製文字')+btn('axExport','匯出圖片')+'</div></div>'+
+ (has&&!g.custom?btn('axBase',chosen.custom?'看原教學':'看我的軸'):'')+'</div></div>'+
  (axisText?'<div class="axCaption">'+stages[p]+'軸 · '+guide+'</div>':diagram(chosen,p,step))+
- '<div class="axLegend">'+legend+'</div>'+(chosen.info?'<div class="axInfo">'+chosen.info+'</div>':'')+
+ '<details class="axMore"><summary>更多：編輯、複製、匯出圖片</summary><div>'+btn('axEdit','編輯排軸')+btn('axCopy','複製文字')+btn('axExport','匯出圖片')+'</div></details><div class="axLegend">'+legend+'</div>'+(chosen.info?'<div class="axInfo">'+chosen.info+'</div>':'')+
  (cf&&!chosen.custom?'<p class="axRef">藍線直接切人，金線接變奏。</p>':'');
 }
 function revealCursor(){
@@ -6224,52 +6264,36 @@ async function exportAxis(g){
 
 
 let drillPip=null,drillAuto=0,drillPaused=false,drillTimer=0,currentGuide=null,practiceLoop=false,stepIndex=-1,drill={mode:'view',laps:0,pos:0,errs:0,lapErrs:0,passStart:0,boot:0,last:0,best:0,msg:''};
-function optionsFor(list,selected){
- $('axFilter').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===axisFilter));
- const videos=new Set(rotationBook.filter(g=>g.cf).map(g=>g.cf.id));
- $('guideCount').textContent=rotationBook.length+' 組打法 · 長風ei '+videos.size+' 支原片／'+rotationBook.filter(g=>g.cf).length+' 隊 · B 站字幕整理 '+rotationBook.filter(g=>laoerSubs.has(g)).length+' 隊';
-
- $('chooseGuide').innerHTML=list.map(g=>'<option value="'+rotationBook.indexOf(g)+'">'+g.members.join(' / ')+(g.cf?'　· '+g.cf.kind+'軸':laoerSubs.has(g)?'　· 字幕整理':'')+(axes[guideKey(g.members)]?'　★':'')+'</option>').join('')||'<option value="">找不到這支隊伍</option>';
- $('chooseGuide').disabled=!list.length;
- if(selected)$('chooseGuide').value=String(rotationBook.indexOf(selected));
+function optionsFor(list){
+ const key=guideKey(team.slots);
+ $('guideCount').textContent='共 '+list.length+' 隊';
+ $('teamList').innerHTML=list.map(g=>'<button type="button" class="tmCard" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+g.members.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+g.members.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small></button>').join('')||'<p class="empty">'+(axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
 }
-function matchGuide(){
- recMode(false);
+$('teamList').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)pickTeam(rotationBook[+b.dataset.pick].members)};
+function matchGuide(){axisBase=false;drawGuide(teamFull()?matching(team.slots)||null:null)}
+function noGuide(){
  const picked=team.slots.filter(Boolean);
- const fits=rotationBook.filter(g=>picked.every(n=>g.members.includes(n)));
- axisFilter='all';axisBase=false;const selected=picked.length?matching(picked)||fits[0]:heartGuide;
- $('findGuide').value='';
- const ordered=picked.length?[...fits,...rotationBook.filter(g=>!fits.includes(g))]:[heartGuide,...rotationBook.filter(g=>g!==heartGuide)];
- optionsFor(ordered,selected);
- if(!selected)$('chooseGuide').selectedIndex=-1;
-
- drawGuide(selected);
+ if(picked.length<3)return '<div class="noMatch"><b>'+(picked.length?'再選 '+(3-picked.length)+' 位就好':'先在上面選一隊')+'</b><p>選好之後，這裡會列出每一步要按什麼、什麼時候換人，也可以直接跟著練。</p></div>';
+ const near=rotationBook.map(g=>[g,g.members.filter(n=>picked.includes(n)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]),off=window.WuOfficial||{};
+ return '<div class="noMatch"><b>這三位還沒有整理好的打法</b><p>可以先看每位的官方基礎連招，或自己排一套。</p><button type="button" class="btn primary" id="newAxis">自己排軸</button>'+
+ '<ul class="soloCombo">'+picked.map(n=>'<li><img src="'+iconOf(n)+'" alt=""><div><b>'+esc(n)+'</b><p>'+(off[n]?.combo?esc(off[n].combo):'官方攻略站還沒有這位的連招')+'</p></div></li>').join('')+'</ul>'+
+ '<p>有相同角色的現成打法：</p>'+near.map(g=>'<button type="button" class="btn" data-preview="'+rotationBook.indexOf(g)+'">'+g.members.map(esc).join(' / ')+'</button>').join('')+'</div>';
 }
 function guideLink(url,label,cls=''){return '<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>'}
 function drawGuide(g,loop=false,step=-1,keep=false){
+ if(g&&guideKey(team.slots)!==guideKey(g.members)){setTeam(g.members);pickOpen=false;slotAim=-1;renderTeamBox()}
  if(currentGuide!==g||(step>=0&&stepIndex<0))drillReset();
  if(currentGuide!==g)axisBase=false;
  if(!keep)cursor=Math.max(0,step);
  if(step!==stepIndex||loop!==practiceLoop||currentGuide!==g){drill.pos=0;drill.msg=''}
  currentGuide=g;practiceLoop=loop;stepIndex=step;
- const el=$('guideBody'),picked=team.slots.filter(Boolean);
- if(!g){
-  const partial=rotationBook.filter(row=>picked.some(n=>row.members.includes(n))).sort((a,b)=>b.members.filter(n=>picked.includes(n)).length-a.members.filter(n=>picked.includes(n)).length);
-  const query=$('findGuide').value.trim()||axisFilter!=='all';
-  el.innerHTML='<div class="noMatch"><b>'+(query?(axisFilter==='mine'?'還沒有符合的自訂軸。':'沒有符合搜尋的教學。'):'還沒有這個組合的完整教學。')+'</b><p class="hint">'+(query?(axisFilter==='mine'?'在教學點「編輯排軸」，或在下方選三位角色就能開始。':'試試只輸入一位角色，或清除搜尋。'):'隊伍可以照常儲存。以下可先預覽有相同角色的打法，原本的隊伍不會變動。')+'</p>'+
-  (picked.length===3&&!matching(picked)?'<button type="button" class="btn primary" id="newAxis">替這三人排軸</button>':'')+
-  (!query?partial.slice(0,3).map(row=>'<button type="button" class="btn" data-preview="'+rotationBook.indexOf(row)+'">'+row.members.join(' / ')+'</button>').join(''):'')+
-  '<button type="button" class="plain" id="seeAll">查看全部教學</button></div>';return;
- }
- const active=guideKey(team.slots)===guideKey(g.members);
- const matches=picked.every(n=>g.members.includes(n));
+ const el=$('guideBody');
+ if(!g){el.innerHTML=noGuide();drillSchedule(-1);return}
  const base=g;g=axisView(g);const rows=loop&&g.loop?g.loop:g.first,order=rows.map(x=>x[0]).join(' → ');
- const names=g.members.map(n=>'<span class="face"><img alt="" src="'+iconOf(n)+'">'+n+'</span>').join('');
  const link=g.video&&!base.cf?guideLink(videoUrl(g),'▶ '+(g.by||'老二')+'的原片','movie'):'';
  const marks=(g.chapters||[]).map(([label,s])=>guideLink(videoUrl(g)+'&t='+s+'s',label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'chapter')).join('');
- el.innerHTML='<div class="guideRoster"><div class="faces">'+names+'</div>'+(active?'<span class="isMine">✓ 目前隊伍</span>':'<button type="button" class="btn" id="adopt">'+(matches&&picked.length?'補齊這隊':'套用這隊')+'</button>')+'</div>'+
- '<div class="lessonTitle"><div><small>'+(active?'我的打法':picked.length&&matches?'可搭配的隊伍':'教學預覽')+'</small><h3>'+g.title+'</h3></div>'+link+'</div>'+
- '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">啟動軸</button><button data-phase="1" aria-pressed="'+loop+'">循環軸</button></div><button class="'+(step>=0?'plain':'btn primary practiceGo')+'" id="practice">'+(step>=0?'結束練習':'▶ 一步一步練')+'</button></div>'+
+ el.innerHTML='<div class="lessonTitle"><div><h3>'+g.title+'</h3></div>'+link+'</div>'+
+ '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場（啟動軸）</button><button data-phase="1" aria-pressed="'+loop+'">之後重複（循環軸）</button></div><button class="'+(step>=0?'plain':'btn primary practiceGo')+'" id="practice">'+(step>=0?'結束練習':'▶ 一步一步練')+'</button></div>'+
  (step>=0?drillPanel(drillOrdered(g),loop,step):'')+
  axisPanel(base,loop,step)+
  '<div class="flow">'+(loop&&!g.loop?'接回第一位，照同一套順序打。<br>':'')+order+'</div>'+
@@ -6281,7 +6305,6 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  if(!axisText)revealCursor();
  drillSchedule(step);
 }
-$('chooseGuide').onchange=()=>drawGuide(rotationBook[+$('chooseGuide').value]);
 const aliasAxis=n=>({'蕾貝卡':'麗貝卡 丽贝卡','鑒心':'鑑心 鉴心','漂泊者·導電':'雷主 雷','漂泊者·氣動':'風主 風','秧秧·玄翎':'秧 玄翎','莫寧':'莫 宁 寧','布蘭特':'船','尤諾':'月','維里奈':'維 维','洛瑟菈':'洛','露帕':'露','鎖暝':'锁暝 锁','緋雪':'绯雪 绯','達妮婭':'达妮娅 达','愛彌斯':'爱弥斯 爱','嘉貝莉娜':'嘉','長離':'长离 长'}[n]||'');
 // 鳴潮助手的每張推薦卡含三個可選位置；僅把完全相同的隊員連上團隊軸。
 const recCards=[{"id":0,"slots":[["鎖暝"],["琳奈","散華"],["莫寧","守岸人","維里奈"]]},{"id":1,"slots":[["心"],["鎖暝"],["莉莉"]]},{"id":2,"slots":[["心"],["鎖暝"],["守岸人","維里奈","卜靈"]]},{"id":3,"slots":[["心"],["琳奈","漂泊者·導電"],["穗穗","千咲","卜靈"]]},{"id":4,"slots":[["心"],["今汐"],["守岸人","維里奈"]]},{"id":5,"slots":[["清宵"],["達妮婭"],["莫寧"]]},{"id":6,"slots":[["清宵"],["琳奈"],["莫寧","夏空","守岸人"]]},{"id":7,"slots":[["愛彌斯"],["達妮婭"],["千咲","穗穗","露帕"]]},{"id":8,"slots":[["愛彌斯"],["琳奈"],["莫寧"]]},{"id":9,"slots":[["愛彌斯"],["露帕"],["莫寧","布蘭特","長離"]]},{"id":10,"slots":[["景燃"],["尤諾","莫特斐"],["守岸人","露帕"]]},{"id":11,"slots":[["景燃"],["尤諾","蕾貝卡","莫特斐"],["守岸人","維里奈"]]},{"id":12,"slots":[["景燃"],["莫特斐","莫寧"],["露帕"]]},{"id":13,"slots":[["秧秧·玄翎"],["千咲"],["穗穗"]]},{"id":14,"slots":[["秧秧·玄翎"],["琳奈","蕾貝卡","尤諾","弗洛洛"],["穗穗","千咲","莫寧"]]},{"id":15,"slots":[["秧秧·玄翎"],["莫特斐"],["維里奈"]]},{"id":16,"slots":[["露西"],["蕾貝卡"],["莫寧","守岸人","維里奈"]]},{"id":17,"slots":[["緋雪"],["洛瑟菈","琳奈"],["穗穗","千咲","莫寧","維里奈"]]},{"id":18,"slots":[["緋雪"],["吟霖","折枝","長離","鑒心"],["穗穗","千咲"]]},{"id":19,"slots":[["西格莉卡"],["仇遠","洛瑟菈"],["莉莉"]]},{"id":20,"slots":[["西格莉卡"],["仇遠","洛瑟菈"],["夏空","守岸人","弗洛洛","維里奈"]]},{"id":21,"slots":[["西格莉卡"],["琳奈","夏空"],["莫寧","漂泊者·氣動","守岸人","維里奈"]]},{"id":22,"slots":[["陸·赫斯"],["達妮婭","琳奈","散華"],["莫寧","守岸人","維里奈"]]},{"id":23,"slots":[["嘉貝莉娜","長離"],["布蘭特"],["露帕"]]},{"id":24,"slots":[["嘉貝莉娜"],["露帕"],["莫寧"]]},{"id":25,"slots":[["嘉貝莉娜"],["仇遠","洛瑟菈"],["守岸人","維里奈"]]},{"id":26,"slots":[["嘉貝莉娜"],["布蘭特","莫特斐"],["露帕"]]},{"id":27,"slots":[["奧古斯塔"],["尤諾","琳奈","蕾貝卡","莫特斐"],["守岸人","維里奈","莫寧"]]},{"id":28,"slots":[["尤諾"],["琳奈"],["莫寧","夏空","守岸人"]]},{"id":29,"slots":[["尤諾"],["琳奈","夏空","吟霖","鑒心"],["莫寧","守岸人","維里奈"]]},{"id":30,"slots":[["弗洛洛"],["嘉貝莉娜","奧古斯塔","忌炎"],["守岸人","維里奈"]]},{"id":31,"slots":[["弗洛洛"],["洛瑟菈","坎特蕾拉","西格莉卡","琳奈"],["仇遠","洛可可","守岸人"]]},{"id":32,"slots":[["弗洛洛"],["洛瑟菈","坎特蕾拉"],["仇遠","洛可可","守岸人","丹瑾"]]},{"id":33,"slots":[["弗洛洛"],["西格莉卡","洛可可","丹瑾"],["仇遠","守岸人","卜靈"]]},{"id":34,"slots":[["弗洛洛"],["丹瑾"],["守岸人","漂泊者·湮滅","卜靈"]]},{"id":35,"slots":[["卡提希婭"],["夏空"],["千咲","漂泊者·氣動","守岸人"]]},{"id":36,"slots":[["卡提希婭"],["漂泊者·氣動"],["千咲","散華","漂泊者·氣動"]]},{"id":37,"slots":[["夏空"],["琳奈","散華"],["莫寧","千咲","守岸人"]]},{"id":38,"slots":[["贊妮"],["菲比"],["漂泊者·衍射","守岸人"]]},{"id":39,"slots":[["贊妮"],["菲比","夏空","尤諾","弗洛洛","莫特斐"],["漂泊者·衍射"]]},{"id":40,"slots":[["卡提希婭"],["夏空","長離","散華"],["漂泊者·氣動"]]},{"id":41,"slots":[["菲比"],["琳奈","千咲"],["夏空"]]},{"id":42,"slots":[["布蘭特"],["露帕","散華"],["莫寧","守岸人","維里奈"]]},{"id":43,"slots":[["菲比"],["琳奈","千咲","莫特斐","尤諾","夏空","散華","蕾貝卡","弗洛洛"],["漂泊者·衍射"]]},{"id":44,"slots":[["菲比"],["千咲","長離"],["漂泊者·衍射","夏空"]]},{"id":45,"slots":[["菲比"],["漂泊者·衍射"],["守岸人","維里奈"]]},{"id":46,"slots":[["漂泊者·湮滅"],["琳奈","洛可可","丹瑾"],["莫寧","守岸人","維里奈"]]},{"id":47,"slots":[["漂泊者·湮滅"],["洛可可","丹瑾","散華"],["守岸人","維里奈"]]},{"id":48,"slots":[["珂萊塔"],["琳奈","折枝","布蘭特","坎特蕾拉"],["莫寧","守岸人","維里奈"]]},{"id":49,"slots":[["珂萊塔"],["桃祈","秧秧"],["維里奈","卜靈"]]},{"id":50,"slots":[["椿"],["琳奈","洛可可","散華"],["莫寧","守岸人","維里奈"]]},{"id":51,"slots":[["椿"],["丹瑾","坎特蕾拉"],["守岸人","維里奈"]]},{"id":52,"slots":[["相里要"],["琳奈","吟霖"],["莫寧","守岸人","維里奈"]]},{"id":53,"slots":[["相里要"],["長離","鑒心","秧秧"],["守岸人","維里奈"]]},{"id":54,"slots":[["長離"],["愛彌斯","布蘭特"],["露帕"]]},{"id":55,"slots":[["長離"],["布蘭特","今汐","相里要","卡提希婭","安可","熾霞","秧秧"],["守岸人","維里奈"]]},{"id":56,"slots":[["今汐"],["心","折枝","吟霖","坎特蕾拉"],["守岸人","維里奈"]]},{"id":57,"slots":[["今汐"],["布蘭特","長離"],["維里奈"]]},{"id":58,"slots":[["忌炎"],["夏空"],["守岸人","維里奈","漂泊者·氣動"]]},{"id":59,"slots":[["忌炎"],["尤諾","弗洛洛","蕾貝卡","莫特斐"],["守岸人","夏空","維里奈"]]},{"id":60,"slots":[["忌炎"],["琳奈"],["莫寧"]]},{"id":61,"slots":[["卡卡羅"],["相里要"],["守岸人","維里奈"]]},{"id":62,"slots":[["卡卡羅"],["琳奈","吟霖"],["莫寧","守岸人","維里奈"]]},{"id":63,"slots":[["安可"],["露帕"],["莫寧","守岸人","布蘭特"]]},{"id":64,"slots":[["安可"],["散華","長離"],["守岸人","維里奈"]]},{"id":65,"slots":[["凌陽"],["琳奈","折枝"],["莫寧","守岸人","維里奈"]]},{"id":66,"slots":[["凌陽"],["散華"],["守岸人","維里奈"]]},{"id":67,"slots":[["熾霞"],["布蘭特","莫寧","安可"],["露帕"]]},{"id":68,"slots":[["秋水"],["夏空"],["漂泊者·氣動"]]},{"id":69,"slots":[["秋水"],["散華"],["守岸人","維里奈","漂泊者·氣動"]]},{"id":70,"slots":[["丹瑾"],["坎特蕾拉","洛可可","莫特斐"],["守岸人","維里奈"]]},{"id":71,"slots":[["卡提希婭"],["長離","散華"],["守岸人"]]},{"id":72,"slots":[["長離"],["吟霖","漂泊者·湮滅"],["維里奈"]]},{"id":73,"slots":[["漂泊者·衍射"],["秧秧"],["維里奈"]]}],roleKeys={"鎖暝":{"ref":"team/0","items":[["合擊循環",["變奏","A","A〔E取消〕","E〔R取消〕","R","a1","延奏","下一輪","變奏","E","長按 E","延奏"]],["輸出循環",["變奏","R","E〔閃取消〕","閃","重擊","重擊","重擊","重擊〔閃取消〕","閃","重擊","重擊","重擊","重擊〔E取消〕","E","長按 E","延奏"]]]},"心":{"ref":"team/1","items":[["電光循環",["變奏","a4","重擊","R","A〔E取消〕","E","E","A","A〔閃取消〕","A","A〔閃取消〕","A〔重擊取消〕","重擊","R","延奏"]],["合擊循環",["變奏","a3","a4","重擊","R","E〔換人〕","延奏","下一輪","變奏","A","A〔閃取消〕","A","A〔閃取消〕","A〔重擊取消〕","重擊","R","E〔換人〕","延奏"]]]},"清宵":{"ref":"team/5","items":[["標準循環",["變奏","重擊","重擊","重擊","重擊","重擊","E","重擊","重擊","重擊","重擊","重擊","重擊","R","延奏"]]]},"愛彌斯":{"ref":"team/7","items":[["簡易循環",["變奏","A","A","R","A","A","A〔E取消〕","E","A","A","A","E","重擊〔R取消〕","R","延奏"]],["起手循環",["E","A","A〔換人〕"]],["標準循環",["變奏〔跳取消〕","跳〔R取消〕","R","A","A","A〔E取消〕","E","A","A","A〔E取消〕","E","重擊〔R取消〕","R","E","A","A〔換人〕","延奏"]],["1鏈+ · 起手",["E","變奏〔跳取消〕","跳〔R取消〕","R","E","A","A","A〔E取消〕","E","重擊","A","A〔E取消〕","E","A","A","A〔E取消〕","E","重擊〔R取消〕","R","E","A","A〔換人〕","延奏"]]]},"景燃":{"ref":"team/10","items":[["標準循環",["變奏","R","重擊","A","A","A","重擊","E","A","重擊","E","A","重擊","延奏"]],["2鏈+ · 循環",["重擊〔起手／換人〕","變奏","R","重擊","A","A","A","重擊","E","A","重擊","E","A","重擊","延奏"]]]},"秧秧·玄翎":{"ref":"team/13","items":[["標準循環",["變奏","A","A","A","A","E","重擊","空中 A","A","A","A〔R取消〕","R","E","重擊","延奏"]]]},"露西":{"ref":"team/16","items":[["循環",["變奏","E","E","a2","a3","a4〔E取消〕","E","A","A","A","A","重擊","重擊〔R取消〕","R","延奏"]]]},"緋雪":{"ref":"team/17","items":[["簡易循環",["變奏","a3","重擊〔R取消〕","R","E","E","A","A","A","A","A","閃","A×3","重擊","長按 R","延奏"]],["標準循環",["變奏","a3〔閃取消／可選〕","重擊〔R取消〕","R","A","A","A〔E取消〕","E","E","A","A","A〔取消〕","閃","A×3〔閃取消〕","閃","重擊","長按 R","E〔換人〕","延奏"]],["2鏈+ · 起手",["變奏","a3","重擊","R","A","A","A〔E取消〕","E〔閃取消〕","閃","A×2〔E取消〕","E","A","A","A〔閃取消〕","閃","A×2〔閃取消〕","閃","重擊","長按 R","E〔換人〕","延奏"]]]},"西格莉卡":{"ref":"team/19","items":[["標準循環",["變奏","a2","a3","a4","A〔重擊取消〕","重擊〔R取消〕","R","a2","a3","a4","A〔重擊取消〕","重擊〔取消〕","長按 E","延奏"]]]},"陸·赫斯":{"ref":"team/22","items":[["標準循環",["變奏","跳","跳","E","A〔閃取消〕","閃","空中 A","跳","跳","E","A〔閃取消〕","閃","空中 A","跳","跳","E","空中 A〔R取消〕","R","E〔換人〕","延奏"]]]},"嘉貝莉娜":{"ref":"team/23","items":[["標準循環",["變奏","a2","a3","重擊第1段","重擊第2段","重擊第3段〔閃取消〕","閃","重擊第1段","重擊第2段〔E取消〕","E〔R取消〕","R","A","A〔閃取消〕","閃","A","A〔閃取消〕","閃","A〔閃取消〕","閃","A","A〔換人〕","延奏"]]]},"奧古斯塔":{"ref":"team/27","items":[["3回路循環",["變奏","重擊","A","E","重擊","A","重擊〔取消〕","R","重擊〔E取消〕","E","E","E〔取消〕","長按 R","A×9","R","跳","延奏"]]]},"尤諾":{"ref":"team/28","items":[["標準混傷循環",["變奏","E〔Q取消〕","輕雲套用 Q，可接 R 取消","R","跳〔閃取消〕","閃","A","A〔E取消〕","E〔取消〕","閃","A","A〔E取消〕","E〔取消〕","重擊〔換人〕","延奏"]],["副輸出循環",["變奏","E〔R取消〕","R","跳〔閃取消〕","閃","A〔E取消〕","E〔取消〕","A","A","A〔E取消〕","E〔取消〕","重擊〔換人〕","延奏"]],["主輸出循環",["變奏","E","跳","A","A","A〔取消〕","E〔取消〕","R","A","A","A〔取消〕","E〔取消〕","重擊〔換人〕","延奏"]],["6鏈 · 輸出循環",["變奏","E〔R取消〕","R","跳〔閃取消〕","閃","A","A","A","E〔取消〕","閃","E〔取消〕","重擊","A","A","A","E〔取消〕","閃","E","延奏"]]]},"弗洛洛":{"ref":"team/30","items":[["起手",["換人","a2","a3〔閃取消〕","閃","A〔E取消〕","E","A〔Q取消〕","Q","a1","a2","a3〔閃取消〕","閃","A〔重擊取消〕","重擊〔R取消〕","R","延奏"]],["循環",["變奏","a3〔閃取消〕","閃","A〔E取消〕","E","A〔Q取消〕","Q","a1","a2","a3〔閃取消〕","閃","A〔重擊取消〕","重擊〔R取消〕","R","延奏"]]]},"卡提希婭":{"ref":"team/35","items":[["標準循環",["卡提希婭 變奏","卡提希婭 a2","卡提希婭 a3","卡提希婭 a4〔E取消〕","卡提希婭 E","空中 A·卡提希婭〔R取消〕","R","E·芙露德莉絲 1","重擊·芙露德莉絲","芙露德莉絲 a3","芙露德莉絲 a4","芙露德莉絲 a5〔E取消〕","E·芙露德莉絲 2","芙露德莉絲 a3","芙露德莉絲 a4","芙露德莉絲 a5〔R取消〕","R","卡提希婭 重擊〔換人／可選〕","延奏"]],["低風蝕循環",["卡提希婭 變奏","卡提希婭 E","空中 A·卡提希婭〔R取消〕","R","E·芙露德莉絲 1","E·芙露德莉絲 2","芙露德莉絲 a3","芙露德莉絲 a4","芙露德莉絲 a5〔R取消〕","R","卡提希婭 a2","卡提希婭 a3","卡提希婭 a4〔R取消〕","R","芙露德莉絲 a2","芙露德莉絲 a3","芙露德莉絲 a4","芙露德莉絲 a5〔R取消〕","R","卡提希婭 a1","卡提希婭 a2","卡提希婭 a3","卡提希婭 a4〔重擊取消〕","卡提希婭 重擊〔換人〕","延奏"]]]},"夏空":{"ref":"team/37","items":[["標準循環",["變奏","a3","a4〔跳取消〕","跳","空中 A","空中 A","a4〔E取消〕","E","重擊〔R取消〕","R","延奏"]],["標準起手循環",["跳","空中 A","空中 A","a4〔跳取消〕","跳","空中 A","空中 A","a4〔跳取消〕","跳","空中 A","空中 A","a4〔E取消〕","E","重擊〔取消〕","R","延奏"]],["3~5鏈 · 循環",["變奏","a3","a4〔E取消〕","E×2","重擊〔R取消〕","R","延奏"]],["0~2鏈 · 輸出循環",["變奏","a3","a4〔跳取消〕","跳","空中 A","空中 A","a4〔E取消〕","E","重擊〔跳取消〕","跳","空中 A","空中 A","a4〔跳取消〕","跳","空中 A","空中 A","a4〔跳取消〕","跳","空中 A","空中 A","a4〔跳取消〕","跳","重擊〔R取消〕","R","延奏"]],["3鏈+ · 輸出循環",["變奏","a3","a4〔閃取消〕","閃","重擊〔跳取消〕","跳","空中 A","空中 A","a4〔跳取消〕","跳","空中 A","空中 A","a4〔E取消〕","E","重擊〔跳取消〕","跳","空中 A","空中 A","a4〔跳取消〕","跳","空中 A","空中 A","a4〔E取消〕","E","重擊〔R取消〕","R","延奏"]]]},"贊妮":{"ref":"team/38","items":[["標準循環·雙夜落",["變奏","E","R","A","A","A","A","A","A〔R取消〕","R","E","a3〔換人〕","延奏"]]]},"菲比":{"ref":"team/41","items":[["標準循環·赦罪",["變奏","E〔閃取消〕","閃","重擊〔R取消〕","R","A","A","A〔閃取消〕","閃","重擊","A","A","A〔閃取消〕","閃","重擊","A","A","A〔閃取消〕","閃","重擊","A","A","A〔閃取消〕","閃","重擊〔取消〕","延奏"]],["標準循環·告解",["變奏〔R取消〕","R","E〔閃取消〕","閃","A","A","A〔閃取消〕","閃","重擊","下一輪","A","A","A〔閃取消〕","閃","重擊〔取消〕","延奏"]]]},"布蘭特":{"ref":"team/42","items":[["標準循環",["變奏","R","空中 A","重擊","空中 A","E","延奏"]]]},"漂泊者·湮滅":{"ref":"team/46","items":[["標準循環",["變奏","空中 A","E〔Q取消〕","Q〔閃取消〕","閃","a1","a2","a3〔重擊取消〕","重擊〔Q取消〕","Q〔閃取消〕","閃","A","A","A","A","A〔E取消〕","E〔R取消〕","R","A","A","A","A","A〔Q取消〕","Q〔換人〕","延奏"]]]},"珂萊塔":{"ref":"team/48","items":[["起手（重要）",["E","E〔換人〕"]],["標準循環",["變奏","E","E","空中 A","重擊〔R取消〕","R","R×4","R","E","E〔取消／可選〕","延奏"]]]},"椿":{"ref":"team/50","items":[["標準循環",["變奏","E〔Q取消〕","Q〔閃取消〕","閃","重擊","重擊","重擊","重擊","重擊〔Q取消〕","Q〔閃取消〕","閃〔R取消〕","R","A〔E取消〕","E","重擊","重擊","重擊","重擊","重擊〔E取消〕","E","Q〔換人〕","延奏","下一輪","變奏","E〔Q取消〕","Q〔閃取消〕","閃","重擊","重擊","重擊","重擊","重擊〔Q取消〕","Q〔閃取消〕","閃〔R取消〕","R","A〔E取消〕","E","重擊","重擊","重擊","重擊","重擊〔Q取消〕","Q〔閃取消〕","閃","A","E","重擊","重擊","重擊","重擊","重擊〔E取消〕","E〔換人〕","延奏"]],["白髮循環",["變奏","E","跳","重擊","重擊","R","E","跳","重擊","重擊","重擊","延奏"]]]},"相里要":{"ref":"team/52","items":[["標準循環",["變奏","重擊〔E取消〕","E〔R取消〕","R","E","空中 A","E","A","A","A","E","E","空中 A","E〔換人取消〕","Q〔換人〕","延奏"]]]},"長離":{"ref":"team/54","items":[["起手",["R","回路·重擊·焚身以火〔換人〕"]],["標準循環",["變奏","A·心眼·衝","E","重擊","A·心眼·衝","空中 A〔閃取消〕","閃","空中 A","A·心眼·衝","E","A·心眼·征","重擊·焚身以火","R","重擊·焚身以火〔換人〕","延奏"]]]},"今汐":{"ref":"team/56","items":[["起手",["a1","a2","a3","a4","E","R","化身 a1","化身 a2","化身 a3","化身 a4","E","延奏"]],["循環",["變奏","E","R","化身 E","化身 a1","化身 a2","化身 a3","化身 a4","E","延奏","下一輪","變奏","E","化身 E","化身 a1","化身 a2","化身 a3","化身 a4","E","延奏"]]]},"忌炎":{"ref":"team/58","items":[["標準循環",["變奏","R","A〔E取消〕","E","A〔閃取消〕","E〔換人〕","延奏"]]]},"卡卡羅":{"ref":"team/61","items":[["開場預熱",["a1","E","a2","E","a3","a4","E〔取消〕","重擊〔取消〕","下一輪","E","E","E","重擊〔取消〕"]],["普攻爆發連招",["Q","變奏","R","重擊〔取消／可選〕","A","A","A","A","A","重擊〔換人取消〕","A","A","A","A","A","重擊〔換人取消〕","延奏"]]]},"安可":{"ref":"team/63","items":[["標準循環",["變奏","E〔取消〕","R","a1","a2","a3","a4〔E取消〕","E","a1","a2","a3","a4〔閃取消〕","閃","a1","a2","a3","a4〔E取消〕","E","重擊〔換人〕","延奏"]]]},"凌陽":{"ref":"team/65","items":[["6鏈·普攻循環",["變奏","R","重擊","A","E","A","E","A","E","A","E","A","E","A〔換人〕","延奏"]]]},"熾霞":{"ref":"team/67","items":[["爆發連招",["Q","變奏","E·回路","E·回路","R","E·回路","E·回路","延奏"]]]},"秋水":{"ref":"team/68","items":[["循環",["E","變奏","R","E","a1","a2","a3","a4","a5","Q","延奏"]]]},"丹瑾":{"ref":"team/70","items":[["標準循環·混傷",["變奏","E×2〔Q取消〕","Q〔閃取消〕","閃〔R取消〕","R","a1","a2","a3","E×3","重擊〔換人〕","延奏"]],["標準循環·輸出",["變奏","E×2〔Q取消〕","Q〔閃取消〕","閃","E","a2","a3","E×3〔Q取消〕","Q〔閃取消〕","閃〔R取消〕","R","E","a2","a3","E×3〔Q取消〕","Q〔閃取消〕","閃","重擊","A","延奏"]]]},"漂泊者·衍射":{"ref":"team/73","items":[["起手",["換人","a2","a3","重擊","A〔E取消〕","E","A〔換人〕","下一輪","換人","a2","a3","重擊","A〔R取消〕","R","E","A〔換人〕","延奏"]],["循環",["變奏","E","A〔換人〕","下一輪","換人","a2","a3","重擊","A〔R取消〕","R","E","A〔換人〕","延奏"]]]},"莉莉":{"ref":"avatar/1512","items":[["0鏈·1精 · 起手",["a1","a2","a3〔E取消〕","E〔重擊取消〕","重擊","重擊〔R取消〕","R","延奏"]],["0鏈 · 循環",["變奏","a3〔E取消〕","E〔重擊取消〕","重擊","重擊〔R取消〕","R","延奏"]],["0鏈·0精 · 起手",["a1","a2","a3","a4〔E取消〕","E〔重擊取消〕","重擊","重擊〔R取消〕","R","延奏"]],["起手",["E〔重擊取消〕","重擊","重擊〔R取消〕","R","延奏"]],["循環",["變奏","重擊","重擊〔R取消〕","R","延奏"]]]},"穗穗":{"ref":"avatar/1110","items":[["起手",["A","A","A","E","A","A","A","A","A〔R取消〕","R","延奏"]],["循環",["變奏","E","A","A","A","A〔R取消〕","R","延奏"]],["3鏈+ · 循環",["E","a4〔R取消〕","R","延奏"]]]},"漂泊者·導電":{"ref":"avatar/1310","items":[["標準循環",["變奏","a1","a2","a3","a4","E","A〔R取消〕","R","E","延奏"]],["輸出循環",["變奏","E","A〔可選〕","下一輪","變奏","長按 E","R","下一輪","長按 E","E〔跳取消〕","延奏"]]]},"洛瑟菈":{"ref":"avatar/1109","items":[["標準循環",["變奏","長按 E","R","下一輪","重擊·普攻","重擊·普攻","重擊·普攻","重擊","延奏"]]]},"蕾貝卡":{"ref":"avatar/1308","items":[["起手",["變奏","A〔閃取消〕","閃","A","A","重擊","重擊","重擊〔Q取消〕","R","砰！煙花〔換人〕","延奏"]],["循環",["變奏〔跳取消〕","跳","A〔E取消〕","E〔閃取消〕","閃","A","重擊","重擊〔Q取消〕","R","砰！煙花〔換人〕","延奏"]]]},"達妮婭":{"ref":"avatar/1211","items":[["標準循環",["變奏","A〔E取消〕","E〔R取消〕","R","A","A〔跳取消〕","跳","空中 A","空中 A〔E取消〕","E","E〔R取消〕","R","延奏","下一輪","A〔E取消〕","E〔閃取消〕","閃","A","A","A","A〔R取消〕","R","A","A〔跳取消〕","跳","空中 A","空中 A〔E取消〕","E","E〔R取消〕","R","延奏"]]]},"莫寧":{"ref":"avatar/1209","items":[["起手",["a1","a2","a3","重擊","A","A","A〔E取消〕","E","重擊〔R取消〕","R","延奏"]],["循環",["變奏","A","A","A〔E取消〕","E","重擊〔R取消〕","R","延奏"]],["跳過回路循環",["變奏","A","A","A〔R取消〕","R","E〔換人〕"]]]},"琳奈":{"ref":"avatar/1509","items":[["標準循環",["變奏〔R取消〕","E〔R取消〕","R","重擊〔跳取消〕","跳×3","空中 A","延奏"]],["標準循環（手機）",["變奏〔跳取消〕","跳〔A取消〕","空中 A","重擊〔R取消〕","R","跳×3","空中 A","延奏"]],["6鏈 · 循環",["變奏","重擊×2","塗鴉爆破","E","跳×3","重擊〔取消〕","空中 A","R","延奏"]]]},"千咲":{"ref":"avatar/1508","items":[["起手",["a1","a2〔E取消〕","E","A","A","A〔R取消〕","R","a2〔E取消〕","E","A","A","A〔換人〕","延奏"]],["循環",["變奏","a2","A","A〔R取消〕","R","E","A","A","A〔換人〕","延奏"]]]},"卜靈":{"ref":"avatar/1307","items":[["無變奏循環",["a1","a2","a3","a4〔E取消〕","E","a4","重擊","重擊〔R取消〕","R","延奏"]],["變奏循環",["變奏","a1","a2〔跳取消〕","跳","空中 A〔E取消〕","E","a4","重擊","重擊","R","延奏"]]]},"仇遠":{"ref":"avatar/1411","items":[["標準混傷循環",["變奏","A","A〔E取消／可選〕","E〔R取消〕","R","重擊","重擊","重擊","延奏"]],["無變奏循環",["重擊","A","重擊","A〔Q取消〕","輕雲套用 Q，可閃避取消","R","A","A〔閃取消〕","閃","A","A〔重擊取消〕","重擊","重擊","重擊〔換人〕","延奏"]],["3鏈+ · 輸出循環",["變奏","A","A〔R取消〕","R","重擊","重擊","重擊","E","A","A〔重擊取消〕","重擊","重擊","重擊","延奏"]]]},"露帕":{"ref":"avatar/1207","items":[["起手",["E〔R取消〕","R","A","空中 A","空中 A","空中 A","A","E","延奏"]],["循環",["變奏","E〔R取消〕","R","A","空中 A","空中 A","空中 A","A〔跳取消〕","跳〔E取消〕","E","延奏"]]]},"坎特蕾拉":{"ref":"avatar/1607","items":[["標準循環",["變奏","E〔R取消〕","R","重擊","E","A","A","A〔E取消〕","E","Q〔換人〕","延奏"]]]},"漂泊者·氣動":{"ref":"avatar/1408","items":[["標準起手循環",["換人","a2","a3〔E取消〕","E","A","A","空中 A","a4〔E取消〕","E","A","A","R","E","延奏","E"]],["標準循環",["變奏","A","A〔R取消〕","R","E","A","A","空中 A","E〔換人〕","延奏","E"]],["轉化起手循環",["變奏","A","A","E","空中 A","a4〔E取消〕","E","A","A","空中 A〔R取消〕","R","E〔換人〕","延奏","E"]],["轉化循環",["變奏","A","A","E〔R取消〕","R","E","A","A","空中 A","E〔換人〕","延奏","E"]]]},"洛可可":{"ref":"avatar/1606","items":[["標準循環",["變奏","a4〔R取消〕","R","E〔閃取消〕","閃","A","A","A〔Q取消〕","Q〔換人〕","延奏"]],["1鏈+ · 混傷循環",["變奏","E〔閃取消〕","閃","A","A","A〔Q取消〕","R","Q〔換人〕","延奏"]],["6鏈 · 主輸出循環",["變奏","a4〔R取消〕","R","E〔閃取消〕","閃","A","A","A","A〔換人〕","延奏"]]]},"守岸人":{"ref":"avatar/1505","items":[["0鏈·1精 · 起手",["a1","a2","a3〔E取消〕","E","a2","a3〔重擊取消〕","重擊〔閃取消〕","閃","a1","a2〔跳取消〕","跳","空中 A","重擊〔R取消〕","R","延奏"]],["0鏈·1精 · 循環",["變奏","a1","a2","a3〔E取消〕","E","a2","重擊〔R取消〕","R","延奏"]],["0鏈·4精+ · 起手",["a1","a2","a3〔E取消〕","E","a2","a3〔重擊取消〕","重擊〔R取消〕","R","a1〔閃取消〕","閃","a1","a2〔重擊取消〕","重擊〔跳取消〕","跳","空中 A〔換人〕","延奏"]],["0鏈·4精+ · 循環",["變奏","a1","a2","a3〔E取消〕","E","重擊〔R取消〕","R","a1〔換人〕","延奏"]],["0鏈·0精 · 起手",["a1","a2","a3〔E取消〕","E","a2","a3〔重擊取消〕","重擊〔跳取消〕","跳","空中 A","A","a3〔跳取消〕","跳","空中 A","重擊〔R取消〕","R","跳","空中 A〔換人〕","延奏"]],["0鏈·0精 · 循環",["變奏","a1","a2","a3〔E取消〕","E","a2","a3〔重擊取消〕","重擊〔R取消〕","R","跳","空中 A〔換人〕","延奏"]],["3鏈+ · 起手",["a1","a2","a3〔E取消〕","E","a2","重擊〔R取消〕","R","延奏"]],["3鏈+ · 循環",["變奏","E〔R取消〕","R","延奏"]]]},"折枝":{"ref":"avatar/1105","items":[["標準循環",["變奏","a1","a2","a3","E","重擊","E〔跳取消〕","E〔R取消〕","R","E〔閃取消〕","延奏"]]]},"吟霖":{"ref":"avatar/1302","items":[["標準循環",["變奏","a4","E","重擊〔E取消〕","E〔R取消〕","R","a1","重擊","Q〔換人〕","延奏"]]]},"維里奈":{"ref":"avatar/1503","items":[["不換入·1精+ · 循環",["換人","a3","a4","a5〔E取消〕","E〔R取消〕","R","跳","空中 A","空中 A","延奏"]],["2鏈+·無變奏 · 循環",["換人","E〔R取消〕","R","跳","空中 A","空中 A","延奏"]],["不換入·0精 · 循環",["換人","a3","a4","a5〔E取消〕","E〔R取消〕","R","跳","空中 A","空中 A","空中 A","延奏"]],["換入·1精+ · 循環",["變奏","E〔R取消〕","R","跳","空中 A","空中 A","延奏"]],["換入·0精 · 循環",["變奏","E〔R取消〕","R","a1〔跳取消〕","跳","空中 A","空中 A","空中 A","延奏"]]]},"秧秧":{"ref":"avatar/1402","items":[["標準協奏循環",["a3","重擊","重擊","R〔取消〕","a1","重擊","重擊","E〔取消〕","跳〔取消〕","空中 A","延奏"]]]},"散華":{"ref":"avatar/1102","items":[["標準循環·5鏈+",["變奏","E〔R取消〕","R","重擊","Q〔換人〕","延奏"]],["0鏈 · 起手",["變奏","E〔Q取消〕","Q〔閃取消〕","閃〔R取消〕","R","重擊","重擊","重擊〔換人〕","延奏","下一輪","變奏","E〔Q取消〕","Q〔閃取消〕","閃〔R取消〕","R","重擊","重擊〔換人〕","延奏"]]]},"莫特斐":{"ref":"avatar/1204","items":[["標準循環",["變奏","E〔E取消〕","E〔R取消〕","R","a1","a2","a3","a4","E〔Q取消〕","Q〔換人〕","延奏"]]]},"桃祈":{"ref":"avatar/1601","items":[["示例循環",["a1","a2","a3","變奏","彈反 1","彈反 2","彈反 3","R","a1","a2","a3","a4","E","延奏"]]]}},recURL='https://mc.appfeng.com/';
@@ -6292,116 +6315,6 @@ function recVariants(r){
  return a.flatMap(x=>b.flatMap(y=>c.map(z=>[x,y,z]))).filter(m=>recMatch(r,m)&&(!officialKeys.size||officialKeys.has(guideKey(m))));
 }
 const recMaps=recCards.map(r=>recVariants(r).map(m=>({m,get g(){return matching(m)}})));
-const exactVideo=entry=>entry.g?.cf;
-function recName(r){return '#'+String(r.id).padStart(2,'0')+'　'+r.slots.map(a=>a[0]+(a.length>1?'等':'')).join(' / ')}
-function recSearch(){
- const query=$('recFind').value.trim().split(/[\s、,+，／/]+/u).filter(Boolean).map(guideNormalize);
- const list=recCards.filter(r=>recMaps[r.id].some(({m,g})=>{
-  if($('recOnly').checked&&!g?.cf)return false;
-  const choices=m.map(n=>guideNormalize(n+' '+aliasAxis(n)+' '+CH[n][1]));
-  const fits=(s,arr)=>!s||arr.some((v,k)=>v.includes(s[0])&&fits(s.slice(1),arr.filter((_,j)=>j!==k)));
-  return query.every(w=>String(r.id)===w.replace('#','')||choices.some(v=>v.includes(w))||w.length<=3&&fits(w,choices));
- }));
- recList=list;
- $('recCard').innerHTML=list.map(r=>'<option value="'+r.id+'">'+esc(recName(r))+(recMaps[r.id].some(exactVideo)?'　· 有影片軸':'')+'</option>').join('')||'<option value="">找不到配隊</option>';
- $('recCount').textContent=list.length+' / '+recCards.length+' 張';
- $('recCard').disabled=!list.length;
- $('recPick').hidden=$('recBody').hidden=!list.length;
- $('recNone').hidden=!!list.length;
- if(!list.length){$('guideBody').replaceChildren();currentGuide=null;return}
- if(!list.some(r=>r.id===recIndex))recIndex=list[0].id;
- $('recCard').value=String(recIndex);
- chooseRec();
-}
-function chooseRec(){
- const r=recCards[recIndex],pool=recMaps[recIndex],words=$('recFind').value.trim().split(/[\s、,+，／/]+/u).filter(Boolean).map(guideNormalize);
- const weight=({m,g})=>words.reduce((v,w)=>v+[...w].filter(a=>m.some(n=>guideNormalize(n+aliasAxis(n)).includes(a))).length*100,0)+(g?.cf?10:0)+(axes[guideKey(m)]?5:0);
- const best=pool.filter(x=>!$('recOnly').checked||x.g?.cf).sort((x,y)=>weight(y)-weight(x))[0];
- recPicks=best.m.slice();recDraw();
-}
-function recDraw(){
- const r=recCards[recIndex],pool=recMaps[recIndex],g=matching(recPicks),mine=axes[guideKey(recPicks)],has=g&&(g.cf||mine);
- const recLinks=pool.filter(x=>x.g?.cf);
- $('recPick').innerHTML=r.slots.map((a,i)=>'<label><img alt="" src="'+iconOf(recPicks[i])+'"><select data-recslot="'+i+'" aria-label="推薦隊伍第 '+(i+1)+' 位">'+a.map(n=>'<option '+(recPicks[i]===n?'selected ':'')+(!pool.some(x=>x.m[i]===n&&(!$('recOnly').checked||x.g?.cf))?'disabled ':'')+'>'+esc(n)+'</option>').join('')+'</select></label>').join('');
- $('recBody').innerHTML='<div class="recLine"><span>'+(mine?'★ 已有我的軸':has?'三位隊員符合原片':'尚無這三人的完整影片軸')+'</span>'+guideLink(recURL+'team/'+r.id,'配隊來源 #'+r.id)+'</div>'+
- (recLinks.length>1||(!has&&recLinks.length)?'<div class="recLinks">這張卡有影片的組合 '+recLinks.map(({m},i)=>'<button class="plain" data-combo="'+i+'" aria-pressed="'+(guideKey(m)===guideKey(recPicks))+'">'+m.join(' / ')+'</button>').join('')+'</div>':'')+
- '<details class="recRoles" '+(has?'':'open')+'><summary>逐個角色看按鍵順序</summary><p class="hint">以下是鳴潮助手列出的單人手法，各自獨立。a3 代表第三段普攻，3A 代表打三下。〔E取消〕指按技能取消後搖，〔換人〕是可切人的時機。</p>'+
- recPicks.map(n=>{let role=roleKeys[n];return '<div class="recRole"><b>'+n+'</b>'+(role?guideLink(recURL+role.ref,'手法出處')+role.items.map(([title,arr])=>'<details><summary>'+esc(title)+' · '+arr.length+' 格</summary><ol>'+arr.map((x,i)=>'<li><small>'+(i+1)+'</small>'+esc(x)+'</li>').join('')+'</ol></details>').join(''):'<span>沒有找到可核對的操作表</span>')+'</div>'}).join('')+'</details>'+
- (has?'':'<div class="recLine"><button class="btn" id="recApply">套用到下方隊伍</button><button class="plain" id="recEdit">替這三人排軸</button></div>');
- if(has){axisBase=false;drawGuide(g);return}
- currentGuide=null;$('guideBody').replaceChildren();
-}
-function recMode(active){
- $('offPanel').hidden=true;$('recPanel').hidden=!active;$('guideShell').querySelector('.guidePick').hidden=active;
- if(active){axisFilter='feng';axisBase=false;optionsFor([],null);recSearch()}
-}
-$('recFind').oninput=recSearch;$('recOnly').onchange=recSearch;
-$('recCard').onchange=e=>{recIndex=+e.target.value;chooseRec()};
-$('recPick').onchange=e=>{
- const slot=+e.target.dataset.recslot;
- const pool=recMaps[recIndex].filter(x=>x.m[slot]===e.target.value&&(!$('recOnly').checked||x.g?.cf));
- const score=x=>x.m.filter((v,i)=>recPicks[i]===v).length*10+(x.g?.cf?1:0);
- recPicks=pool.sort((a,b)=>score(b)-score(a))[0].m.slice();recDraw()
-};
-$('recBody').onclick=async e=>{
- const btn=e.target.closest('button');if(!btn)return;
- if(btn.dataset.combo!=null){recPicks=recMaps[recIndex].filter(exactVideo)[+btn.dataset.combo].m.slice();recDraw();return}
- if(btn.id==='recEdit'){openEditor(null,recPicks);return}
- if(btn.id!=='recApply')return;
- if(dirtyTeam()&&guideKey(team.slots)!==guideKey(recPicks)&&!await ask('套用後會取代目前隊伍草稿，要繼續嗎？'))return;
- if(guideKey(team.slots)!==guideKey(recPicks)){team.slots=recPicks.slice();team.name='';team.note='';editIndex=-1;delete team.editSource;$('tm-save').textContent='儲存隊伍'}
- const ok=store.set('teamDraft',team);renderTeams();notify(ok?'已套用到下方隊伍，按儲存隊伍即可保留。':'尚未儲存，請先備份。')
-};
-
-// 官方攻略站推薦隊友（official.js）：主角固定，兩位隊友可換成官方列的替代人選；有排好的軸就直接顯示打法
-let offMain='',offPicks=[];
-const offData=()=>window.WuOfficial||{};
-const offBase=n=>n.startsWith('漂泊者')?'漂泊者':n;
-const offTeams=()=>Object.entries(offData()).filter(([n,o])=>CH[n]&&o.team.length===2).map(([n,o])=>({n,slots:[[n],...o.team.map(g=>g.filter(x=>CH[x]))]})).filter(t=>t.slots.every(s=>s.length));
-function offSearch(){
- const words=$('offFind').value.trim().split(/[\s、,+，／/]+/u).filter(Boolean).map(guideNormalize);
- const list=offTeams().filter(t=>words.every(w=>t.slots.flat().some(n=>guideNormalize(n+' '+aliasAxis(n)+' '+CH[n][1]).includes(w))));
- $('offCount').textContent=list.length+' 位角色';
- $('offCard').innerHTML=list.map(t=>'<option value="'+esc(t.n)+'">'+esc(t.n)+'　＋ '+esc(t.slots[1].join('／'))+'　＋ '+esc(t.slots[2].join('／'))+'</option>').join('');
- $('offNone').hidden=!!list.length;$('offPick').hidden=$('offBody').hidden=!list.length;
- if(!list.length){$('guideBody').replaceChildren();currentGuide=null;return}
- if(!list.some(t=>t.n===offMain))offMain=list[0].n;
- $('offCard').value=offMain;offChoose();
-}
-function offChoose(prefer,slot){
- const t=offTeams().find(x=>x.n===offMain);if(!t)return;
- const all=t.slots[1].flatMap(b=>t.slots[2].map(c=>[t.n,b,c])).filter(m=>new Set(m.map(offBase)).size===3&&(slot==null||m[slot]===prefer[slot]));
- const score=m=>(prefer?m.filter((v,i)=>prefer[i]===v).length*10:0)+(axes[guideKey(m)]?4:matching(m)?.cf?3:matching(m)?2:0)+(m[1]===t.slots[1][0])+(m[2]===t.slots[2][0]);
- offPicks=(all.sort((a,b)=>score(b)-score(a))[0]||[t.n,t.slots[1][0],t.slots[2][0]]).slice();
- offDraw(t);
-}
-function offDraw(t){
- const o=offData()[t.n],g=matching(offPicks),mine=axes[guideKey(offPicks)];
- $('offPick').innerHTML=t.slots.map((a,i)=>'<label><img alt="" src="'+iconOf(offPicks[i])+'"><select data-offslot="'+i+'" aria-label="'+(i?'隊友 '+i:'主角')+'"'+(a.length<2?' disabled':'')+'>'+a.map(n=>'<option'+(offPicks[i]===n?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>').join('');
- $('offBody').innerHTML='<div class="recLine"><span>'+(mine?'★ 已有我的軸，下面直接看怎麼打':g?'這三人有排好的軸，下面直接看怎麼打':'這三人還沒有排軸，先看每位的官方基礎連招')+'</span>'+guideLink(o.url,'官方攻略 · '+(o.by||t.n))+'</div>'+
- '<details class="recRoles"'+(g?'':' open')+'><summary>每位角色的官方基礎連招</summary>'+offPicks.map(n=>{const x=offData()[n];return '<div class="recRole"><b>'+esc(n)+'</b><button class="plain" type="button" data-build="'+esc(n)+'">怎麼養 →</button><p>'+(x?esc(x.combo):'官方攻略站還沒有這位的連招')+'</p></div>'}).join('')+'</details>'+
- (g?'':'<div class="recLine"><button class="btn" type="button" id="offApply">套用到下方隊伍</button><button class="plain" type="button" id="offEdit">替這三人排軸</button></div>');
- if(g){axisBase=false;drawGuide(g);return}
- currentGuide=null;$('guideBody').replaceChildren();
-}
-function offMode(active){
- $('offPanel').hidden=!active;
- if(active){$('recPanel').hidden=true;$('guideShell').querySelector('.guidePick').hidden=true;axisFilter='off';axisBase=false;optionsFor([],null);offSearch()}
-}
-window.offShow=m=>{$('offFind').value='';offMain=m[0];offMode(true);offChoose(m)};
-$('offFind').oninput=offSearch;
-$('offCard').onchange=e=>{offMain=e.target.value;offChoose()};
-$('offPick').onchange=e=>{const i=+e.target.dataset.offslot,m=offPicks.slice();m[i]=e.target.value;offChoose(m,i)};
-$('offBody').onclick=async e=>{
- const btn=e.target.closest('button');if(!btn)return;
- if(btn.id==='offEdit'){openEditor(null,offPicks);return}
- if(btn.id!=='offApply')return;
- if(dirtyTeam()&&guideKey(team.slots)!==guideKey(offPicks)&&!await ask('套用後會取代目前隊伍草稿，要繼續嗎？'))return;
- if(guideKey(team.slots)!==guideKey(offPicks)){team.slots=offPicks.slice();team.name='';team.note='';editIndex=-1;delete team.editSource;$('tm-save').textContent='儲存隊伍'}
- const ok=store.set('teamDraft',team);renderTeams();notify(ok?'已套用到下方隊伍，按儲存隊伍即可保留。':'尚未儲存，請先備份。')
-};
-
-
 function filterAxes(){
  const words=$('findGuide').value.trim().split(/[\s、，,＋+/]+/u).filter(Boolean).map(guideNormalize);
  const list=rotationBook.filter(g=>{
@@ -6410,11 +6323,11 @@ function filterAxes(){
   const perm=(word,rest)=>!word||rest.some((s,i)=>s.includes(word[0])&&perm(word.slice(1),rest.filter((_,j)=>j!==i)));
   return words.every(w=>(g.cf&&guideNormalize(g.title+g.cf.model+g.cf.kind).includes(w))||choices.some(s=>s.includes(w))||w.length<=3&&perm(w,choices));
  });
- if(list.includes(heartGuide))list.unshift(...list.splice(list.indexOf(heartGuide),1));
- optionsFor(list,list[0]);drawGuide(list[0]);
+ const rank=g=>(guideKey(g.members)===guideKey(team.slots)?0:g===heartGuide?1:g.cf?2:3);
+ optionsFor(list.sort((a,b)=>rank(a)-rank(b)));
 }
 $('findGuide').oninput=filterAxes;
-$('axFilter').onclick=e=>{const f=e.target.closest('[data-filter]');if(f){offMode(f.dataset.filter==='off');if(f.dataset.filter==='off')return;recMode(f.dataset.filter==='feng');if(f.dataset.filter==='feng')return;axisFilter=f.dataset.filter;axisBase=false;$('findGuide').value='';filterAxes()}};
+$('axFilter').onchange=e=>{axisFilter=e.target.value;filterAxes()};
 let draftAxis,edPhase=0,edHistory=[],edFuture=[],dragRow=null,edTeam=[],focusRow=0,editOriginal='';
 function openEditor(g,preview){
  edTeam=g?g.members.slice():(preview||team.slots).slice();
@@ -6465,8 +6378,8 @@ $('axEditor').onclick=async e=>{
   }
   const updated={...axes,[guideKey(edTeam)]:copy};
   if(!validAxes(updated)){$('axErr').textContent='請檢查角色與步驟。';return}
-  const saved=store.set('axes',updated);axes=updated;syncCustom();$('axEditor').close();recMode(false);axisBase=false;axisFilter='all';$('findGuide').value='';
-  const g=matching(edTeam);optionsFor(rotationBook,g);drawGuide(g,!!edPhase);renderAdvice();
+  const saved=store.set('axes',updated);axes=updated;syncCustom();$('axEditor').close();axisBase=false;axisFilter=$('axFilter').value='all';$('findGuide').value='';
+  const g=matching(edTeam);drawGuide(g,!!edPhase);renderAdvice();
   notify(saved?'已儲存這三人的啟動軸和循環軸':'只暫存在本頁，請先下載備份。');return
  }
  if(b.dataset.delta!=null){const i=+b.closest('[data-row]').dataset.row;shiftRow(i,+b.dataset.delta?i+Number(b.dataset.delta):-1);return}
@@ -6516,26 +6429,13 @@ async function axisClick(b){
 }
 
 
-$('showTeamGuide').onclick=()=>{matchGuide();$('guideShell').scrollIntoView({block:'start'})};
 $('guideBody').onclick=async e=>{
  const node=e.target.closest('[data-node]');if(node){focusAxis(+node.dataset.node);return}
  const b=e.target.closest('button');if(!b)return;
  if(b.closest('#drill')){drillClick(b);return}
  if(b.id==='newAxis'||b.id?.startsWith('ax')){await axisClick(b);return}
- if(b.id==='seeAll'){axisFilter='all';$('findGuide').value='';filterAxes();return}
- if(b.dataset.preview!=null){$('chooseGuide').value=b.dataset.preview;drawGuide(rotationBook[+b.dataset.preview]);return}
+ if(b.dataset.preview!=null){pickTeam(rotationBook[+b.dataset.preview].members);return}
  const g=currentGuide;if(!g)return;
- if(b.id==='adopt'){
-  const partial=team.slots.filter(Boolean).every(n=>g.members.includes(n));
-  if(!partial&&dirtyTeam()&&!await ask('改用這支隊伍會取代目前草稿，要繼續嗎？'))return;
-  if(partial){
-   const rest=g.members.filter(n=>!team.slots.includes(n));
-   team.slots=team.slots.map(n=>n||rest.shift());
-  }else{
-   team.slots=[...g.members];team.name='';team.note='';editIndex=-1;delete team.editSource;$('tm-save').textContent='儲存隊伍';
-  }
-  const ok=store.set('teamDraft',team);renderTeams();notify(ok?'已套用到下方隊伍，可繼續編輯或儲存。':'已套用，但尚未保存，請先備份。');return;
- }
  if(b.dataset.phase!=null)drawGuide(g,b.dataset.phase==='1',stepIndex<0?-1:0);
  if(b.id==='practice'){const start=stepIndex<0;drawGuide(g,practiceLoop,start?0:-1);if(start)$('drill')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
  const replacement=b.id?$(b.id):$('phases').querySelector('[aria-pressed="true"]');
@@ -6545,27 +6445,18 @@ $('guideBody').onclick=async e=>{
 
 
 function renderAdvice(){
- const picked=team.slots.filter(Boolean);
- const combos=[
- ['忌炎','莫特斐','莫特斐的延奏能加深重擊傷害，接忌炎上場輸出。','1204&strategy_id=11067'],
- ['奧古斯塔','莫特斐','莫特斐可提供重擊加深與協同攻擊，配合奧古斯塔的重擊。','1204&strategy_id=11067'],
- ['椿','散華','用散華的延奏加深普攻傷害，再讓椿接手輸出。','1603&strategy_id=10009'],
- ['椿','洛可可','洛可可的延奏可同時加深湮滅與普攻傷害。','1603&strategy_id=10009']
- ];
- const supports=['守岸人','維里奈','白芷'];
- const current=combos.find(([a,b])=>picked.includes(a)&&picked.includes(b));
- const related=combos.filter(([a,b])=>picked.includes(a)||picked.includes(b));
- let names=[],why='',source='';
- if(current){names=picked.some(n=>supports.includes(n))?[]:supports;why=current[2];source=current[3]}
- else if(related.length){names=related.flatMap(([a,b])=>[a,b]);why=related.map(x=>x[2]).join(' ');source=related[0][3]}
- else if(!picked.length){names=['忌炎','奧古斯塔','椿'];why='先選一位輸出角色，查看適合的隊友與搭配理由。'}
- else if(!picked.some(n=>supports.includes(n))){names=supports;why='如需提高生存能力，可補一位治療角色。'}
- else {names=['忌炎','奧古斯塔','椿'];why='已有治療角色，可選輸出角色查看搭配。'}
- if(picked.length===3)names=[];
- if(picked.length===3&&!current){source='';why='隊伍已滿。點選已加入的角色可騰出位置。'}
- const picks=[...new Set(names)].filter(n=>!picked.includes(n));
- if(picked.length===3&&matching(team.slots))why='已找到完整教學。點上方「看這隊的打法」查看出招順序。';
- $('suggest').innerHTML='<div class="flex"><b>配隊參考</b>'+(source?'<a target="_blank" rel="noopener" href="https://wuwaguide.kurogames.com/zh-Hant/?role_id='+source+'">攻略依據 ↗</a>':'')+'</div><div class="hint">'+why+'</div>'+(picks.length?'<div class="roster">'+picks.map(n=>'<button data-member="'+n+'"><img alt="" src="'+iconOf(n)+'">＋'+n+'</button>').join('')+'</div>':'');
+ const off=window.WuOfficial||{},picked=team.slots.filter(Boolean),base=n=>n.startsWith('漂泊者')?'漂泊者':n,free=n=>CH[n]&&!picked.some(p=>base(p)===base(n));
+ const chips=ns=>'<div class="roster">'+ns.map(n=>'<button type="button" data-member="'+esc(n)+'"><img alt="" src="'+iconOf(n)+'">＋'+esc(n)+'</button>').join('')+'</div>';
+ let html='';
+ if(slotAim>=0&&picked.length)html='<p class="hint">正在選 '+(slotAim+1)+' 號位。點下面的角色放進去；點隊上另一位會對調位置。</p>';
+ if(!picked.length)html='<p class="hint">從主力輸出開始挑，選了之後會列出官方推薦的隊友。</p>';
+ else if(picked.length<3||slotAim>=0){
+  const lead=picked.find(n=>off[n]?.team?.length),mates=lead?[...new Set(off[lead].team.flat())].filter(free):[];
+  const heads=mates.length?[]:Object.keys(off).filter(n=>free(n)&&picked.every(p=>off[n].team.flat().includes(p))).slice(0,10);
+  if(mates.length)html+='<p><b>官方推薦和「'+esc(lead)+'」搭配</b></p>'+chips(mates);
+  else if(heads.length)html+='<p><b>官方推薦把「'+esc(picked.join('、'))+'」配給這些角色</b></p>'+chips(heads);
+ }
+ $('suggest').innerHTML=html;
 }
 $('suggest').onclick=e=>{if(e.target.closest('[data-member]'))$('roster').onclick(e)};
 
@@ -6926,7 +6817,7 @@ function drillKeysApply(){
 }
 const drillSlotCap=n=>drillKeyLabel(drillKeys()['S'+n]);
 function drillOrder(g){const v=drillPrefs().order?.[guideKey(g.members)];return Array.isArray(v)&&guideKey(v)===guideKey(g.members)?v:null}
-function drillOrdered(g){const o=g&&drillOrder(g);return o?{...g,members:o}:g}
+function drillOrdered(g){const o=g&&(guideKey(team.slots)===guideKey(g.members)?team.slots.slice():drillOrder(g));return o?{...g,members:o}:g}
 function drillPrefsSave(p){
  const clean={};
  if(p.keys){const k=Object.fromEntries(Object.entries(p.keys).filter(([a,v])=>DRILL_DEF_KEYS[a]!==v));if(Object.keys(k).length)clean.keys=k}
@@ -7085,6 +6976,8 @@ function drillCue(g,loop,step,type){
  const you=bad?'<span class="cueYou">你按了 <kbd>'+esc(drillKeyName(fx.k))+'</kbd></span>':'';
  return '<div class="drCue'+(bad?' fxBad':fx&&fx.ok?' fxOk':'')+'" aria-live="polite"><div class="cueNow">'+lbl+now+you+'</div>'+sw+'</div>';
 }
+let drillMore=false;
+$('guideBody').addEventListener('toggle',e=>{if(e.target.classList?.contains('drMore'))drillMore=e.target.open},true);
 function drillPanel(g,loop,step){
  const rows=drillRows(g,loop),[n,act,swap,keys,v]=rows[step],nx=drillNextOf(g,loop,step);
  const first=g.first,cyc=g.loop||g.first,type=drill.mode==='type';
@@ -7108,7 +7001,7 @@ function drillPanel(g,loop,step){
   '<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊　右鍵＝閃避</b><small>在這個練習框的空白處點都算，點按鈕不算；鍵盤 A 是移動，不會計入也不扣分。手機請用上方按鍵。</small><small>網頁只能在這個頁面內跟打。遊戲中要看提示，按上方「🎮 遊戲內練」看 Windows 桌面練軸器用法。</small></div>';
  }
  return '<section class="drill'+(type?' typing':'')+'" id="drill" aria-label="練習模式">'+
- '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看步驟</button><button type="button" data-drmode="type" aria-pressed="'+type+'">按鍵跟打</button></div><div class="drTools">'+(type?'':'<label class="drAutoL">自動前進 <select id="drAuto" aria-label="自動前進間隔">'+[[0,'關'],[1000,'1 秒'],[1500,'1.5 秒'],[2000,'2 秒'],[3000,'3 秒'],[5000,'5 秒']].map(([v,t])=>'<option value="'+v+'"'+(drillAuto===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(drillAuto?'<button type="button" class="plain" id="drPause" aria-pressed="'+drillPaused+'">'+(drillPaused?'▶ 繼續':'⏸ 暫停')+'</button>':''))+(type?'<button type="button" class="plain" id="drBlind" aria-pressed="'+drillBlind+'" title="藏起要按的鍵，憑記憶按（M）">'+(drillBlind?'🧠 記憶模式開':'🧠 記憶模式')+'</button><button type="button" class="plain" id="drOnly" aria-pressed="'+!!drill.only+'" title="重複練目前這一段（O）">'+(drill.only?'🔁 結束只練':'🔁 只練這段')+'</button>':'')+(type?'<button type="button" class="plain" id="drSound" aria-pressed="'+drillSound+'" title="按對、按錯時播放提示音">'+(drillSound?'🔊 音效開':'🔈 音效關')+'</button>':'')+'<button type="button" class="plain" id="drGame" title="Windows 桌面練軸器：免登入，全螢幕遊戲裡也看得到提示">🎮 遊戲內練</button><button type="button" class="plain" id="drMini">'+(drillPip?'關閉浮窗':document.body.classList.contains('drillMini')?'離開迷你':'▣ 迷你浮窗')+'</button><button type="button" class="plain" id="drRestart">↺ 從頭</button><button type="button" class="plain" id="drFocus" aria-pressed="'+document.body.classList.contains('drillFocus')+'">'+(document.body.classList.contains('drillFocus')?'離開專注':'專注模式')+'</button></div><span class="drLap">'+(loop?'循環第 '+(drill.laps+1)+' 圈':'啟動段')+'</span></div>'+dots+'<div class="drOrder"><span>你的隊伍</span>'+g.members.map((m,i)=>'<b><kbd>'+esc(drillSlotCap(i+1))+'</kbd>'+esc(m)+'</b>').join('')+'<button type="button" class="plain" id="drPrefs">⚙ 角色順序與按鍵</button></div>'+(type&&drill.only?'<div class="drOnly" role="status"><span>🔁 只練這段</span><b>'+esc(drillSegName(g,drill.only))+'</b><small>已練 '+drill.onlyReps+' 次 · 連續全對 '+drill.onlyRun+' 次'+(drill.onlyRun>=3?' ✓ 可以回整套':'')+'</small><button type="button" class="plain" id="drOnlyEnd">回整套 ›</button></div>':'')+
+ '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看步驟</button><button type="button" data-drmode="type" aria-pressed="'+type+'">按鍵跟打</button></div><div class="drTools">'+(type?'<button type="button" class="plain" id="drBlind" aria-pressed="'+drillBlind+'" title="藏起要按的鍵，憑記憶按（M）">'+(drillBlind?'🧠 記憶模式開':'🧠 記憶模式')+'</button><button type="button" class="plain" id="drOnly" aria-pressed="'+!!drill.only+'" title="重複練目前這一段（O）">'+(drill.only?'🔁 結束只練':'🔁 只練這段')+'</button>':'')+'<button type="button" class="plain" id="drRestart">↺ 從頭</button><button type="button" class="plain" id="drGame" title="Windows 桌面練軸器：免登入，全螢幕遊戲裡也看得到提示">🎮 遊戲內練</button><details class="drMore"'+(drillMore?' open':'')+'><summary>更多設定</summary><div>'+(type?'':'<label class="drAutoL">自動前進 <select id="drAuto" aria-label="自動前進間隔">'+[[0,'關'],[1000,'1 秒'],[1500,'1.5 秒'],[2000,'2 秒'],[3000,'3 秒'],[5000,'5 秒']].map(([v,t])=>'<option value="'+v+'"'+(drillAuto===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(drillAuto?'<button type="button" class="plain" id="drPause" aria-pressed="'+drillPaused+'">'+(drillPaused?'▶ 繼續':'⏸ 暫停')+'</button>':''))+(type?'<button type="button" class="plain" id="drSound" aria-pressed="'+drillSound+'" title="按對、按錯時播放提示音">'+(drillSound?'🔊 音效開':'🔈 音效關')+'</button>':'')+'<button type="button" class="plain" id="drMini">'+(drillPip?'關閉浮窗':document.body.classList.contains('drillMini')?'離開迷你':'▣ 迷你浮窗')+'</button><button type="button" class="plain" id="drFocus" aria-pressed="'+document.body.classList.contains('drillFocus')+'">'+(document.body.classList.contains('drillFocus')?'離開專注':'專注模式')+'</button></div></details></div><span class="drLap">'+(loop?'循環第 '+(drill.laps+1)+' 圈':'啟動段')+'</span></div>'+dots+'<div class="drOrder"><span>你的隊伍</span>'+g.members.map((m,i)=>'<b><kbd>'+esc(drillSlotCap(i+1))+'</kbd>'+esc(m)+'</b>').join('')+'<button type="button" class="plain" id="drPrefs">⚙ 角色順序與按鍵</button></div>'+(type&&drill.only?'<div class="drOnly" role="status"><span>🔁 只練這段</span><b>'+esc(drillSegName(g,drill.only))+'</b><small>已練 '+drill.onlyReps+' 次 · 連續全對 '+drill.onlyRun+' 次'+(drill.onlyRun>=3?' ✓ 可以回整套':'')+'</small><button type="button" class="plain" id="drOnlyEnd">回整套 ›</button></div>':'')+
  '<div class="drNow" aria-live="polite">'+banner+'<img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>'+(loop?'循環軸':'啟動軸')+' '+(step+1)+' / '+rows.length+'</small><h4>'+esc(n)+'</h4><div class="drKeys">'+caps+'</div><p>'+(blind?'記憶模式：先回想這段怎麼打，按錯才會顯示該按的鍵。':esc(act))+'</p><em>'+esc(swap)+'</em></div></div>'+drillCue(g,loop,step,type)+
  body+
  '<div class="drNext"><span>接著</span><img alt="" src="'+iconOf(nx.row[0])+'"><b>'+esc(nx.row[0])+'</b><small>'+esc(nextTxt)+(nx.wrap?'　↻ '+(loop?'下一圈':'進入循環'):'')+'</small></div>'+
@@ -7278,9 +7171,9 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
   tools.push({k:'工具',t:'匯入喚取紀錄',d:'從遊戲帶入抽卡紀錄',s:'抽卡 Client.log',run:()=>go('tracker',()=>{$('giBox').open=true;$('giBox').scrollIntoView({block:'start'})})},
    {k:'工具',t:'練軸器教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
    {k:'工具',t:'備份與還原',d:'資料管理',s:'下載 匯出 匯入 存檔 換手機 換電腦 帳號',run:()=>{dlg.close();$('backup').click()}});
-  const lab=[...document.querySelectorAll('#labMenu [data-lab]')].map(b=>({k:'養成',t:b.textContent.trim(),s:'養成 實戰 '+b.dataset.lab,run:()=>{dlg.close();b.click()}}));
+  const lab=[...document.querySelectorAll('#labMenu [data-lab]')].map(b=>({k:'養成',t:b.querySelector('span').firstChild.textContent,d:b.querySelector('small').textContent,s:'養成 實戰 '+b.dataset.lab+' '+b.textContent,run:()=>{dlg.close();b.click()}}));
   const chars=Object.keys(CH).map(n=>({k:'角色',t:n,d:[CH[n][1],CH[n][2],CH[n][3]].filter(Boolean).join(' · '),s:n+' '+(typeof aliasAxis==='function'?aliasAxis(n):'')+' '+CH[n][1],img:iconOf(n),run:()=>go('characters',()=>{$('cq').value=n;$('cq').dispatchEvent(new Event('input'));$('cq').scrollIntoView({block:'center'})})}));
-  const teams=rotationBook.filter(g=>!g.custom).map(g=>({k:'隊伍',t:g.members.join(' / '),d:g.title,s:g.members.join(' ')+' '+g.members.map(m=>m[0]).join('')+' '+g.title+' '+g.members.map(m=>typeof aliasAxis==='function'?aliasAxis(m):'').join(' '),img:iconOf(g.members[0]),run:()=>go('teams',()=>{axisFilter='all';$('findGuide').value='';optionsFor(rotationBook,g);drawGuide(g);$('guideShell').scrollIntoView({block:'start'})})}));
+  const teams=rotationBook.filter(g=>!g.custom).map(g=>({k:'隊伍',t:g.members.join(' / '),d:g.title,s:g.members.join(' ')+' '+g.members.map(m=>m[0]).join('')+' '+g.title+' '+g.members.map(m=>typeof aliasAxis==='function'?aliasAxis(m):'').join(' '),img:iconOf(g.members[0]),run:()=>go('teams',()=>{pickTeam(g.members)})}));
   items=[...tools,...lab,...chars,...teams];
  }
  function render(){
@@ -7401,11 +7294,11 @@ const DRILL_ACT_NAME={Z:'重擊（鍵盤）',E:'共鳴技能',R:'共鳴解放（
 let drillCapAct='';
 function drillPrefsHtml(){
  const g=currentGuide&&axisView(currentGuide);if(!g)return '';
- const cur=drillOrdered(g).members,k=drillKeys(),mine=team.slots.filter(Boolean).length===3&&guideKey(team.slots)===guideKey(g.members)&&team.slots.join()!==cur.join();
+ const cur=drillOrdered(g).members,k=drillKeys(),mine=false;
  return '<div class="dgBox pfBox"><div class="dgHead"><h3 id="pfTitle">⚙ 角色順序與按鍵</h3><button type="button" class="btn close" data-pf="close" aria-label="關閉">×</button></div>'+
  '<h4>角色順序（這一隊）</h4><p class="dgHelp">照你遊戲裡的 1、2、3 號位排。換人提示、畫面按鍵和匯出到 Windows 練軸器都會照這個順序。</p>'+
  '<div class="pfOrder">'+[0,1,2].map(i=>'<label><span>'+(i+1)+' 號位</span><select data-pfslot="'+i+'" aria-label="'+(i+1)+' 號位角色">'+g.members.map(m=>'<option'+(m===cur[i]?' selected':'')+'>'+esc(m)+'</option>').join('')+'</select></label>').join('')+'</div>'+
- '<div class="dgRow">'+(drillOrder(g)?'<button type="button" class="btn" data-pf="orderReset">照教學順序（'+esc(g.members.join(' / '))+'）</button>':'<small class="pfNote">目前是教學順序</small>')+(mine?'<button type="button" class="btn" data-pf="orderMine">用我的隊伍順序（'+esc(team.slots.join(' / '))+'）</button>':'')+'</div>'+
+ '<div class="dgRow">'+(cur.join()!==g.members.join()?'<button type="button" class="btn" data-pf="orderReset">照教學順序（'+esc(g.members.join(' / '))+'）</button>':'<small class="pfNote">目前是教學順序</small>')+(mine?'<button type="button" class="btn" data-pf="orderMine">用我的隊伍順序（'+esc(team.slots.join(' / '))+'）</button>':'')+'</div>'+
  '<h4>按鍵（所有隊伍共用）</h4><p class="dgHelp">點右邊的按鍵，再按下你在遊戲裡用的鍵。普攻固定是滑鼠左鍵，長按左鍵也算重擊。和別的動作重複時會自動互換。</p>'+
  '<div class="pfKeys">'+Object.keys(DRILL_DEF_KEYS).map(a=>'<div class="pfKey"><span>'+DRILL_ACT_NAME[a]+'</span><button type="button" class="btn'+(drillCapAct===a?' wait':'')+'" data-pfkey="'+a+'" aria-label="'+DRILL_ACT_NAME[a]+'，目前 '+drillKeyLabel(k[a])+'，按一下後輸入新按鍵">'+(drillCapAct===a?'請按新按鍵…':'<kbd>'+esc(drillKeyLabel(k[a]))+'</kbd>')+'</button>'+(k[a]!==DRILL_DEF_KEYS[a]?'<small>預設 '+drillKeyLabel(DRILL_DEF_KEYS[a])+'</small>':'')+'</div>').join('')+'</div>'+
  '<div class="dgRow"><button type="button" class="btn" data-pf="keysReset">按鍵全部還原預設</button></div>'+
@@ -7427,7 +7320,7 @@ function drillPrefsOpen(){
    if(b.dataset.pfkey){drillCapAct=drillCapAct===b.dataset.pfkey?'':b.dataset.pfkey;redraw();dlg.querySelector('[data-pfkey="'+b.dataset.pfkey+'"]')?.focus();return}
    if(b.dataset.pf==='close')dlg.close();
    else if(b.dataset.pf==='keysReset'){delete p.keys;const ok=drillPrefsSave(p);drillCapAct='';redraw('按鍵已還原預設。'+saved(ok))}
-   else if(b.dataset.pf==='orderReset'){const o={...(p.order||{})};delete o[guideKey(g.members)];p.order=o;const ok=drillPrefsSave(p);redraw('已改回教學順序。'+saved(ok))}
+   else if(b.dataset.pf==='orderReset'){const o={...(p.order||{})};delete o[guideKey(g.members)];p.order=o;const ok=drillPrefsSave(p);team.slots=g.members.slice();store.set('teamDraft',team);redraw('已改回教學順序。'+saved(ok))}
    else if(b.dataset.pf==='orderMine'){p.order={...(p.order||{}),[guideKey(g.members)]:team.slots.slice()};const ok=drillPrefsSave(p);redraw('已套用你的隊伍順序。'+saved(ok))}
   });
   dlg.addEventListener('change',e=>{
@@ -7435,7 +7328,7 @@ function drillPrefsOpen(){
    const g=axisView(currentGuide),p=drillPrefs(),cur=drillOrdered(g).members.slice(),i=+sel.dataset.pfslot,j=cur.indexOf(sel.value);
    if(j<0||j===i)return;[cur[i],cur[j]]=[cur[j],cur[i]];
    const o={...(p.order||{})};if(cur.join()===g.members.join())delete o[guideKey(g.members)];else o[guideKey(g.members)]=cur;p.order=o;
-   const ok=drillPrefsSave(p);redraw('順序已更新：'+cur.map((m,x)=>(x+1)+' '+m).join('、')+saved(ok));dlg.querySelector('[data-pfslot="'+i+'"]')?.focus();
+   const ok=drillPrefsSave(p);team.slots=cur.slice();store.set('teamDraft',team);redraw('順序已更新：'+cur.map((m,x)=>(x+1)+' '+m).join('、')+saved(ok));dlg.querySelector('[data-pfslot="'+i+'"]')?.focus();
   });
   dlg.addEventListener('keydown',e=>{
    if(!drillCapAct)return;
@@ -7452,7 +7345,7 @@ function drillPrefsOpen(){
    dlg.querySelector('[data-pfkey="'+a+'"]')?.focus();
   },true);
   dlg.addEventListener('cancel',e=>{if(drillCapAct){e.preventDefault()}});
-  dlg.addEventListener('close',()=>{drillCapAct='';if(stepIndex>=0&&currentGuide){drawGuide(currentGuide,practiceLoop,stepIndex,true);drillSchedule(stepIndex)}});
+  dlg.addEventListener('close',()=>{drillCapAct='';renderTeamBox();if(stepIndex>=0&&currentGuide){drawGuide(currentGuide,practiceLoop,stepIndex,true);drillSchedule(stepIndex)}});
  }
  drillCapAct='';dlg._redraw();
  if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();dlg.scrollTop=0}
