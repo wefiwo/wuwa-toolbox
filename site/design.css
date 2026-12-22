@@ -373,3 +373,29 @@ body.drillMini .drNext{margin-top:8px;padding:6px 10px}body.drillMini .drNav{mar
 body.drillMini .drWeak,body.drillMini .drOnly{display:none}
 .drWeak li button{padding:2px 8px;min-height:0}.drWeak li{line-height:1.35}
 @media(max-width:510px){.drill .drTools{row-gap:0;column-gap:10px}.drill .drTools .plain{padding-top:3px;padding-bottom:3px;min-height:34px}}
+/* v3.6 角色順序與按鍵 */
+.drOrder{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0 2px;font-size:13px;color:#a9b8d0}
+.drOrder b{display:inline-flex;align-items:center;gap:4px;color:#edf2fc;font-weight:600}
+.drOrder kbd{font:700 12px var(--mono);color:#ffbf65;background:#0c1626;border:1px solid #3b506d;border-radius:5px;padding:0 5px;min-width:18px;text-align:center}
+.drOrder button{margin-left:auto;font-size:13px}
+#drPrefDlg{max-width:min(560px,94vw);width:100%;border:1px solid #3d5677;border-radius:14px;background:#111c2f;color:var(--fg);padding:0}
+#drPrefDlg::backdrop{background:#000a}
+.pfBox{padding:16px 18px}
+.pfBox h4{margin:14px 0 2px;font-size:15px;color:#ffda98}
+.pfOrder{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.pfOrder label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#a9b8d0}
+.pfOrder select{min-height:40px}
+.pfKeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:8px 0}
+.pfKey{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+.pfKey>span{flex:1 1 7em}
+.pfKey button{min-width:92px;min-height:38px}
+.pfKey button kbd{font:700 15px var(--mono)}
+.pfKey button.wait{border-color:#ffda98;color:#ffda98;animation:drOk 1s infinite}
+.pfKey small{width:100%;color:#7f93b3;font-size:12px;text-align:right}
+.pfNote{display:block;color:#93a7c4;font-size:12px;margin-top:6px}
+#drPrefDlg .dgRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+#drPrefDlg .dgMsg.ok{color:#84e6bf}#drPrefDlg .dgMsg.bad{color:#ff8f8f}
+#drPrefDlg .dgMsg{min-height:1.4em;margin:8px 0 0;font-size:14px}
+@media(max-width:510px){.pfKeys{grid-template-columns:1fr}.pfOrder{grid-template-columns:1fr}.drOrder button{margin-left:0}}
+body.drillMini .drOrder{display:none}
+#drPrefDlg{max-height:90vh;overflow:auto}.pfKey small{width:auto;margin-left:auto;text-align:right}

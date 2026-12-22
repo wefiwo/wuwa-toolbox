@@ -41,10 +41,10 @@
   flash(t){try{sessionStorage.setItem(FLASH,t)}catch{}},
   user:null,db:null,meId:null,state:'loading',cloud:{status:'off'}
  };
- // 只有 JSON 物件且沒有實際進度時，才算空白帳號；介面預設值不算進度。
+ // 只有 JSON 物件且沒有實際進度時，才算空白帳號；介面預設值與練軸器按鍵偏好不算進度。
  A.isBlank=raw=>{
   if(raw==null)return true;
-  try{const d=JSON.parse(raw);return !d||typeof d!=='object'||Object.keys(d).every(k=>['echo','oSel','topup','focus','scored'].includes(k))}catch{return false}
+  try{const d=JSON.parse(raw);return !d||typeof d!=='object'||Object.keys(d).every(k=>['echo','oSel','topup','focus','scored','drillPrefs'].includes(k))}catch{return false}
  };
  const unhide=()=>{P.pending=false;document.documentElement.classList.remove('acctPending')};
  const reload=()=>{try{location.reload()}catch{}};
