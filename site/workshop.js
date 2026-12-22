@@ -190,15 +190,15 @@ function bagNote(){
  return `已有 <b>${yes}</b> 位，未持有 ${roster.length-yes} 位。${yes?cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'；'+sig+' 位有專武。':''}${so?`另有 ${so} 把專武還沒有角色。`:''}`
 }
 function bagMode(){
- if(bagType==='武器'||bagType==='社群排行')return ''
+ if(['武器','社群排行','畢業面板'].includes(bagType))return ''
  const k=lack(),on=k?'lack':'own'
  return `<div class="bagMode"><div class="seg" role="group" aria-label="勾選方式">${[['own','勾我有的'],['lack','勾我沒有的']].map(([v,t])=>`<button type="button" data-bagmode="${v}" aria-pressed="${on===v}">${t}</button>`).join('')}</div></div>
  <div class="bagAll"><button type="button" class="lx-btn hot" data-bagall="1">全部當作我有（${setName()}）</button><label>鏈數<select id="lx-setc">${option([0,1,2,3,4,5,6].map(i=>[i,i+' 鏈']),setC)}</select></label><label>專武<select id="lx-setr">${option(REFS,setR)}</select></label>${undo?btn('bagundo','1','↶ 復原'):''}${btn('bagfour','1','四星設 6 鏈')}${btn('bagnone','1','全部取消')}</div>
  <p class="lx-line">${k?'點你<b>沒有</b>的角色，其餘都當作你有。':'點頭像勾選你有的角色。角色多的話，先按「全部當作我有」再取消沒有的比較快。'}只抽了專武的，點那格右下的武器圖。</p><p class="lx-line" id="lx-note">${bagNote()}</p>`
 }
 function bag(){
- return `<div class="lx-row">${select('lx-bag','顯示',['全部','已持有','未持有','武器',['社群排行','角色排行']],bagType)}<label>搜尋<input id="lx-bq" value="${esc(bagFilter)}" placeholder="名字、武器類型或屬性"></label>${tab('match','看能組的隊伍')}</div>
- ${bagMode()||`<p class="lx-line">已選 ${roster.filter(has).length} 位角色 · ${weps.filter(owned).length} 把武器。點一下就能勾選。</p>`}
+ return `<div class="lx-row">${select('lx-bag','顯示',['全部','已持有','未持有','武器','畢業面板',['社群排行','角色排行']],bagType)}<label>搜尋<input id="lx-bq" value="${esc(bagFilter)}" placeholder="名字、武器類型或屬性"></label>${tab('match','看能組的隊伍')}</div>
+ ${bagType==='畢業面板'?'':bagMode()||`<p class="lx-line">已選 ${roster.filter(has).length} 位角色 · ${weps.filter(owned).length} 把武器。點一下就能勾選。</p>`}
  <div id="lx-bags">${bagItems()}</div>`
 }
 function bagTile(x){
@@ -213,7 +213,15 @@ function redraw(x,sel){
  el.replaceWith(nu);if(sel)nu.querySelector(sel)?.focus({preventScroll:true});const c=$('lx-note');if(c)c.innerHTML=bagNote()
 }
 function setState(x,[c,k]){if(c<0){if(has(x))p.eq[x]=chain(x);delete p.owned[x]}else p.owned[x]=c;if(signOf(x))setSig(x,k)}
+// 一頁填完所有角色的面板
+const pnState=x=>{const r=panelOf(x);return r===null?'<i>沒填</i>':`<b class="${r>=.995?'ok':'low'}">${r>=.995?'達標':'未達標'} ${r>=.995?Math.round(r*100):Math.floor(r*100)}%</b>`}
+function panelRows(list){
+ const mine=list.filter(has),rows=mine.filter(x=>Object.keys(panelGoal(x)).length),rest=mine.filter(x=>!rows.includes(x))
+ if(!mine.length)return empty('先在「全部」勾選你有的角色，再回來填面板。')
+ return `<p class="lx-line">照遊戲內角色面板填，只填你會用的角色就好。<b>超過畢業標準的會優先排，未達標的往後排</b>；沒填的當作剛好達標，不加分也不扣分。 ${btn('lab','scan','用截圖讀面板 →')}</p><div class="pnList">${rows.map(x=>`<div class="pnRow" data-pn="${x}">${head(x,44)}<div class="pnName"><strong>${x}</strong><span>${pnState(x)}</span></div><div class="pnIn">${entries(panelGoal(x)).map(([k,v])=>`<label>${k}<input type="number" inputmode="decimal" step="any" min="0" max="999999" data-pstat="${k}" data-ph="${x}" placeholder="${v}" value="${clamp(obj(p.panels[x])[k])||''}"></label>`).join('')}</div></div>`).join('')}</div>${rest.length?`<p class="lx-line">官方攻略站還沒有畢業標準：${rest.map(esc).join('、')}</p>`:''}<p class="lx-line">格子裡的淡色數字是${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}的建議值。達成率＝雙爆期望值 × 攻擊等主要屬性 × 共鳴效率，再和建議值相比；共鳴效率超過不加分。</p>`
+}
 function bagItems(){
+ if(bagType==='畢業面板')return panelRows(roster.filter(x=>CH[x].join(' ').toLowerCase().includes(bagFilter.toLowerCase().trim())))
  const arms=bagType==='武器',rank=bagType==='社群排行',filter=x=>x.toLowerCase().includes(bagFilter.toLowerCase().trim())
  const list=(arms?weps:roster).filter(x=>filter(arms?x+W[x].type:CH[x].join(' '))&&(bagType==='已持有'?has(x):bagType==='未持有'?!has(x):true))
  if(rank){
@@ -225,7 +233,7 @@ function bagItems(){
 
 // 隊伍優先度：貓眼石的隊伍 DPS 打底，榜上沒有的用強度榜推估，再加這個帳號的培養。鏈數與武器的加分是估計值，用來排先後，不是傷害計算
 const TIER={T0:0,'T0.5':.5,T1:1,'T1.5':1.5,T2:2,T3:3,T4:4},tierOf=(x,role)=>{const t=(D.tier[x]||[]).filter(q=>!role||q[0]===role).map(q=>TIER[q[1]]??3);return t.length?Math.min(...t):3}
-const leadOf=m=>{const q=m.length===3&&dpsOf(m);if(q)return q.lead;const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));return c.length?c.sort((a,b)=>tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:m[0]}
+const leadOf=m=>{const q=m.length===3&&dpsOf(m);if(q)return q.lead;const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));const sub=x=>+((D.tier[x]||[]).some(q=>q[0]==='混合')&&tierOf(x,'混合')<tierOf(x,'輸出'));return c.length?c.sort((a,b)=>sub(a)-sub(b)||tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:m[0]}
 const spareArm=x=>hasSign(x)?null:armList(x).find(a=>armOwned(a.w))
 // 每一鏈的提升，整理於 2026-12-22。[自己 1～6 鏈相對 0 鏈 %, 當隊友時全隊 % 或 0, 官方攻略的關鍵鏈, 數據來源數（0＝依 nanoka 共鳴鏈原文估）]
 // 來源：庫洛官方攻略站、slyraf.com、arabwuwa.com、wudamage.com、wutheringlab.com，多來源取幾何平均，四個以上去頭去尾
@@ -244,10 +252,23 @@ const mateUp=(x,k,m)=>CHAINS[x]?.[1]?teamUp(x,k,m):selfUp(x,k)*.15
 // 社群評級裡，四星與漂泊者是以高鏈評的；設定過鏈數後，鏈數不足就往下扣
 const ratedAt=x=>x==='漂泊者·導電'?2:H[x]?.rar==='4★'||x==='漂泊者·氣動'||x==='漂泊者·衍射'?6:0
 const told=()=>roster.some(x=>chain(x)>0)
+// 畢業面板達成率：雙爆期望值 × 攻擊（或主要屬性）× 共鳴效率，和官方攻略站的建議相比。沒填回傳 null
+const panelGoal=x=>{const s=O[x]?.stats||[],both=s.some(q=>q[0]==='暴擊')&&s.some(q=>q[0]==='暴擊傷害');return Object.fromEntries(s.filter(([k])=>both||!k.startsWith('暴擊')).map(([k,v])=>[k==='暴擊'?'暴擊率':k,parseFloat(v)]).filter(([k,v])=>!(k==='生命'&&v<30000||k==='防禦'&&v<3000)))}
+const panelOf=x=>{
+ const g=panelGoal(x),a=obj(p.panels[x]),v=k=>+a[k]>0?+a[k]:0;if(!Object.keys(g).some(v))return null
+ let r=1;const crit=(c,d)=>1+Math.min(c,100)/100*(Math.max(d,100)/100-1)
+ if(g.暴擊率&&g.暴擊傷害&&(v('暴擊率')||v('暴擊傷害')))r*=crit(v('暴擊率')||g.暴擊率,v('暴擊傷害')||g.暴擊傷害)/crit(g.暴擊率,g.暴擊傷害)
+ for(const k in g){if(!v(k))continue;if(k==='攻擊'||k==='生命'||k==='防禦')r*=v(k)/g[k];else if(/加成$/.test(k))r*=(100+v(k))/(100+g[k]);else if(k==='共鳴效率')r*=Math.min(1,v(k)/g[k])}
+ return Math.min(1.6,Math.max(.4,r))
+}
+// 沒填或剛好達標＝0 分。有專武時超標的部分只算一半，因為面板已含專武的爆擊；隊友只影響自己的傷害與循環，算三成
+const panelAdd=(x,main)=>{const r=panelOf(x);return r===null?0:6*Math.log(r)*(main?1:.3)*(r>1&&hasSign(x)?.5:1)}
+const panelText=x=>{const r=panelOf(x);return r===null?'':r>=.995?'面板達標 '+Math.round(r*100)+'%':'面板未達標 '+Math.floor(r*100)+'%'}
 const grow=(x,main,m)=>{
  if(!has(x)&&!soloOf(x))return 0
  const k=Math.max(chain(x),0),b=told()?ratedAt(x):0,got=hasSign(x),arm=got?1.2:spareArm(x)?.5:0,fine=got?6*Math.log(1+refPct(x,main,k)/100*(refOf(signOf(x))-1)/4):0
- return main?6*Math.log((1+leadUp(x,k))/(1+leadUp(x,b)))+arm+fine:6*Math.log((1+mateUp(x,k,m))/(1+mateUp(x,b,m)))+arm*.3+fine
+ const gear=has(x)?panelAdd(x,main):0
+ return main?6*Math.log((1+leadUp(x,k))/(1+leadUp(x,b)))+arm+fine+gear:6*Math.log((1+mateUp(x,k,m))/(1+mateUp(x,b,m)))+arm*.3+fine+gear
 }
 // 主力在官方攻略站的推薦隊友：兩格都對上加最多，只對上一格加一半
 const synergy=m=>{const c=leadOf(m),g=O[c]?.team;if(!g||g.length!==2)return 0;const [a,b]=m.filter(x=>x!==c);if(!b)return 0;const q=x=>[g[0].includes(x),g[1].includes(x)],[a0,a1]=q(a),[b0,b1]=q(b);return a0&&b1||a1&&b0?2:a0||a1||b0||b1?.5:0}
@@ -256,12 +277,12 @@ const byTier=m=>{const c=leadOf(m);return m.reduce((v,x)=>x===c?v:v-tierOf(x)*.5
 const lnD=v=>6*Math.log(v)
 let fitted=null;const baseMemo=new Map
 const fitDps=()=>{const pts=[...dpsBy.values()].map(d=>[byTier(d.m),lnD(dpsOf(d.m).pick[0]),d.m[0]]),k=pts.length,mx=pts.reduce((a,q)=>a+q[0],0)/k,my=pts.reduce((a,q)=>a+q[1],0)/k,b=pts.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0)/pts.reduce((a,q)=>a+(q[0]-mx)**2,0),a=my-b*mx,by={};for(const [x,y,c] of pts){const o=by[c]||={r:[],top:-9,sum:0};o.sum+=y;o.r.push(y-a-b*x);o.top=Math.max(o.top,y)}return {a,b,by}}
-const base=m=>{const k=guideKey(m);if(baseMemo.has(k))return baseMemo.get(k);fitted||=fitDps();const d=m.length===3&&dpsOf(m);let v;if(d)v=lnD(d.pick[0]);else{const c=leadOf(m),o=fitted.by[c],near=m.length===3?[...dpsBy.values()].filter(q=>q.m[0]===c&&m.includes(q.m[1])).map(q=>lnD(dpsOf(q.m).pick[0])):[];v=fitted.a+fitted.b*byTier(m);if(near.length)v=Math.min((v+2*near.reduce((x,y)=>x+y,0)/near.length)/3,Math.max(...near)-.2)-.1;else if(o)v=Math.min(v+.7*o.r.reduce((x,y)=>x+y,0)/o.r.length,o.r.length>1?o.sum/o.r.length-.3:o.top-.6)}baseMemo.set(k,v);return v}
+const base=m=>{const k=guideKey(m);if(baseMemo.has(k))return baseMemo.get(k);fitted||=fitDps();const d=m.length===3&&dpsOf(m);let v;if(d)v=lnD(d.pick[0]);else{const c=leadOf(m),o=fitted.by[c],near=m.length===3?[...dpsBy.values()].filter(q=>q.m[0]===c&&m.includes(q.m[1])).map(q=>lnD(dpsOf(q.m).pick[0])):[];v=fitted.a+fitted.b*byTier(m);if(near.length)v=Math.min((v+2*near.reduce((x,y)=>x+y,0)/near.length)/3,Math.max(...near)-.2)-.1;else if(o)v=Math.min(v+o.r.reduce((x,y)=>x+y,0)/o.r.length-.3,o.r.length>1?o.sum/o.r.length-.3:o.top-.6)}baseMemo.set(k,v);return v}
 const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+grow(x,x===c?1:0,m),base(m))+(hasVideo(m)?.01:0)}
-const own1=(x,main,m)=>[chain(x)>0?chain(x)+' 鏈'+(main?'（全隊約 +'+Math.round(leadUp(x,chain(x))*100)+'%）':teamUp(x,chain(x),m)?'（全隊約 +'+Math.round(teamUp(x,chain(x),m)*100)+'%）':''):'',hasSign(x)?'專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):spareArm(x)?'用'+esc(spareArm(x).w):''].filter(Boolean).join('、')
+const own1=(x,main,m)=>[chain(x)>0?chain(x)+' 鏈'+(main?'（全隊約 +'+Math.round(leadUp(x,chain(x))*100)+'%）':teamUp(x,chain(x),m)?'（全隊約 +'+Math.round(teamUp(x,chain(x),m)*100)+'%）':''):'',hasSign(x)?'專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):spareArm(x)?'用'+esc(spareArm(x).w):'',panelText(x)].filter(Boolean).join('、')
 function powerWhy(m){
  const c=leadOf(m),t=(D.tier[c]||[]).find(q=>q[0]==='輸出')||(D.tier[c]||[])[0],mates=m.filter(x=>x!==c&&own1(x)).map(x=>x+' '+own1(x,0,m)),me=own1(c,1,m)
- return `主力 ${c}${t?'（'+t[1]+'）':''}${me?'：<b>'+me+'</b>':has(c)?'：0 鏈、沒有專武':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?'；隊友是官方攻略推薦的搭配':''}`
+ return `主力 ${c}${t?'（'+t[1]+'）':''}${me?'：<b>'+me+'</b>':has(c)?'：0 鏈、沒有專武':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?'；推薦搭配 '+m.filter(x=>x!==c).map(esc).join('、'):''}`
 }
 // 每位主力只取最好的一隊，前五名就是這個帳號最值得練的隊伍
 function best_(ready){
@@ -375,6 +396,7 @@ root.addEventListener('input',e=>{
  let b=e.target,d=b.dataset
  if(b.id==='lx-aq'){armQ=b.value;armOne='';narrow('lx-arms',armCards())}
  if(b.id==='lx-bq'){bagFilter=b.value;narrow('lx-bags',bagItems())}
+ if(d.pstat){const x=d.ph;p.panels[x]={...obj(p.panels[x]),[d.pstat]:clamp(b.value,999999)};save();b.closest('.pnRow').querySelector('.pnName span').innerHTML=pnState(x);return}
  if(d.stat){let v=clamp(b.value,999999);p.panels[n]={...obj(p.panels[n]),[d.stat]:v};save();b.nextElementSibling.innerHTML=rowStatus(v,statTargets(O[n],H[n])[d.stat],d.stat)}
 })
 root.addEventListener('change',e=>{
@@ -398,7 +420,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  const d=b.dataset
  if(d.acct){$('data').showModal();$('t-acct').focus()}
- else if(d.lab){if(d.lab==='scan')scanMode=b.textContent.includes('面板')?'stats':'echo';if($('directory').open)$('directory').close();if(d.lab==='arms')armOne='';if(d.mf){mf=d.mf;needle='';take=18}fromTeam=location.hash==='#teams';go(d.lab)}
+ else if(d.lab){if(d.bagview)bagType=d.bagview;if(d.lab==='scan')scanMode=b.textContent.includes('面板')?'stats':'echo';if($('directory').open)$('directory').close();if(d.lab==='arms')armOne='';if(d.mf){mf=d.mf;needle='';take=18}fromTeam=location.hash==='#teams';go(d.lab)}
  else if(d.build){n=d.build;slot=0;fromTeam=location.hash==='#teams';go('build')}
  else if(d.sig){const x=d.sig;setSig(x,sigOf(x)?0:setR||1);later();redraw(x,'[data-sig]')}
  else if(d.rankby){rankBy=d.rankby==='value'?'value':'power';render();root.querySelector('[data-rankby="'+rankBy+'"]')?.focus({preventScroll:true})}
@@ -420,8 +442,9 @@ document.addEventListener('click',e=>{
  else if(d.parse)parseShot()
 })
 addEventListener('hashchange',()=>{run++;enter()})
-window.WuLab={soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
+window.WuLab={panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
+if(typeof filterAxes==='function'&&document.getElementById('teamList')?.children.length)filterAxes()
 enter()
 })()
 

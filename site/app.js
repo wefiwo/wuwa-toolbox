@@ -5853,10 +5853,17 @@ async function exportAxis(g){
 
 
 let drillPip=null,drillAuto=0,drillPaused=false,drillTimer=0,currentGuide=null,practiceLoop=false,stepIndex=-1,drill={mode:'view',laps:0,pos:0,errs:0,lapErrs:0,passStart:0,boot:0,last:0,best:0,msg:''};
+// 現成打法的順序：主力推出的版本由新到舊，同版本照角色庫順序，同主力把強的放前面
+const axMemo=new Map;
+function axMain(g){
+ const L=window.WuLab,k=guideKey(g.members),old=axMemo.get(k);if(old)return old;
+ const c=L?L.leadOf(g.members):g.members[0],o={c,v:(CHAR_VER[CH[c][1]]||1).toFixed(1),i:Object.keys(CH).indexOf(c),p:L?L.base(g.members):0};if(L)axMemo.set(k,o);return o;
+}
 function optionsFor(list){
  const key=guideKey(team.slots);
  $('guideCount').textContent='共 '+list.length+' 隊';
- $('teamList').innerHTML=list.map(g=>'<button type="button" class="tmCard" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+g.members.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+g.members.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small>'+(window.wuRecTag?.(g.members)||'')+'</button>').join('')||'<p class="empty">'+(axisFilter==='own'?'角色庫裡還湊不出這裡的隊伍。先到「我的角色」勾選你有的角色。':axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
+ let ver='';const heads={};for(const g of list){const o=axMain(g),h=heads[o.v]||=[];if(!h.includes(o.c))h.push(o.c)}
+ $('teamList').innerHTML=list.map(g=>{const o=axMain(g),h=o.v===ver?'':'<h3 class="tmVer"><b>'+o.v+' 版</b>'+heads[o.v].map(esc).join('、')+'</h3>',order=[o.c,...g.members.filter(n=>n!==o.c)];ver=o.v;return h+'<button type="button" class="tmCard" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+order.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+order.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small>'+(window.wuRecTag?.(g.members)||'')+'</button>'}).join('')||'<p class="empty">'+(axisFilter==='own'?'角色庫裡還湊不出這裡的隊伍。先到「我的角色」勾選你有的角色。':axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
 }
 $('teamList').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)pickTeam(rotationBook[+b.dataset.pick].members)};
 function matchGuide(){axisBase=false;drawGuide(teamFull()?matching(team.slots)||null:null)}
@@ -5914,8 +5921,7 @@ function filterAxes(){
   const perm=(word,rest)=>!word||rest.some((s,i)=>s.includes(word[0])&&perm(word.slice(1),rest.filter((_,j)=>j!==i)));
   return words.every(w=>(g.cf&&guideNormalize(g.title+g.cf.model+g.cf.kind).includes(w))||choices.some(s=>s.includes(w))||w.length<=3&&perm(w,choices));
  });
- const rank=g=>(guideKey(g.members)===guideKey(team.slots)?0:g===heartGuide?1:g.cf?2:3);
- optionsFor(list.sort((a,b)=>rank(a)-rank(b)));
+ optionsFor(list.sort((a,b)=>{const x=axMain(a),y=axMain(b);return y.v-x.v||x.i-y.i||y.p-x.p}));
 }
 $('findGuide').oninput=filterAxes;
 let axisEl='';
