@@ -6,9 +6,9 @@ const L=window.WuLab,box=$('towerBox'),obj=v=>v&&typeof v==='object'&&!Array.isA
 // 深境區每層疲勞：左右塔 1～4 層為 1／2／3／4，中塔每層 5；每位角色 10 點。
 const MODES={
  tower:{name:'逆境深塔',tag:'深境區',cols:[
-  {name:'殘響之塔',pos:'左塔',env:'L',slots:[{id:'L4',t:'第 4 層',cost:4,w:1},{id:'L3',t:'第 1～3 層',cost:6,w:.35,low:1}]},
+  {name:'殘響之塔',pos:'左塔',env:'L',slots:[{id:'L4',t:'第 4 層',cost:4,w:1},{id:'LC',t:'第 3 層',cost:3,w:.4,low:2},{id:'LB',t:'第 2 層',cost:2,w:.3,low:1},{id:'LA',t:'第 1 層',cost:1,w:.25,low:1}]},
   {name:'深境之塔',pos:'中塔',env:'M12',slots:[{id:'M1',t:'第 1 層',cost:5,w:1.1},{id:'M2',t:'第 2 層',cost:5,w:1.1}],more:{env:'M34',slots:[{id:'M3',t:'第 3 層',cost:5,w:1.2},{id:'M4',t:'第 4 層',cost:5,w:1.25}]}},
-  {name:'回音之塔',pos:'右塔',env:'R',slots:[{id:'R4',t:'第 4 層',cost:4,w:1},{id:'R3',t:'第 1～3 層',cost:6,w:.35,low:1}]}]},
+  {name:'回音之塔',pos:'右塔',env:'R',slots:[{id:'R4',t:'第 4 層',cost:4,w:1},{id:'RC',t:'第 3 層',cost:3,w:.4,low:2},{id:'RB',t:'第 2 層',cost:2,w:.3,low:1},{id:'RA',t:'第 1 層',cost:1,w:.25,low:1}]}]},
  waste:{name:'冥歌海墟',tag:'上下半場',cols:[{name:'上半場',pos:'',env:'W',slots:[{id:'W1',t:'上半場',cost:1,w:1.1}]},{name:'下半場',pos:'',env:'W',slots:[{id:'W2',t:'下半場',cost:1,w:1}]}]},
  // 矩陣兩種玩法的上場次數分開算（使用者 2026-12-22 於遊戲內確認）；奇點擴張隊數不限，這裡最多排 15 隊
  matrix:{name:'終焉矩陣',tag:'多隊接力',cols:[{name:'穩態協議',pos:'最多 3 隊',pool:'S',slots:[1,2,3].map(i=>({id:'S'+i,t:'第 '+i+' 隊',cost:1,w:1.2-i*.05}))},{name:'奇點擴張',pos:'隊數不限',pool:'X',grow:1,slots:Array.from({length:15},(_,i)=>({id:'X'+(i+1),t:'第 '+(i+1)+' 隊',cost:1,w:1.2-i*.02}))}]}
@@ -22,7 +22,9 @@ const ENV={
   L:{up:['氣動'],down:[],pick:['卡提希婭','夏空','西格莉卡'],note:'傷害無視敵人 25% 防禦；敵人帶異常效應時，受到的傷害再 +20%。'},
   R:{up:['冷凝'],down:[],pick:['珂萊塔','緋雪'],note:'變奏入場後攻擊 +20%（15 秒）；用共鳴技能後，共鳴解放傷害 +30%（5 秒）。'},
   M12:{up:['導電','湮滅'],down:['冷凝','氣動'],pick:['心','鎖暝','莉莉'],note:'暴擊傷害 +25%；角色回應同奏後，自己的導電傷害 +30%（20 秒）。'},
-  M34:{up:[],down:[],pick:['愛彌斯','琳奈','秧秧·玄翎'],note:'敵人全屬性抗性 +15%，帶上異常效應就會解除；變奏入場後普攻最終傷害 +50%（20 秒）。'}},
+  M34:{up:[],down:[],pick:['愛彌斯','琳奈','秧秧·玄翎'],note:'敵人全屬性抗性 +15%，帶上異常效應就會解除；變奏入場後普攻最終傷害 +50%（20 秒）。'},
+  // 該層敵人本身的屬性（同屬性抗性較高）。只有一個來源，換期時一起更新
+  foe:{M2:['冷凝'],M3:['冷凝'],M4:['衍射']}},
  waste:{from:'2026-12-21T04:00:00+08:00',to:'2027-01-18T04:00:00+08:00',
   src:[['アラおじ','https://www.araoji-game.com/entry/wuthering-waves198']],
   W:{up:[],down:['冷凝','湮滅'],pick:[],list:[['第 9 層',['氣動']],['第 10 層',['湮滅']],['第 11 層',['導電']],['第 12 層（無盡湍淵）',['冷凝','湮滅']]]}},
@@ -38,7 +40,9 @@ const lead=m=>{const c=m.filter(x=>(L.D.tier[x]||[]).some(r=>r[0]==='輸出'));r
 
 // ---- 存檔 ----
 function plan(){
- const raw=obj(L.p.tower),s={},d={}
+ const raw={...obj(L.p.tower)},s={},d={}
+ // v5.2 以前左右塔 1～3 層是同一格，拆成三層
+ for(const k of ['L','R'])if(obj(raw.slots)[k+'3']){const m=raw.slots[k+'3'],q={...raw.slots},e={...obj(raw.done)};for(const f of 'ABC'){q[k+f]??=m;if(e[k+'3'])e[k+f]=1}delete q[k+'3'];delete e[k+'3'];raw.slots=q;raw.done=e}
  for(const id of ALL){const m=obj(raw.slots)[id];if(Array.isArray(m)&&m.length&&m.length<4&&m.every(x=>Object.hasOwn(CH,x))&&new Set(m.map(base)).size===m.length)s[id]=m.slice()}
  const per=obj(raw.per);if(!raw.per&&raw.period)per.tower=raw.period
  for(const m in MODES)if(per[m]===ENV[m].from)for(const {id} of slotsOf(m))if(obj(raw.done)[id]&&s[id])d[id]=1
@@ -74,8 +78,28 @@ function fit(m,s,live){
  const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=10-tier(c,'輸出')*1.6
  for(const x of m)if(x!==c)v-=tier(x)*.5
  if(e){if(e.up.includes(CH[c][2]))v+=3;if(e.down.includes(CH[c][2]))v-=4;v+=m.filter(x=>e.pick.includes(x)).length*1.5}
+ if(foeOf(s,live).includes(CH[c][2]))v-=3
  if(L.hasVideo(m))v+=.4;if(recOf(m))v+=.4
  return v
+}
+const foeOf=(s,live)=>live&&s.mode&&obj(ENV[s.mode].foe)[s.id]||[]
+// 每一格的理由：主力是誰、屬性合不合、攻略站有沒有推薦
+function why(m,s){
+ const live=envLive(s.mode),c=lead(m),x=CH[c][2],e=live&&s.env?ENV[s.mode][s.env]:null,g=[],b=[],t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
+ if(e){if(e.up.includes(x))g.push(x+'在這裡抗性較低');const k=m.filter(y=>e.pick.includes(y));if(k.length)g.push('攻略站推薦'+k.map(esc).join('、'));if(e.down.includes(x))b.push(x+'在這裡抗性較高')}
+ if(foeOf(s,live).includes(x))b.push('這層敵人是'+x+'屬性')
+ if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
+ return '<p class="twWhy">主力 '+esc(c)+(t?'（'+t[1]+'）':'')+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
+}
+// 低樓層沒有完整隊伍可用時，改派還有疲勞的單人主力；第 3 層再加一位輔助
+function soloFill(t,pick,own){
+ const all={...t,slots:{...t.slots,...pick}},pool=L.roster.filter(x=>!own||L.has(x)),role=(x,k)=>(L.D.tier[x]||[]).some(r=>r[0]===k)
+ for(const s of allSlots(t).filter(s=>s.low&&!all.slots[s.id]).sort((a,b)=>b.cost-a.cost)){
+  const u=used(all),ok=x=>(u[base(x)]||0)+s.cost<=10,by=k=>pool.filter(x=>ok(x)&&role(x,k)).sort((a,b)=>(u[base(a)]||0)-(u[base(b)]||0)||tier(a,k)-tier(b,k))
+  const a=by('輸出')[0]||by('混合')[0];if(!a)continue
+  const m=[a];if(s.low===2){const h=by('輔助').find(x=>base(x)!==base(a));if(h)m.push(h)}
+  all.slots[s.id]=pick[s.id]=m
+ }
 }
 function rows(own){return L.teamRows.filter(r=>!own||r.m.every(L.has)).map(r=>r.m)}
 function autoFill(t){
@@ -96,6 +120,7 @@ function autoFill(t){
   }
   Object.assign(pick,beam[0].pick)
  }
+ if(t.mode==='tower')soloFill(t,pick,own)
  return {pick,todo:todo.filter(s=>!s.grow)}
 }
 // 還排不滿時：剩下的疲勞能用的隊伍裡，找缺最少角色的三隊
@@ -117,9 +142,9 @@ function envHtml(m,k){
 }
 function slotHtml(s,t,u){
  const m=t.slots[s.id],over=m?m.filter(x=>u[base(x)]>capOf(t,x)):[],g=m&&m.length===3?matching(m):null,done=t.done[s.id]
- return '<div class="twSlot'+(m?' on':'')+(over.length?' bad':'')+(done?' done':'')+'"><div class="twHead"><b>'+s.t+'</b><small>'+(t.mode==='tower'?'每人 '+s.cost+' 疲勞':'')+'</small>'+(m?'<label class="twDone"><input type="checkbox" data-twdone="'+s.id+'"'+(done?' checked':'')+'> 打完</label>':'')+'</div>'+
+ return '<div class="twSlot'+(m?' on':'')+(over.length?' bad':'')+(done?' done':'')+'"><div class="twHead"><b>'+s.t+'</b><small>'+(t.mode==='tower'?'每人 '+s.cost+' 疲勞'+(foeOf(s,envLive('tower')).length?'　敵人 '+foeOf(s,true).join('、'):''):'')+'</small>'+(m?'<label class="twDone"><input type="checkbox" data-twdone="'+s.id+'"'+(done?' checked':'')+'> 打完</label>':'')+'</div>'+
  (m?'<button type="button" class="twTeam" data-twpick="'+s.id+'" aria-label="'+esc(s.where)+'，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+
-  (over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+
+  (t.mode==='matrix'?'':why(m,{...s,mode:t.mode}))+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+
   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+s.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+s.id+'">換一隊</button><button type="button" class="plain" data-twdel="'+s.id+'" aria-label="清掉 '+esc(s.where)+'">清掉</button>'+(m.length===3?window.wuRecTag(m):'')+'</div>'
  :'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
 }
@@ -131,12 +156,12 @@ function draw(){
  '<div class="twBar"><div><b>已排 '+n+(mx?' 隊':' / '+ss.length)+'</b><span>打完 '+d+'</span>'+'<span>'+(live?'本期還剩 '+left(Date.parse(ENV[t.mode].to)-Date.now()):mx?'每次改版重置':'新一期環境資料整理中，請先看遊戲內說明')+'</span>'+'</div><div class="btns"><button type="button" class="btn primary" id="twAuto">'+(full?'全部重排':n?'自動補滿':'自動排隊')+'</button><button type="button" class="btn" id="twCopy"'+(n?'':' disabled')+'>複製排表</button><button type="button" class="plain" id="twClear"'+(n?'':' disabled')+'>清空</button></div></div>'+
  '<div class="twOpt"><label class="check"><input type="checkbox" id="twAll"'+(t.all?' checked':'')+'> 用全部角色排（不看我的角色庫）</label>'+(t.mode==='tower'?'<label class="check"><input type="checkbox" id="twSkip"'+(t.skip?' checked':'')+'> 左右塔 1～3 層已自動通關，不用排</label>':'')+'<span>我的角色庫：'+owned+' 位　<button type="button" class="plain" data-lab="bag">'+(owned?'編輯':'去勾選')+' →</button></span></div>'+
  (help.length?'<div class="twHelp"><b>還缺隊伍，最接近能組成的：</b>'+help.map(({m,miss})=>'<span>'+m.map(x=>face(x,28)).join('')+m.map(esc).join('＋')+'<em>缺 '+miss.map(esc).join('、')+'</em></span>').join('')+'</div>':'')+
- (t.mode==='waste'?envHtml('waste','W'):'')+
+ (t.mode==='waste'?envHtml('waste','W'):'')+(t.mode==='tower'&&n?'<details class="twSum" open><summary>每層放誰</summary><ul>'+M.cols.map(c=>'<li><b>'+c.pos+'</b>'+groups(c).flatMap(g=>g.slots).filter(q=>ss.some(s=>s.id===q.id)).sort((a,b)=>a.t<b.t?1:-1).map(q=>'<span><i>'+q.t.replace(/\D/g,'')+' 層</i>'+(t.slots[q.id]?t.slots[q.id].map(esc).join('・'):'<u>未排</u>')+'</span>').join('')+'</li>').join('')+'</ul></details>':'')+
  '<div class="twCols m-'+t.mode+'">'+M.cols.map(c=>'<section class="twCol"><h2>'+(c.pos?'<small>'+c.pos+'</small>':'')+c.name+'</h2>'+groups(c).map(g=>{const u=used(t,'',c.pool||'');return (t.mode==='waste'?'':envHtml(t.mode,g.env))+ss.filter(s=>g.slots.some(q=>q.id===s.id)).map(s=>slotHtml(s,t,u)).join('')}).join('')+'</section>').join('')+'</div>'+
  (bars?'<section class="panel twTire'+(mx?' mx':'')+'">'+bars+'</section>':'')+
- '<details class="note"><summary>怎麼排比較好？</summary><p>'+({tower:'深境區共 12 層、36 枚印記。中塔 4 層每層 5 點疲勞，左右塔第 1～4 層是 1、2、3、4 點，全部滿編要 12 位角色、約 4 支隊伍。先把最強的隊伍留給中塔和左右塔第 4 層，1～3 層敵人等級較低，可以用剩下的角色。</p><p>上期拿到 30 枚以上印記，並滿印記打完左右塔 1～3 層，新一期會沿用同樣陣容自動通關。',
+ '<details class="note"><summary>怎麼排比較好？</summary><p>'+({tower:'深境區共 12 層、36 枚印記。中塔 4 層每層 5 點疲勞，左右塔第 1～4 層是 1、2、3、4 點，全部滿編要 12 位角色、約 4 支隊伍。先把最強的隊伍留給中塔和左右塔第 4 層，1～3 層敵人等級較低，可以用剩下的角色，左右塔 1、2 層單人主力就能打。</p><p>上期拿到 30 枚以上印記，並滿印記打完左右塔 1～3 層，新一期會沿用同樣陣容自動通關。',
  waste:'每關分上下半場，各用一隊，同一位角色不能放在兩隊。同一組兩隊可以從第 7 層用到第 12 層。敵人成群出現，優先選能打群體的隊伍，主力輸出避開該層抗性高的屬性。近幾期上半場開場協奏全滿、下半場開場共鳴能量全滿。',
- matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。4.0 起是新的週期，本期首領抗性與增幅還沒有可靠來源，查到後再補。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）'+(live?'和本期抗性加減':'')+'。它不知道你的練度，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'（日文），譯名與完整效果以遊戲內為準。</p>':'')+'</details>'
+ matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。4.0 起是新的週期，本期首領抗性與增幅還沒有可靠來源，查到後再補。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）'+(live?'、本期抗性加減、攻略站推薦和該層敵人屬性':'')+'。每格下面會寫理由。它不知道你的練度，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'（日文），譯名與完整效果以遊戲內為準。</p>':'')+'</details>'
 }
 
 // ---- 選隊伍視窗 ----
