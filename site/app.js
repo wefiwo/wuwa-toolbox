@@ -6643,7 +6643,7 @@ async function giQuery(key,type){
    body:JSON.stringify({playerId:key.uid,cardPoolId:key.pool,cardPoolType:+type,serverId:key.svr,languageCode:'zh-Hant',recordId:key.rec})});
   if(!r.ok)throw Error('官方伺服器回應 '+r.status+'，請稍後再試。');
   const d=await r.json();
-  if(d?.code!==0||!Array.isArray(d.data))throw Error('官方伺服器不接受這個連結，可能已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。');
+  if(d?.code!==0||!Array.isArray(d.data))throw Object.assign(Error('官方伺服器不接受這個連結，可能已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。'),{refused:true});
   return d.data;
  }catch(e){
   if(e.name==='AbortError')throw Error('官方伺服器沒有回應，請稍後再試。');
@@ -6652,13 +6652,15 @@ async function giQuery(key,type){
  }finally{clearTimeout(t)}
 }
 async function giFetchAll(key,tick){
- const pools={},types=Object.keys(POOLS);
+ const pools={},skip=[],types=Object.keys(POOLS);
  for(let i=0;i<types.length;i++){
   tick(i,types.length,POOLS[types[i]]);
-  const rows=giRows(await giQuery(key,types[i]));if(rows.length)pools[types[i]]=rows;
+  // 主要四池被拒絕＝連結無效；其餘卡池單獨被拒絕時略過並告知，不影響整次匯入
+  try{const rows=giRows(await giQuery(key,types[i]));if(rows.length)pools[types[i]]=rows}
+  catch(e){if(!e.refused||+types[i]<=4)throw e;skip.push(POOLS[types[i]])}
   await new Promise(r=>setTimeout(r,120));
  }
- return pools;
+ return {pools,skip};
 }
 const giSay=(html,cl='')=>{const m=$('giMsg');if(m){m.className='giMsg '+cl;m.innerHTML=html}};
 async function giRun(key){
@@ -6667,7 +6669,7 @@ async function giRun(key){
  if(!giCanFetch()){giSay('Claude 公開頁不能連到官方伺服器。請到 <a href="'+GI_SITE+'" target="_blank" rel="noopener">獨立版的抽卡紀錄 ↗</a> 用同樣步驟匯入。','bad');return}
  giBusy=true;const go=$('giGo');if(go)go.disabled=true;
  try{
-  const pools=await giFetchAll(key,(i,n,name)=>giSay('讀取中 '+(i+1)+' / '+n+'：'+esc(name)+'<span class="giBar"><i style="width:'+Math.round(i/n*100)+'%"></i></span>'));
+  const {pools,skip}=await giFetchAll(key,(i,n,name)=>giSay('讀取中 '+(i+1)+' / '+n+'：'+esc(name)+'<span class="giBar"><i style="width:'+Math.round(i/n*100)+'%"></i></span>'));
   if(!Object.keys(pools).length)throw Error('官方伺服器沒有回傳任何紀錄，連結多半已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。');
   const r=importPools({uid:key.uid,pools});giLink='';renderTracker();
   const total=r.rows.reduce((x,y)=>x+y.got,0),gap=r.rows.filter(x=>x.gap);
@@ -6675,6 +6677,7 @@ async function giRun(key){
   giSay((r.count?'✓ 已匯入「'+esc(r.name)+'」，新增 '+r.count+' 筆（讀到 '+total+' 筆）。':'✓ 紀錄已是最新，沒有新增（讀到 '+total+' 筆）。')+
    '<span class="giSum">'+r.rows.map(x=>'<b>'+esc(POOLS[x.k])+'</b> '+x.got+' 抽'+(x.add&&x.add!==x.got?'（新 '+x.add+'）':'')).join('　')+'</span>'+
    (gap.length?'<span class="giWarn">'+gap.map(x=>esc(POOLS[x.k])).join('、')+' 的新舊紀錄沒有重疊，中間可能有缺，第一個五星的抽數請自行核對。</span>':'')+
+   (skip.length?'<span class="giWarn">官方沒有提供這些卡池的紀錄：'+skip.map(esc).join('、')+'。</span>':'')+
    (r.ok?'':'<span class="giWarn">尚未寫入本機，請先備份。</span>'),r.ok?'ok':'bad');
  }catch(e){giSay(esc(e.message)+' 原有紀錄沒有變更。','bad')}
  finally{giBusy=false;const b=$('giGo');if(b)b.disabled=false}
