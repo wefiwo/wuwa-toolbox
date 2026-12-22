@@ -181,8 +181,8 @@ function autoFill(t,axis){
  for(const pool of new Set(todo.map(s=>s.pool))){
   let beam=[{u:used(t,'',pool),v:0,pick:{}}],idle=0;const twin={};if(t.mode==='tower')for(const s of allSlots(t))(twin[s.env]||=[]).push(s.id)
   for(const s of todo.filter(x=>x.pool===pool).sort((a,b)=>b.w-a.w)){
-   const cand=list.map(m=>({m,b:m.map(base),v:(20+fit(m,s,live,bs))*s.w})).filter(c=>!clash(c.m,s,live)),next=[]
-   for(const st of beam){next.push({st,c:null,v:st.v});for(const c of cand)if(c.m.every((x,i)=>(st.u[c.b[i]]||0)+s.cost<=capOf(t,x)))next.push({st,c,v:st.v+c.v+((twin[s.env]||[]).some(k=>k!==s.id&&(st.pick[k]||t.slots[k])?.join()===c.m.join())?2*s.w:0)})}
+   const cand=list.filter(m=>!clash(m,s,live)).map(m=>({m,b:m.map(base),k:m.join(),lim:m.map(x=>capOf(t,x)-s.cost),v:(20+fit(m,s,live,bs))*s.w})).sort((a,b)=>b.v-a.v),next=[],tw=(twin[s.env]||[]).filter(k=>k!==s.id)
+   for(const st of beam){next.push({st,c:null,v:st.v});const same=tw.map(k=>(st.pick[k]||t.slots[k])?.join()).filter(Boolean),u=st.u;let left=48;for(const c of cand){const tie=same.includes(c.k);if(left<=0&&!tie)continue;let ok=true;for(let i=0;i<c.b.length;i++)if((u[c.b[i]]||0)>c.lim[i]){ok=false;break}if(ok){left--;next.push({st,c,v:st.v+c.v+(tie?2*s.w:0)})}}}  // 每個狀態只留最好的 48 隊，手機上快一倍
    next.sort((a,b)=>b.v-a.v)
    const seen=new Set();beam=[]
    for(const x of next){
