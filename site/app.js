@@ -6631,7 +6631,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
 // v3.2 全站搜尋（/ 或 Ctrl+K）與首頁重置倒數
 (function(){
  const dlg=document.createElement('dialog');dlg.id='cmdk';dlg.setAttribute('aria-label','全站搜尋');
- dlg.innerHTML='<div class="ck-box"><div class="ck-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="ckQ" type="search" placeholder="搜尋工具、角色或隊伍，例如：深塔、鎖暝、心鎖守" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="ckList" aria-expanded="true"><button type="button" class="btn close" id="ckClose" aria-label="關閉">×</button></div><ul id="ckList" role="listbox" aria-label="搜尋結果"></ul><p class="ck-foot">↑↓ 選擇　Enter 前往　Esc 關閉　·　任何頁面按 / 或 Ctrl+K 都能開啟</p></div>';
+ dlg.innerHTML='<div class="ck-box"><div class="ck-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="ckQ" type="search" placeholder="找角色、隊伍或頁面" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="ckList" aria-expanded="true"><button type="button" class="btn close" id="ckClose" aria-label="關閉">×</button></div><ul id="ckList" role="listbox" aria-label="搜尋結果"></ul><p class="ck-foot">↑↓ 選擇　Enter 前往　Esc 關閉　·　任何頁面按 / 或 Ctrl+K 都能開啟</p></div>';
  document.body.appendChild(dlg);
  const open=document.createElement('button');open.id='ckOpen';open.type='button';open.className='way';open.setAttribute('aria-label','全站搜尋（快捷鍵 /）');
  open.innerHTML='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>搜尋</span><kbd>/</kbd>';
@@ -6641,21 +6641,21 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
  const go=(hash,after)=>{dlg.close();if(location.hash!=='#'+hash){location.hash=hash;setTimeout(after,60)}else after()};
  function build(){
   const words={home:'首頁 繼續練習',plan:'抽卡 保底 星聲 預算 墊抽 存抽',tower:'深塔 逆境深塔 深境區 海墟 冥歌海墟 矩陣 終焉矩陣 穩態協議 奇點擴張 分隊 疲勞 耐力 排隊 組隊 四隊',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度'};
-  const tools=VIEWS.filter(v=>v!=='workshop').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'工具',t:(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
-  tools.push({k:'工具',t:'當期卡池',d:'現在的限定角色、武器和剩餘時間',s:'卡池 UP 限定 復刻 下一期 倒數',run:()=>go('plan',openPools)},
-   {k:'工具',t:'練軸器使用教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
-   {k:'工具',t:'備份與還原',d:'資料管理',s:'下載 匯出 匯入 存檔 換手機 換電腦 帳號 切換 新增',run:()=>{dlg.close();$('backup').click()}});
+  const tools=VIEWS.filter(v=>v!=='workshop').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'頁面',t:v==='home'?'首頁':(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
+  tools.push({k:'頁面',t:'當期卡池',d:'現在的限定角色、武器和剩餘時間',s:'卡池 UP 限定 復刻 下一期 倒數',run:()=>go('plan',openPools)},
+   {k:'頁面',t:'練軸器使用教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
+   {k:'頁面',t:'備份與還原',d:'資料管理',s:'下載 匯出 匯入 存檔 換手機 換電腦 帳號 切換 新增',run:()=>{dlg.close();$('backup').click()}});
   const lab=[...document.querySelectorAll('#labMenu [data-lab]')].map(b=>({k:'角色',t:b.querySelector('span').firstChild.textContent,d:b.querySelector('small').textContent,s:'配裝 '+b.dataset.lab+' '+b.textContent,run:()=>{dlg.close();b.click()}}));
-  const chars=Object.keys(CH).map(n=>({k:'角色',t:n,d:[CH[n][1],CH[n][2],CH[n][3]].filter(Boolean).join(' · '),s:n+' '+(typeof aliasAxis==='function'?aliasAxis(n):'')+' '+CH[n][1],img:iconOf(n),run:()=>go('characters',()=>{$('cq').value=n;$('cq').dispatchEvent(new Event('input'));$('cq').scrollIntoView({block:'center'})})}));
+  const chars=Object.keys(CH).map(n=>({k:'角色',t:n,d:[CH[n][1],CH[n][2],CH[n][3]].filter(Boolean).join(' · '),s:n+' '+(typeof aliasAxis==='function'?aliasAxis(n):'')+' '+CH[n][1],img:iconOf(n),run:()=>{dlg.close();window.WuLab.openBuild(n)}}));
   const teams=rotationBook.filter(g=>!g.custom).map(g=>({k:'隊伍',t:g.members.join(' / '),d:g.title,s:g.members.join(' ')+' '+g.members.map(m=>m[0]).join('')+' '+g.title+' '+g.members.map(m=>typeof aliasAxis==='function'?aliasAxis(m):'').join(' '),img:iconOf(g.members[0]),run:()=>go('teams',()=>{pickTeam(g.members)})}));
   items=[...tools,...lab,...chars,...teams];
  }
  function render(){
   const q=norm($('ckQ').value.trim());
   const words=q.split(/\s+/).filter(Boolean);
-  shown=(words.length?items.map(it=>{const hay=norm(it.t+' '+(it.s||'')+' '+(it.d||''));if(!words.every(w=>hay.includes(w)))return null;const t=norm(it.t);return [it,(t.startsWith(words[0])?0:t.includes(words[0])?1:2)+({工具:0,角色:it.img?.2:.1,隊伍:.3}[it.k])]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):items.filter(it=>it.k==='工具'||it.k==='角色'&&!it.img)).slice(0,40);
+  shown=(words.length?items.map(it=>{const hay=norm(it.t+' '+(it.s||'')+' '+(it.d||''));if(!words.every(w=>hay.includes(w)))return null;const t=norm(it.t);return [it,(t.startsWith(words[0])?0:t.includes(words[0])?1:2)+({頁面:0,角色:it.img?.2:.1,隊伍:.3}[it.k])]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):items.filter(it=>it.k==='頁面'||it.k==='角色'&&!it.img)).slice(0,40);
   sel=Math.min(sel,Math.max(0,shown.length-1));
-  $('ckList').innerHTML=shown.length?shown.map((it,i)=>'<li role="option" id="ck'+i+'" data-i="'+i+'" aria-selected="'+(i===sel)+'"><span class="ck-k">'+it.k+'</span>'+(it.img?'<img alt="" src="'+esc(it.img)+'">':'')+'<b>'+esc(it.t)+'</b>'+(it.d?'<small>'+esc(it.d)+'</small>':'')+'</li>').join(''):'<li class="ck-none">找不到符合的項目，試試角色名、拼音或工具名稱。</li>';
+  $('ckList').innerHTML=shown.length?shown.map((it,i)=>'<li role="option" id="ck'+i+'" data-i="'+i+'" aria-selected="'+(i===sel)+'"><span class="ck-k">'+it.k+'</span>'+(it.img?'<img alt="" src="'+esc(it.img)+'">':'')+'<b>'+esc(it.t)+'</b>'+(it.d?'<small>'+esc(it.d)+'</small>':'')+'</li>').join(''):'<li class="ck-none">找不到符合的項目，換個角色名字試試。</li>';
   $('ckQ').setAttribute('aria-activedescendant',shown.length?'ck'+sel:'');
   document.getElementById('ck'+sel)?.scrollIntoView({block:'nearest'});
  }

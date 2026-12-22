@@ -112,7 +112,7 @@ function armList(c){
  for(const w of FOUR_STAR[c]||[])if(!a.some(x=>x.w===w))a.push({w,st:4,ext:1})
  return a
 }
-const armTile=(x,i)=>{const id=wk(x.w),own=armOwned(x.w);return `<li class="${own?'own':''}"><span class="wpN">${x.first?'首選':i}</span>${head(x.w,38)}<div><b>${esc(x.w)}${x.ext?' ※':''}</b><small>${x.st}★${armStat(x.w)?'　'+armStat(x.w):''}</small></div>${W[id]?`<button type="button" class="lx-btn" data-arm="${esc(id)}" aria-pressed="${own}">${own?'✓ 我有':'我沒有'}</button>`:''}</li>`}
+const armTile=(x,i)=>{const id=wk(x.w),own=armOwned(x.w);return `<li class="${own?'own':''}"><span class="wpN">${x.first?'首選':i}</span>${head(x.w,38)}<div><b>${esc(x.w)}${x.ext?' ※':''}</b><small>${x.st}★${armStat(x.w)?'　'+armStat(x.w):''}</small></div>${W[id]?`<button type="button" class="lx-btn" data-arm="${esc(id)}" aria-pressed="${own}">${own?'✓ 我有':'＋ 我有'}</button>`:''}</li>`}
 function armCard(c,bare){
  const a=armList(c),mine=a.find(x=>armOwned(x.w)),type=CH[c][3],rest=weps.filter(x=>owned(x)&&W[x].type===type&&!a.some(y=>wk(y.w)===x))
  const say=!a.length?'':mine?(mine.first?`你有首選「${esc(mine.w)}」，直接用。`:`沒有首選，你目前用「${esc(mine.w)}」最合適。`):weps.some(owned)?(rest.length?'名單上的你都還沒有。你有的同類型：'+rest.map(x=>esc(x)+(armStat(x)?'（'+armStat(x)+'）':'')).join('、')+'，沒有攻略排序，先挑副屬性接近首選的。':'名單上的你都還沒有。'):''
@@ -153,8 +153,8 @@ function statTargets(o,h){
  return Object.fromEntries(['攻擊力','暴擊率','暴擊傷害','共鳴效率'].map(x=>[x,'']))
 }
 function panel(no,stats,a,given){
- return `<div class="lx-card">${step(no,'畢業面板')}
- ${entries(stats).map(([k,v],i)=>`<div class="lx-tr"><label for="lx-stat${i}">${k}<small>${esc(v)||'未提供'}</small></label><input id="lx-stat${i}" type="number" inputmode="decimal" step="any" min="0" max="999999" data-stat="${k}" placeholder="目前" value="${clamp(a[k])||''}"><span>${rowStatus(a[k],v,k)}</span></div>`).join('')}
+ return `<div class="lx-card">${step(no,'畢業面板')}<p class="pnTip">打開遊戲的角色頁，把數字填進來，就知道還差多少。不填也能看建議值。</p>
+ ${entries(stats).map(([k,v],i)=>`<div class="lx-tr"><label for="lx-stat${i}">${k}${k==='共鳴效率'?'（大招回得夠不夠快）':''}<small>${esc(v)||'未提供'}</small></label><input id="lx-stat${i}" type="number" inputmode="decimal" step="any" min="0" max="999999" data-stat="${k}" placeholder="目前" value="${clamp(a[k])||''}"><span>${rowStatus(a[k],v,k)}</span></div>`).join('')}
  </div>`
 }
 // 哪一鏈值得抽：每一鏈比前一鏈多多少
@@ -171,6 +171,9 @@ function chainCard(c,no){
  const rf=signOf(c)?`<p class="lx-line">專武精 1 → 精 5：${main?`全隊約 <b>+${Math.round(refPct(c,1,at))}%</b>（以${at?' '+at+' ':' 0 '}鏈當主力）`:`全隊約 <b>+${Math.round(refPct(c,0,at))}%</b>`}。${(main?REF_SRC.includes(c):MATE_REF[c])?'':'這位沒有實測，用同定位的平均。'}</p>`:''
  return `<div class="lx-card">${step(no,'共鳴鏈，哪一鏈有差')}<ol class="chList">${rows}</ol><p class="wpSay">${say}</p>${rf}<small>比前一鏈多出的提升。${main||!team?'':'這位多半當隊友，這裡看的是全隊傷害。'}${src?'取自 '+[guideLink('https://slyraf.com/en/wuthering-waves/dpr/dprranking/','slyraf'),guideLink('https://arabwuwa.com/','arabwuwa'),guideLink('https://wudamage.com/','wudamage'),guideLink('https://wutheringlab.com/','wutheringlab')].join('、')+' 的計算與官方攻略，'+(src>1?'多個來源取平均':'只有一個來源')+'。':'沒有找到實測，依'+guideLink('https://ww.nanoka.cc/character/'+(H[c]?.id||''),'共鳴鏈原文')+'估計。'}${team&&!main?(src?'換一支隊伍，全隊提升會有出入。':'全隊提升也是估計。'):''}「關鍵」是攻略點名的鏈。${rf?'精煉取自 '+guideLink('https://www.bilibili.com/video/BV1q9eg61EZh/','清紛_ 整理的全隊 DPS')+'和'+guideLink('https://www.bilibili.com/video/BV1gNa96HEQ4/','易水要早睡丶的實測')+'。':''}</small></div>`
 }
+// 隊友那一段先給答案：最推薦的一隊；沒有的話再給用自己角色就能組的一隊
+const mateTop=x=>{const l=axRows(),a=bestFor(x,l);if(!a)return '';const own=a.m.every(has)?null:has(x)?bestFor(x,l.filter(r=>r.m.every(has))):null,row=(t,r)=>`<div class="mtTop"><small>${t}</small><span class="mtFaces">${r.m.map(y=>head(y,40)).join('')}</span><b>${r.m.map(esc).join(' / ')}</b>${btn('squad',r.id,'去練 →')}</div>`;return row(own?'最推薦':a.m.every(has)?'最推薦，你都有':'最推薦',a)+(own?row('用你有的角色',own):'')+'<small class="mtAlt">也可以這樣換</small>'}
+const SKN={共鳴回路:'角色專屬的特殊招',共鳴解放:'大招 R',共鳴技能:'技能 E',常態攻擊:'普攻',變奏技能:'換人進場那一招'}
 function build(){
  autoHero()
  let o=O[n],h=H[n],a=obj(p.panels[n])
@@ -178,14 +181,14 @@ function build(){
  const tags=s=>`<small class="ecTip">五格各選什麼主屬性（數字是聲骸的費用）</small><div class="ecTags">${s.main.map(([c,k])=>`<span class="lx-tag"><b>${c}</b>${esc(k)}</span>`).join('')}</div>`
  const echo=s=>echoRow(s)+tags(s)
  return pickHero()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
- <ol class="lx-order">${o.skill.map(([t,k])=>`<li title="${esc(k)}">${esc(t)}</li>`).join('')}</ol>
+ <ol class="lx-order">${o.skill.map(([t,k])=>`<li title="${esc(k)}">${esc(t)}${SKN[t]?`<small>${SKN[t]}</small>`:''}</li>`).join('')}</ol>
  <details><summary>基礎連招</summary><p>${esc(o.combo)}</p></details></div>
  <div class="lx-card">${step(2,'聲骸')}${echo(o.main)}
  <small class="ecSub">副屬性優先順序　${esc(o.sub).replaceAll('&gt;',' › ')}</small>
  ${o.spare?`<details><summary>替代聲骸</summary>${echo(o.spare)}</details>`:''}</div></div>
  <div class="lx-grid"><div class="lx-card">${step(3,'武器與替代')}
  ${armCard(n,true)}${armSrc()}</div>
- <div class="lx-card">${step(4,'隊友')}
+ <div class="lx-card">${step(4,'隊友')}${mateTop(n)}
  ${o.team.map(g=>`<div class="lx-row lx-mates">${mateOrder(n,g).map(x=>btn('build',x,head(x,32)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}</div></div>
  ${chainCard(n,5)}
  ${panel(6,statTargets(o,h),a,o.stats.length)}
@@ -349,7 +352,7 @@ function squad(r){
  return `<div class="lx-card lx-party${r.tag?' top':''}"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈'+(hasSign(x)?'・專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):''):'缺少'}</small></button>`).join('')}</div>${r.tag?'<p class="ptTag">'+r.tag+'</p>':''}<small class="dpsLine">${dpsText(m)}</small>${miss.length?'':`<small class="mtWhy">${powerWhy(m)}</small>`}${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'去練 →':'看連招 →')}</div></div>`
 }
 function match(){
- return `<p>這裡的 ${axRows().length} 隊都有整理好的軸，點「去練」就能跟著打。你有 ${roster.filter(has).length} 位角色。</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','抽誰能組隊'],mf)}
+ return `<p>這裡的 ${axRows().length} 隊都有整理好的軸，點「去練」就能跟著打。DPS 是每秒傷害，好上手和穩定滿分都是 10 分。你有 ${roster.filter(has).length} 位角色。</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','抽誰能組隊'],mf)}
  ${select('lx-find','包含隊員',[['','不限'],...roster],needle)}${tab('bag','改角色庫 →')}</div>
  <div id="lx-matches">${matches()}</div>`
 }
@@ -424,7 +427,7 @@ document.addEventListener('click',e=>{
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
 })
 addEventListener('hashchange',enter)
-window.WuLab={hasAxis,axRows,bestFor,mateOrder,effBy,effOf,effFree,clampNum:clamp,panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
+window.WuLab={openBuild:x=>{n=x;picked=true;go('build')},hasAxis,axRows,bestFor,mateOrder,effBy,effOf,effFree,clampNum:clamp,panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
 if(typeof filterAxes==='function'&&document.getElementById('teamList')?.children.length)filterAxes()
 enter()
