@@ -114,3 +114,49 @@ footer{border-top:1px solid var(--line);margin-top:88px;padding-top:28px;color:#
 @media(max-width:640px){#labNav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;padding:0!important}#labNav button{padding:12px 2px!important;font-size:14px;text-align:center;white-space:nowrap;margin:0!important}}
 .bagVer{display:flex;align-items:center;gap:14px;margin:12px 0}.bagVer>span{color:var(--muted);font-size:14px;flex:none}.bagVer .seg{display:flex;flex:0 1 520px;min-width:0}.bagVer .seg button{flex:1;min-width:0;min-height:44px;display:flex;align-items:baseline;justify-content:center;gap:7px;padding:9px 6px;font-size:15px}.lab .bagVer small{display:inline;font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:640px){.bagVer{gap:0;margin:10px 0}.bagVer>span{display:none}.bagVer .seg{flex:1}.bagVer .seg button{display:grid;justify-items:center;gap:0;padding:6px 2px;line-height:1.35}.lab .bagVer small{font-size:11.5px}}
+/* v7.2 看得清楚：選中＝實心金、可操作的東西有明確邊界、說明字加亮加大、固定列不透明 */
+html:root:root{--line:#ffffff2b;--muted:#c0bbb0;--edge:#ffffff61;--edge2:#ffffff4a;--card:#19191c}
+.crumb,footer,.srcGrid small,.resetLine small,.pnIn input::placeholder{color:#a9a499}input::placeholder,textarea::placeholder{color:#a09b90;opacity:1}
+/* 選中狀態 */
+.seg button[aria-pressed=true],.tabs button[aria-pressed=true],.lab .bagVer button[aria-pressed=true],.lab .bagMode button[aria-pressed=true]{background:var(--accent)!important;color:#15120b!important;font-weight:700;box-shadow:none}
+.seg button[aria-pressed=true] small,.lab .bagVer button[aria-pressed=true] small{color:#15120bcc!important}
+.seg button[aria-pressed=false],.tabs button[aria-pressed=false]{background:transparent!important;color:#d8d3c8!important}
+.seg{background:#1d1d20;box-shadow:inset 0 0 0 1px var(--line)}
+[data-axis],.axTabs button{border-color:var(--edge2)!important}
+.tmCard[aria-pressed=true]{background:#d9ba862e;border:2px solid var(--accent)}
+nav .way[aria-current=page]::after{height:3px;border-radius:3px;box-shadow:none}
+#labNav button.hot{box-shadow:inset 0 -3px var(--accent);color:var(--accent)!important}
+/* 按鈕、欄位、卡片的邊界 */
+.btn,.lx-btn,.lx-home button,.lx-party button,.lab button.lx-btn:not(.hot),.dock .searchBtn{background:#232327;border-color:var(--edge2)}.btn:hover,.lx-btn:hover{background:#303035;border-color:#ffffff8c}
+.btn.primary,.lab .hot,.lab .hot:hover{background:var(--fg);border-color:transparent;color:#111113}#labNav button,#labNav button.hot{background:none!important;border-color:transparent!important}
+input:not([type=checkbox]),textarea,select,.lab .lx-unit>select,.lab .lx-unit .sigBox.on select{background-color:#17171a!important;border:1px solid var(--edge)!important}
+.lab .lx-unit .sigBox select{border-width:1px!important;border-radius:9px!important}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid #ffffffa6;border-radius:6px;background:#17171a;display:inline-grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}input[type=checkbox]:checked::before{content:"";width:6px;height:11px;border:solid #15120b;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+input[role=switch]{display:none}
+.tmCard,.twSlot,.npCard,.pnRow,.lab .lx-unit.on,.lab .lx-unit.has,.twWays{background:var(--card);border:1px solid var(--line)}.tmCard:hover{border-color:var(--edge);background:#222226}
+.hmList .tmCard{background:none;border:0;border-bottom:1px solid var(--line)}
+.tmSlot>button:first-child{border-color:var(--edge2)!important}
+.twWays{border-color:#d9ba8680}.twWays summary{color:var(--accent);font-weight:600;font-size:15px}
+.twAct .plain,.stepHead .plain,.twBar .plain{border:1px solid var(--edge2);border-radius:10px;padding:8px 13px}
+.lab .lx-unit.none{border-color:var(--edge2)}.lab .lx-unit.none>button:first-child{color:#b5b0a5!important}.lx-unit.none>button:first-child img{opacity:.55!important}.lx-unit.none .soloBtn img{opacity:.7!important}.noTag{color:#b5b0a5}
+.lab .lx-unit .sigBox{border:1px solid var(--line);background:#121214}.lab .lx-unit .sigBox.on{border-color:#d9ba868c;background:#d9ba8617}
+.twEl{font-size:13.5px;font-weight:500;background:color-mix(in srgb,var(--el) 30%,#101012)!important;color:color-mix(in srgb,var(--el) 45%,#fff)!important}.twEl.down{background:none!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--el) 62%,transparent);color:color-mix(in srgb,var(--el) 50%,#e8e4da)!important}
+/* 固定列不再透字 */
+.dock{background:#0e0e10;backdrop-filter:none}.twBar{background:#1f1f23!important;box-shadow:0 0 0 1px var(--line),0 12px 24px #0b0b0de6}
+/* 說明字 */
+.twWhy,.twSlot small,.tmCard small,.lab small,.lx-line,.hint,.twEnv small,.twTok,.twOpt span{font-size:14px;color:var(--muted)}.twWhy b{color:var(--accent)!important;font-weight:600}
+.lab .bagVer small,.seg button small{font-size:12.5px}.twSlot,.twEnv{font-size:14.5px}.twSum{font-size:15px}.twSum h3,.twSum b{color:var(--accent)}
+#drill,.drill,.drBox{background:var(--card)!important;border-color:var(--edge2)!important}
+/* 首頁 */
+.heroTag b{font-size:17px}.heroTag span{font-size:14px;font-weight:600;color:color-mix(in srgb,var(--el) 58%,#fff)}.seaHero .heroLead{color:#d8d3c8}.heroFacts{border-color:#ffffff52}.heroFacts span{color:#c9c4b8}
+.idxList i,.more{color:var(--accent)}
+@media(max-width:940px){nav{background:#0e0e10;backdrop-filter:none;border-color:var(--edge2)}nav .way{font-size:12.5px;color:#c9c4b8}nav .way[aria-current=page]{color:var(--accent);font-weight:700}.heroTag b{font-size:15px}.heroTag span{font-size:13px}.heroFacts span{font-size:13px}.heroFacts b{font-size:14.5px}}
+.lab button.lx-btn.hot{background:var(--fg);border-color:transparent;color:#111113}#labNav button.lx-btn.hot{color:var(--accent)!important}
+button[aria-pressed=true]:is(.btn,.lx-btn,.axTab,.mini,[data-axmode],[data-view]){background:var(--accent)!important;color:#15120b!important;border-color:transparent!important}
+.twTeam span,.twTeam,.lab .lx-unit .sigBtn,.tmSlot small{font-size:13.5px}#backup span{font-size:13.5px}.acctBadge{font-size:12px}
+#guideBody button[aria-pressed=true]{background:var(--accent)!important;color:#15120b!important;border-color:transparent!important}
+.roster button{background:#232327;border-color:var(--edge2)}.roster button[aria-pressed=true]{background:#d9ba862e;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#twDlg .tmCard{height:auto!important;min-height:62px;overflow:visible}#twDlg .twList,#twDlg [id*=List]{grid-auto-rows:max-content}#twDlg .tmCard small{line-height:1.55}
+.fields input[type=checkbox],.check input[type=checkbox],input[type=checkbox]{width:22px!important;height:22px!important;min-height:0!important;padding:0!important;border-radius:6px!important}
+.twBar::before{content:"";position:absolute;left:-1px;right:-1px;bottom:100%;height:14px;background:var(--bg)}

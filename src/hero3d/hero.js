@@ -13,30 +13,30 @@ async function field(){
 const glowTex=()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new CanvasTexture(c)}
 const seaVert=`attribute float aY;attribute float aG;varying float vH;varying float vG;varying vec3 vP;varying float vD;
 void main(){vec3 p=vec3(position.x,aY,position.z);vH=aY;vG=aG;vP=p;vec4 m=modelViewMatrix*vec4(p,1.);vD=-m.z;gl_Position=projectionMatrix*m;}`
-const seaFrag=`precision mediump float;varying float vH;varying float vG;varying vec3 vP;varying float vD;uniform vec3 uT[3];uniform vec3 uC[3];uniform float uP[3];uniform vec2 uHalf;
+const seaFrag=`precision mediump float;varying float vH;varying float vG;varying vec3 vP;varying float vD;uniform vec3 uT[3];uniform vec3 uC[3];uniform float uP[3];uniform vec2 uHalf;uniform float uF;
 void main(){float e=smoothstep(uHalf.x,uHalf.x*.62,abs(vP.x))*smoothstep(uHalf.y,uHalf.y*.7,abs(vP.z));
- float crest=smoothstep(.02,.62,vH);vec3 c=mix(vec3(.47,.45,.41),vec3(1.,.86,.62),crest*.85);
+ float crest=smoothstep(.02,.62,vH);vec3 c=mix(vec3(.62,.59,.53),vec3(1.,.87,.62),crest*.85);
  for(int i=0;i<3;i++){float d=distance(vP.xz,uT[i].xz);float l=exp(-d*d*.42)*uP[i];c=mix(c,uC[i]*1.25,clamp(l*.95,0.,.92));}
  c+=vec3(.42,.35,.24)*vG*.8;c=min(c,vec3(1.,.95,.86));
- float f=smoothstep(23.,8.5,vD);gl_FragColor=vec4(c,(.5+.5*crest+vG*.8)*e*f);}`
+ float f=smoothstep(23.*uF,8.5*uF,vD);gl_FragColor=vec4(c,(.62+.38*crest+vG*.8)*e*f);}`
 export async function mount(box,opt){
  const f=await field(),calm=matchMedia('(prefers-reduced-motion:reduce)').matches
  let gl;try{gl=new WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'})}catch{return null}
  gl.toneMapping=NoToneMapping;gl.outputColorSpace=SRGBColorSpace;gl.setClearColor(BG,1)
  const cv=gl.domElement;cv.setAttribute('aria-hidden','true');box.prepend(cv)
- const sc=new Scene,cam=new PerspectiveCamera(32,1,.1,60);sc.fog=new Fog(BG,9,27)
+ const sc=new Scene,cam=new PerspectiveCamera(32,1,.1,60);sc.fog=new Fog(BG,9,27);const FOG={value:1}
  // 海面
  const xz=new Float32Array(NX*NZ*3);for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3;xz[k]=i*D-W/2;xz[k+2]=j*D-H/2}
  const P=new BufferAttribute(xz,3),Y=new BufferAttribute(new Float32Array(f.h.length),1),G=new BufferAttribute(new Float32Array(f.g.length),1);Y.setUsage(DynamicDrawUsage);G.setUsage(DynamicDrawUsage)
  const tri=[],seg=[];for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i;if(i<NX-1){seg.push(k,k+1);if(j<NZ-1)tri.push(k,k+NX,k+1,k+1,k+NX,k+NX+1)}}
  const geo=ix=>{const g=new BufferGeometry;g.setAttribute('position',P);g.setAttribute('aY',Y);g.setAttribute('aG',G);g.setIndex(ix);return g}
  const T=opt.towers.map((t,i)=>({...t,i,pos:new Vector3,col:new Color(t.color),pulse:0}))
- const uni={uT:{value:T.map(t=>t.pos)},uC:{value:T.map(t=>t.col)},uP:{value:[1,1,1]},uHalf:{value:new Vector2(W/2,H/2)}}
+ const uni={uT:{value:T.map(t=>t.pos)},uC:{value:T.map(t=>t.col)},uP:{value:[1,1,1]},uHalf:{value:new Vector2(W/2,H/2)},uF:{value:1}}
  const skin=new Mesh(geo(tri),new ShaderMaterial({vertexShader:seaVert,fragmentShader:`void main(){gl_FragColor=vec4(${[11,11,13].map(v=>(v/255).toFixed(4)).join()},1.);}`,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:2}))
  const lines=new LineSegments(geo(seg),new ShaderMaterial({vertexShader:seaVert,fragmentShader:seaFrag,uniforms:uni,transparent:true,depthWrite:false}))
  skin.frustumCulled=lines.frustumCulled=false;lines.renderOrder=2;sc.add(skin,lines)
  // 塔：一整支斜切頂的石碑切成四層，層間留一道發光細縫
- const tex=glowTex(),stone=()=>new ShaderMaterial({uniforms:{c:{value:new Color(1,1,1)},k:{value:0},b:{value:0}},vertexShader:`varying vec3 n;varying vec3 p;varying float d;void main(){n=normalize(normalMatrix*normal);p=position;vec4 m=modelViewMatrix*vec4(position,1.);d=-m.z;gl_Position=projectionMatrix*m;}`,fragmentShader:`precision mediump float;varying vec3 n;varying vec3 p;varying float d;uniform vec3 c;uniform float k;uniform float b;void main(){vec3 q=normalize(n);float l=max(dot(q,normalize(vec3(-.72,.35,.6))),0.);float r=pow(1.-abs(q.z),2.4);vec3 s=mix(vec3(.030,.030,.036),vec3(.40,.385,.36)*(.55+.45*smoothstep(-2.,2.,p.x*2.+p.y)),l*l);s+=vec3(.30,.27,.22)*r*.35;float g=smoothstep(b+.34,b,p.y)+smoothstep(b+.55,b+.80,p.y)*.6;s+=c*g*(.13+.42*k);float f=smoothstep(27.,9.,d);gl_FragColor=vec4(mix(vec3(.043,.043,.051),s,f),1.);}`})
+ const tex=glowTex(),stone=()=>new ShaderMaterial({uniforms:{c:{value:new Color(1,1,1)},k:{value:0},b:{value:0},f0:FOG},vertexShader:`varying vec3 n;varying vec3 p;varying float d;void main(){n=normalize(normalMatrix*normal);p=position;vec4 m=modelViewMatrix*vec4(position,1.);d=-m.z;gl_Position=projectionMatrix*m;}`,fragmentShader:`precision mediump float;varying vec3 n;varying vec3 p;varying float d;uniform vec3 c;uniform float k;uniform float b;uniform float f0;void main(){vec3 q=normalize(n);float l=max(dot(q,normalize(vec3(-.72,.35,.6))),0.);float r=pow(1.-abs(q.z),2.4);vec3 s=mix(vec3(.062,.060,.066),vec3(.60,.575,.53)*(.55+.45*smoothstep(-2.,2.,p.x*2.+p.y)),l*l);s+=vec3(.30,.27,.22)*r*.35;float g=smoothstep(b+.34,b,p.y)+smoothstep(b+.55,b+.80,p.y)*.6;s+=c*g*(.26+.45*k);float f=smoothstep(27.*f0,9.*f0,d);gl_FragColor=vec4(mix(vec3(.043,.043,.051),s,f),1.);}`})
  for(const t of T){
   const g=t.g=new Group,mid=t.i===1,HH=mid?3.95:3.0,R0=mid?.47:.41,R1=.66,n=4,gap=.055,fh=(HH-gap*(n-1))/n;t.floors=[];const rad=y=>R0*(1-(1-R1)*y/HH)
   for(let k=0;k<n;k++){
@@ -59,7 +59,7 @@ export async function mount(box,opt){
  // 版面
  let w=0,h=0,dpr=Math.min(devicePixelRatio||1,1.75),wide=false;const look=new Vector3
  function size(){
-  w=box.clientWidth;h=box.clientHeight;if(!w||!h)return;wide=w>820;const nar=!wide;gl.setPixelRatio(dpr);gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=nar?38:30
+  w=box.clientWidth;h=box.clientHeight;if(!w||!h)return;wide=w>820;uni.uF.value=FOG.value=wide?1.15:1.5;sc.fog.far=wide?31:40;sc.fog.near=wide?10:14;const nar=!wide;gl.setPixelRatio(dpr);gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=nar?38:30
   const gap=nar?Math.min(2.1,w/h*3.5):2.55;T.forEach((t,i)=>{t.pos.set((i-1)*gap,0,i===1?-1.25:.1);t.g.position.copy(t.pos)})
   if(wide)cam.setViewOffset(w,h,-w*.17,-h*.035,w,h);else cam.setViewOffset(w,h,0,-h*.225,w,h)
   motes.material.uniforms.r.value=dpr;cam.updateProjectionMatrix()
@@ -81,9 +81,9 @@ export async function mount(box,opt){
  for(let i=0;i<40;i++)f.step(time,1)
  function paint(dt){
   Y.array.set(f.h);G.array.set(f.g);Y.needsUpdate=G.needsUpdate=true
-  for(const t of T){t.pulse=Math.max(0,t.pulse-dt*.55);const k=Math.max(t.pulse,hover===t?1:0);uni.uP.value[t.i]=.62+.38*k
-   t.floors.forEach((q,i)=>{const o=(hover===t?.07:0)*i;q.b.position.y+=(q.b.userData.y+o-q.b.position.y)*Math.min(1,dt*7+(dt?0:1));q.b.material.uniforms.k.value=k;q.ed.material.opacity=.26+.4*k;if(q.slit){q.slit.position.y=q.b.position.y-(q.b.userData.y-(q.slit.y0??=q.slit.position.y))-o*.5/Math.max(i,1);q.lamp.position.y=q.slit.position.y;q.slit.material.opacity=.6+.4*k;q.lamp.material.opacity=.36+.5*k}})
-   t.ring.rotation.set(.34+Math.sin(time*.5+t.i)*.1,time*.3,Math.cos(time*.4+t.i*2)*.1);t.ring.material.opacity=.26+.6*k}
+  for(const t of T){t.pulse=Math.max(0,t.pulse-dt*.55);const k=Math.max(t.pulse,hover===t?1:0);uni.uP.value[t.i]=.85+.15*k
+   t.floors.forEach((q,i)=>{const o=(hover===t?.07:0)*i;q.b.position.y+=(q.b.userData.y+o-q.b.position.y)*Math.min(1,dt*7+(dt?0:1));q.b.material.uniforms.k.value=k;q.ed.material.opacity=.5+.4*k;if(q.slit){q.slit.position.y=q.b.position.y-(q.b.userData.y-(q.slit.y0??=q.slit.position.y))-o*.5/Math.max(i,1);q.lamp.position.y=q.slit.position.y;q.slit.material.opacity=.85+.15*k;q.lamp.material.opacity=.55+.4*k}})
+   t.ring.rotation.set(.34+Math.sin(time*.5+t.i)*.1,time*.3,Math.cos(time*.4+t.i*2)*.1);t.ring.material.opacity=.42+.5*k}
   const a=Math.sin(time*.06)*.16+px*.10,R=wide?12.9:15.2;cam.position.set(Math.sin(a)*R,(wide?3.3:4.4)-py*.18,Math.cos(a)*R);look.set(0,wide?1.35:1.25,0);cam.lookAt(look);cam.updateMatrixWorld()
   gl.render(sc,cam);labels()
  }
