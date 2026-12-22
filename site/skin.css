@@ -411,3 +411,4 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 .lx-order li small{display:block;font-size:12.5px;color:var(--muted);font-weight:400;line-height:1.3}
 @media(max-width:600px){.mtTop{padding:12px}.mtTop b{font-size:15.5px}}
 .pnTip{margin:-4px 0 12px;color:var(--muted);font-size:15px}
+.twLeg{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 var(--s2);color:var(--muted);font-size:15px}.twLeg span{display:inline-flex;align-items:center;gap:8px}.twLeg i{width:22px;height:14px;border-radius:4px;background:#2f5a48;border:1.5px solid #2f5a48}.twLeg i.hi{background:none;border-color:#6fae93}
