@@ -382,3 +382,8 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 .twAct .btn.primary{min-width:0!important}.twSlot .twAct{flex-wrap:wrap}
 @media(max-width:700px){.twSlot .twHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}.twSlot .twHead>small{order:2;flex:1 1 100%}}
 .twSlot.many .twAct .btn.primary{flex:1 1 100%;max-width:none}.twSlot.many .twAct .plain{flex:1 1 auto}
+/* v9.7 配隊建議、武器替代 */
+.mtSet{display:block;margin:12px 0}.wpCard>.lx-row{align-items:center}.wpCard>.lx-row h2{line-height:1.3}.wpCard>.lx-row img{align-self:center}
+.wpCard>.lx-row h2,.wpCard>.lx-row h2:first-of-type{margin-top:0!important;margin-bottom:0!important}
+.ecRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:6px 0 12px}.ecRow small{display:block;font-size:13.5px;color:var(--muted);line-height:1.4}.ecRow b{font-size:17px;font-weight:600}.ecPic{border-radius:12px;background:#202024;flex:none;object-fit:contain}.ecPic.set{border-radius:50%;background:none}.ecSets span{display:inline-flex;align-items:center;gap:6px;margin-right:12px;font-size:16px}.ecTip,.ecSub{display:block;margin:8px 0 6px;line-height:1.6}.ecTags{display:flex;flex-wrap:wrap;gap:8px}.ecTags .lx-tag{font-size:15px;padding:5px 10px}.ecTags .lx-tag b{color:var(--accent);margin-right:6px}
+.ecTags .lx-tag{margin:0}.lab .lx-person{border-top:0!important;padding-top:0!important}

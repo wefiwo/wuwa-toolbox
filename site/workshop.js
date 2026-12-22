@@ -45,6 +45,8 @@ const dpsOf=m=>{const d=dpsBy.get(guideKey(m));if(!d)return null;const ok=d.v.fi
 const wan=v=>(Math.round(v*10+1e-6)/10).toFixed(1)+' 萬'
 const dpsText=m=>{const d=dpsOf(m);if(!d)return '沒有 DPS 數據，依強度榜推估名次';const [v,a,e,st]=d.pick;return `<b>${wan(v)} DPS</b>（${AXIS[a]}${e?`，好上手 ${e}・穩定 ${st}`:''}）${d.top[0]>v+.05?`　${AXIS[d.top[1]]}可到 ${wan(d.top[0])}`:''}`}
 const hasVideo=m=>!!bookOf(m)?.cf
+let picked=false
+const autoHero=()=>{if(picked||has(n)||!roster.some(has))return;const l=axRows().filter(r=>r.m.every(has)).sort((a,b)=>power(b.m)-power(a.m))[0];n=l?leadOf(l.m):roster.find(has)}
 function pickHero(){return `<div class="lx-card lx-person">${head(n,68)}<div>${select('lx-hero','共鳴者',roster,n)}<div class="lx-line">${CH[n][2]} · ${CH[n][3]}　${has(n)?chain(n)+' 鏈':'未持有'}</div></div>${btn('own',n,has(n)?'已持有 ✓':'＋ 加入角色庫',has(n)?'hot':'')}${fromTeam?'<a href="#teams">回到打法 ↑</a>':''}</div>`}
 function render(){
  if(who!==accts.cur)data()
@@ -67,7 +69,7 @@ function crew(open){
  let label=names?.join('/')||''
  if($('labCrew').dataset.seq===label)return
  $('labCrew').dataset.seq=label;lastTeam=names?.slice()||[]
- $('labCrew').innerHTML=label?`<details class="lx-min" ${open?'open':''}><summary>這隊用什麼武器、聲骸？沒專武用哪把？　<span>${names.join(' · ')}</span></summary><div class="lx-list">${names.map(c=>{const h=H[c];const o=O[c];return `<div class="lx-card"><div class="lx-row">${head(c)}<strong>${c}</strong>${btn('build',c,'怎麼配 →')}</div>${armCard(c,true)}${o?`<small>${o.main.echo} ＋ ${o.main.sets.join('、')}<br>${mainLine(o)}${o.stats.length?'<br>畢業面板　'+statLine(o):''}</small>`:'官方攻略站尚無資料'}</div>`}).join('')}</div></details>`:''
+ $('labCrew').innerHTML=label?`<details class="lx-min" ${open?'open':''}><summary>這隊用什麼武器、聲骸？沒專武用哪把？　<span>${names.join(' · ')}</span></summary><div class="lx-list">${names.map(c=>{const h=H[c];const o=O[c];return `<div class="lx-card"><div class="lx-row">${head(c)}<strong>${c}</strong>${btn('build',c,'怎麼配 →')}</div>${armCard(c,true)}${o?`${echoRow(o.main)}<small>${mainLine(o)}${o.stats.length?'<br>畢業面板　'+statLine(o):''}</small>`:'官方攻略站尚無資料'}</div>`}).join('')}</div></details>`:''
 }
 new MutationObserver(()=>crew()).observe($('guideShell'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})
 $('pickLinks').innerHTML=tab('match','看哪一隊最適合我 →')
@@ -129,13 +131,18 @@ const sigBtn=x=>{const w=signOf(x);if(!w)return '<span class="sigNone">沒有專
 // 未持有的格子：「怎麼配」旁的小武器圖，點亮＝只有專武
 const soloBtn=x=>{const w=signOf(x);if(!w)return '';const k=soloOf(x);return `<button type="button" class="soloBtn${k?' on':''}" data-sig="${x}" aria-pressed="${k}" aria-label="只有${x}的專武 ${esc(w)}" title="只有專武：${esc(w)}">${wepPic(w,30)}</button>`}
 const armSrc=()=>`<small>首選與替代順序取自${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}；標 ※ 的四星取自 ${guideLink('https://www.prydwen.gg/wuthering-waves/','Prydwen')} 武器榜，以精煉 5 計。</small>`
-let armQ='',armMine=false,armOne=''
+// 聲骸與套裝小圖（img/e/）
+const EP={"無常凶鷺":"ImpermanenceHeron","共鳴迴響·鳴式·虛造神型":"ReminiscenceThrenodianVoidborneConstruct","輝螢軍勢":"LampylumenMyriad","千傀重樓":"ThousandPuppetPavilion","夢魘·無冠者":"NightmareCrownless","封庭械囿":"ForbiddenBastion","無歸的謬誤":"FallacyOfNoReturn","鳴鐘之龜":"BellBorneGeochelone","羅蕾萊":"Lorelei","嘆息古龍":"DragonofDirge","夢魘·哀聲鷙":"NightmareMourningAix","角":"Jue","夢魘·無常凶鷺":"NightmareImpermanenceHeron","異構武裝":"SentryConstruct","夢魘·雲閃之鱗":"NightmareThunderingMephis","夢魘·輝螢軍勢":"NightmareLampylumenMyriad","夢魘·燎照之騎":"NightmareInfernoRider","燎照之騎":"InfernoRider","飛廉之猩":"FeilianBeringal","赫卡忒":"Hecate","無妄者":"Dreamless","榮光節使":"Capitaneus","共鳴迴響·芙露德莉斯":"ReminiscenceFleurdelys","榮耀獅像":"LionessofGlory","夢魘·赫卡忒":"NightmareHecate","偽作的神王":"TheFalseSovereign","朔雷之鱗":"TempestMephis","海之女":"LadyoftheSea","蝕脊龍":"Corrosaurus","共鳴迴響·芬萊克":"ReminiscenceFenrico","共鳴迴響·鳴式·利維亞坦":"ReminiscenceThrenodianLeviathan","海維夏":"Hyvatia","爐芯機骸":"ReactorHusk","辛吉勒姆":"Sigillum","雙極·星升輝銃":"TwinNovaNebulousCannon","哀聲鷙":"MourningAix","無銘探索者":"NamelessExplorer","夢魘·飛廉之猩":"NightmareFeilianBeringal","共鳴迴響·達妮婭":"ReminiscenceDenia","共鳴迴響·夢魘亞當·碎骨":"ReminiscenceNightmareAdamSmasher","格洛獁圖":"Glommoth","共鳴迴響·天演溯心":"ReminiscenceSuhsintheInevitable","天傀劫煞":"CalamityEffigy","萬囮牢·朽軀":"MyriadSnareRustfireChassis","夢魘·朔雷之鱗":"NightmareTempestMephis","絕息魄":"Soulfrayer","解形煞":"p6000223","波萊莫斯":"p6000244","輕雲出月":"s_MoonlitClouds","雪落無聲之願":"s_WishesofQuietSnowfall","凝夜白霜":"s_FreezingFrost","羽落空塵之歌":"s_SongofFeatheredTrace","沉日劫明":"s_SunSinkingEclipse","隱世回光":"s_RejuvenatingGlow","幽夜隱匿之帷":"s_MidnightVeil","無懼浪濤之勇":"s_TidebreakingCourage","此間永駐之光":"s_EternalRadiance","浮星祛暗":"s_CelestialLight","凌冽決斷之心":"s_FrostyResolve","不絕餘音":"s_LingeringTunes","徹空冥雷":"s_VoidThunder","高天共奏之曲":"s_EmpyreanAnthem","熔山裂谷":"s_MoltenRift","嘯谷長風":"s_SierraGale","流雲逝盡之空":"s_GustsofWelkin","願戴榮光之旅":"s_WindwardPilgrimage","奔狼燎原之焰":"s_FlamingClawprint","失序彼岸之夢":"s_DreamoftheLost","榮鬥鑄鋒之冠":"s_CrownofValor","焚羽獵魔之影":"s_FlamewingsShadow","息界同調之律":"s_LawofHarmony","命理崩毀之弦":"s_ThreadofSeveredFate","逆光躍彩之約":"s_PactofNeonlightLeap","星構尋輝之環":"s_HaloofStarryRadiance","長路啟航之星":"s_TrailblazingStar","流金溯真之式":"s_RiteofGildedRevelation","聽喚語義之願":"s_SoundofTrueName","斑駁粉飾之沫":"s_ChromaticFoam","鏡影流電之瞬":"s_FlashofElectricReflection","銜夢照世之心":"s_HeartofSwornVigil","清邪蕩煞之心":"s_HeartofEvilsPurge","冥途夜行之燈":"s_LampofNetherRoad","茜染懷想之花":"s_FlowerofTingedYearning"}
+const echoPic=(x,z=44)=>EP[x]?`<img class="ecPic${EP[x][0]==='s'&&EP[x][1]==='_'?' set':''}" src="img/e/${EP[x]}.webp" width="${z}" height="${z}" loading="lazy" alt="">`:''
+const echoRow=s=>`<div class="ecRow">${echoPic(s.echo,52)}<div><small>主聲骸（放第一格）</small><b>${esc(s.echo)}</b></div><div class="ecSets"><small>套裝</small>${s.sets.map(x=>`<span>${echoPic(x,26)}${esc(x)}</span>`).join('')}</div></div>`
+let armQ='',armMine=null,armOne=''
+const mineOnly=()=>armMine??(roster.some(has)&&!armQ.trim())
 function armCards(){
- const q=guideNormalize(armQ),list=armOne?[armOne]:roster.filter(c=>(!armMine||has(c))&&(!q||guideNormalize(CH[c].join(' ')+' '+aliasAxis(c)+' '+armList(c).map(x=>x.w).join(' ')).includes(q)))
- return list.length?`<div class="lx-list wpGrid">${list.map(c=>armCard(c)).join('')}</div>`:empty(armMine&&!roster.some(has)?'你還沒勾選擁有的角色。':'沒有符合的角色或武器。')
+ const q=guideNormalize(armQ),list=armOne?[armOne]:roster.filter(c=>(!mineOnly()||has(c))&&(!q||guideNormalize(CH[c].join(' ')+' '+aliasAxis(c)+' '+armList(c).map(x=>x.w).join(' ')).includes(q)))
+ return list.length?`<div class="lx-list wpGrid">${list.map(c=>armCard(c)).join('')}</div>`:empty(mineOnly()&&!roster.some(has)?'你還沒勾選擁有的角色。':'沒有符合的角色或武器。')
 }
 function arms(){
- return `<div class="lx-row wpBar"><label>搜尋<input id="lx-aq" value="${esc(armQ)}" placeholder="角色、武器名稱或武器類型"></label><label class="lx-check"><input type="checkbox" id="lx-am" ${armMine?'checked':''}> 只看我有的角色</label>${armOne?btn('altall','1','看全部角色'):''}</div><div id="lx-arms">${armCards()}</div>${armSrc()}`
+ return `<div class="lx-row wpBar"><label>搜尋<input id="lx-aq" value="${esc(armQ)}" placeholder="角色、武器名稱或武器類型"></label><label class="lx-check"><input type="checkbox" id="lx-am" ${mineOnly()?'checked':''}> 只看我有的角色</label>${armOne?btn('altall','1','看全部角色'):''}</div><div id="lx-arms">${armCards()}</div>${armSrc()}`
 }
 const step=(i,t,tip)=>`<h2><span class="lx-no">${i}</span>${t}</h2>${tip?`<small class="lx-tip">${tip}</small>`:''}`
 const statLine=o=>o.stats.map(([k,v])=>k+' '+v).join(' · ')
@@ -165,15 +172,16 @@ function chainCard(c,no){
  return `<div class="lx-card">${step(no,'共鳴鏈，哪一鏈有差')}<ol class="chList">${rows}</ol><p class="wpSay">${say}</p>${rf}<small>比前一鏈多出的提升。${main||!team?'':'這位多半當隊友，這裡看的是全隊傷害。'}${src?'取自 '+[guideLink('https://slyraf.com/en/wuthering-waves/dpr/dprranking/','slyraf'),guideLink('https://arabwuwa.com/','arabwuwa'),guideLink('https://wudamage.com/','wudamage'),guideLink('https://wutheringlab.com/','wutheringlab')].join('、')+' 的計算與官方攻略，'+(src>1?'多個來源取平均':'只有一個來源')+'。':'沒有找到實測，依'+guideLink('https://ww.nanoka.cc/character/'+(H[c]?.id||''),'共鳴鏈原文')+'估計。'}${team&&!main?(src?'換一支隊伍，全隊提升會有出入。':'全隊提升也是估計。'):''}「關鍵」是攻略點名的鏈。${rf?'精煉取自 '+guideLink('https://www.bilibili.com/video/BV1q9eg61EZh/','清紛_ 整理的全隊 DPS')+'和'+guideLink('https://www.bilibili.com/video/BV1gNa96HEQ4/','易水要早睡丶的實測')+'。':''}</small></div>`
 }
 function build(){
+ autoHero()
  let o=O[n],h=H[n],a=obj(p.panels[n])
  if(!o)return buildOld()
- const tags=s=>s.main.map(([c,k])=>`<span class="lx-tag">C${c} ${esc(k)}</span>`).join('')
- const echo=s=>`<p><b>${esc(s.echo)}</b>　${s.sets.map(x=>esc(x)).join('、')}</p><div>${tags(s)}</div>`
+ const tags=s=>`<small class="ecTip">五格各選什麼主屬性（數字是聲骸的費用）</small><div class="ecTags">${s.main.map(([c,k])=>`<span class="lx-tag"><b>${c}</b>${esc(k)}</span>`).join('')}</div>`
+ const echo=s=>echoRow(s)+tags(s)
  return pickHero()+`<div class="lx-grid"><div class="lx-card">${step(1,'技能加點')}
  <ol class="lx-order">${o.skill.map(([t,k])=>`<li title="${esc(k)}">${esc(t)}</li>`).join('')}</ol>
  <details><summary>基礎連招</summary><p>${esc(o.combo)}</p></details></div>
  <div class="lx-card">${step(2,'聲骸')}${echo(o.main)}
- <small>副屬性　${esc(o.sub).replaceAll('&gt;',' › ')}</small>
+ <small class="ecSub">副屬性優先順序　${esc(o.sub).replaceAll('&gt;',' › ')}</small>
  ${o.spare?`<details><summary>替代聲骸</summary>${echo(o.spare)}</details>`:''}</div></div>
  <div class="lx-grid"><div class="lx-card">${step(3,'武器與替代')}
  ${armCard(n,true)}${armSrc()}</div>
@@ -312,14 +320,14 @@ const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+grow(x,x===c?1:0,m),b
 const own1=(x,main,m)=>[chain(x)>0?chain(x)+' 鏈'+(main?'（全隊約 +'+Math.round(leadUp(x,chain(x))*100)+'%）':teamUp(x,chain(x),m)?'（全隊約 +'+Math.round(teamUp(x,chain(x),m)*100)+'%）':''):'',hasSign(x)?'專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):spareArm(x)?'用'+esc(spareArm(x).w):'',panelText(x)].filter(Boolean).join('、')
 function powerWhy(m){
  const c=leadOf(m),t=(D.tier[c]||[]).find(q=>q[0]==='輸出')||(D.tier[c]||[])[0],mates=m.filter(x=>x!==c&&own1(x)).map(x=>x+' '+own1(x,0,m)),me=own1(c,1,m)
- return `主力 ${c}${t?'（'+t[1]+'）':''}${me?'：<b>'+me+'</b>':has(c)?'：0 鏈、沒有專武':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?'；推薦搭配 '+m.filter(x=>x!==c).map(esc).join('、'):''}`
+ return `主力 ${c}${me?'：<b>'+me+'</b>':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?(me||mates.length?'；':'，')+'跟隊友很搭':''}`
 }
 // 每位主力只取最好的一隊，前五名就是這個帳號最值得練的隊伍
 function best_(ready){
  const by=new Map;for(const r of ready){const c=leadOf(r.m);if(!by.has(c))by.set(c,r)}
  const top=[...by.values()].slice(0,5);if(!top.length)return ''
  const plain=!roster.some(x=>chain(x)>0||hasSign(x))
- return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small class="dpsLine">${dpsText(r.m)}</small><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'去練 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只照隊伍 DPS 排。${tab('bag','設定鏈數和專武 →')}　`:'隊伍 DPS 再加上你的鏈數和武器排序，不含聲骸和等級。'}${`DPS 取自 ${guideLink(DPS_SRC,'貓眼石攻略組 3.8 版天梯榜')}，全員 0 鏈專武、單一目標；安娜的隊伍取自他的 4.0 影片。`}</small></div>`
+ return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small class="dpsLine">${dpsText(r.m)}</small><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'去練 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只照隊伍 DPS 排。有鏈數或專武的話，到角色庫填一下會更準。</small><span class="mtSet">${tab('bag','設定鏈數和專武 →')}</span><small>`:'隊伍 DPS 再加上你的鏈數和武器排序，不含聲骸和等級。'}${`DPS 取自 ${guideLink(DPS_SRC,'貓眼石攻略組 3.8 版天梯榜')}，全員 0 鏈專武、單一目標；安娜的隊伍取自他的 4.0 影片。`}</small></div>`
 }
 // 有整理好的軸（只能用官方單人連招接起來的不算）
 const hasAxis=m=>m.length===3&&(window.WuEasy?.list(m)||[]).some(g=>g.easy!=='gen')
@@ -341,8 +349,8 @@ function squad(r){
  return `<div class="lx-card lx-party${r.tag?' top':''}"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈'+(hasSign(x)?'・專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):''):'缺少'}</small></button>`).join('')}</div>${r.tag?'<p class="ptTag">'+r.tag+'</p>':''}<small class="dpsLine">${dpsText(m)}</small>${miss.length?'':`<small class="mtWhy">${powerWhy(m)}</small>`}${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'去練 →':'看連招 →')}</div></div>`
 }
 function match(){
- return `<p>這裡的 ${axRows().length} 隊都有整理好的軸，點「去練」就能跟著打。你有 ${roster.filter(has).length} 位角色。${tab('bag','改角色庫')}</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','抽誰能組隊'],mf)}
- ${select('lx-find','包含隊員',[['','不限'],...roster],needle)}</div>
+ return `<p>這裡的 ${axRows().length} 隊都有整理好的軸，點「去練」就能跟著打。你有 ${roster.filter(has).length} 位角色。</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','抽誰能組隊'],mf)}
+ ${select('lx-find','包含隊員',[['','不限'],...roster],needle)}${tab('bag','改角色庫 →')}</div>
  <div id="lx-matches">${matches()}</div>`
 }
 function matches(){
@@ -372,7 +380,7 @@ function list_(){
 function narrow(id,s){let el=$(id);if(el)el.innerHTML=s}
 root.addEventListener('input',e=>{
  let b=e.target,d=b.dataset
- if(b.id==='lx-aq'){armQ=b.value;armOne='';narrow('lx-arms',armCards())}
+ if(b.id==='lx-aq'){armQ=b.value;armOne='';const am=$('lx-am');if(am)am.checked=mineOnly();narrow('lx-arms',armCards())}
  if(b.id==='lx-bq'){bagFilter=b.value;narrow('lx-bags',bagItems())}
  if(d.pstat){const x=d.ph;p.panels[x]={...obj(p.panels[x]),[d.pstat]:clamp(b.value,999999)};save();b.closest('.pnRow').querySelector('.pnName span').innerHTML=pnState(x);return}
  if(d.stat){let v=clamp(b.value,999999);p.panels[n]={...obj(p.panels[n]),[d.stat]:v};save();b.nextElementSibling.innerHTML=rowStatus(v,statTargets(O[n],H[n])[d.stat],d.stat)}
@@ -383,7 +391,7 @@ root.addEventListener('change',e=>{
  if(d.ref){const x=d.ref;mark(x+' 專武改成'+(+v?'精 '+v:'沒有'));setSig(x,+v);later();redraw(x,'[data-ref]');return}
  if(d.wref){mark(d.wref+' 精 '+v);setRef(d.wref,+v);later();redraw(d.wref,'[data-wref]');return}
  if(id==='lx-setc'||id==='lx-setr'){if(id==='lx-setc')setC=+v;else setR=+v;render();$(id)?.focus({preventScroll:true});return}
- if(id==='lx-hero')n=v
+ if(id==='lx-hero'){n=v;picked=true}
  else if(id==='lx-bag')bagType=v
  else if(id==='lx-mf'){mf=v;take=18}
  else if(id==='lx-find'){needle=v;take=18}
@@ -397,7 +405,7 @@ document.addEventListener('click',e=>{
  const d=b.dataset
  if(d.acct){$('data').showModal();$('t-acct').focus()}
  else if(d.lab){if(d.bagview)bagType=d.bagview;if($('directory').open)$('directory').close();if(d.lab==='arms')armOne='';if(d.mf){mf=d.mf;needle='';take=18}fromTeam=location.hash==='#teams';go(d.lab)}
- else if(d.build){n=d.build;fromTeam=location.hash==='#teams';go('build')}
+ else if(d.build){n=d.build;picked=true;fromTeam=location.hash==='#teams';go('build')}
  else if(d.sig){const x=d.sig;mark(x+(sigOf(x)?' 取消專武':' 有專武'));setSig(x,sigOf(x)?0:setR||1);later();redraw(x,'[data-sig]')}
  else if(d.rankby){rankBy=d.rankby==='value'?'value':'power';render();root.querySelector('[data-rankby="'+rankBy+'"]')?.focus({preventScroll:true})}
  else if(d.bagver!==undefined){bagVer=d.bagver;render();root.querySelector('[data-bagver="'+bagVer+'"]')?.focus({preventScroll:true})}
