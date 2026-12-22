@@ -392,7 +392,7 @@ $('g-form').addEventListener('input', e => { if(e.target.closest('[data-g]'))ret
  clearTimeout(timer);timer=setTimeout(calcGacha,180); }); $('g-form').addEventListener('submit', e => e.preventDefault());
 
 // ================= 抽卡紀錄 =================
-const POOLS = { 1: '角色活動', 2: '武器活動', 3: '角色常駐', 4: '武器常駐', 5: '新手', 6: '新手自選', 7: '感恩自選' };
+const POOLS = { 1: '角色活動', 2: '武器活動', 3: '角色常駐', 4: '武器常駐', 5: '新手', 6: '新手自選', 7: '感恩自選', 8: '角色新旅', 9: '武器新旅', 10: '角色聯動', 11: '武器聯動', 12: '角色憶旅', 13: '武器憶旅' };
 const STD5 = new Set(['鑒心', '凌陽', '卡卡羅', '安可', '維里奈']); // 常駐 5★ 角色：在角色活動池抽到代表歪了
 
 
@@ -6577,25 +6577,155 @@ function mergeSafe(old=[],add=[]){
  }
  throw Error('紀錄時間重疊但內容不同。已保留原資料，請改用新帳號匯入。')
 }
-$('t-import').onclick=()=>{
- const msg=$('t-msg');try{
- const raw=$('t-paste').value.trim();if(raw.length>5000000)throw Error('檔案過大，請分池匯入。');
- const obj=JSON.parse(raw);
+// 併入單一帳號紀錄：同 UID 併入原帳號，不同 UID 另建帳號；任一卡池無法安全合併就整批不寫入。
+function importPools(obj){
  if(!validPools(obj?.pools)||!Object.values(obj.pools).some(a=>a.length))throw Error('沒有有效紀錄。請貼上完整的單一帳號 JSON。');
  const uid=String(obj.uid||'').trim();if(uid&&!/^\d{1,20}$/.test(uid))throw Error('UID 格式錯誤');
  const key=(uid&&Object.keys(accts.list).find(k=>accts.list[k].uid===uid))||(uid&&uid!==gacha.uid&&(gacha.uid||Object.values(gacha.pools).some(l=>l.length))?newKey():accts.cur);
- const a=structuredClone(accts.list[key]||{name:'帳號 '+key.slice(1),pools:{}});
+ const a=structuredClone(accts.list[key]||{name:'帳號 '+key.slice(1),pools:{}}),rows=[];
  let count=0;
  for(const [k,list] of Object.entries(obj.pools)){
   const prev=a.pools[k]||[],clean=list.map(x=>({n:x.n.trim().replace('秧秧・玄翎','秧秧·玄翎').replace('陸・赫斯','陸·赫斯'),q:+x.q,t:x.t||'',k:x.k||''}));
-  const next=mergeSafe(prev,clean);if(next.length>50000)throw Error('合併後單池超過 50,000 筆，請另建帳號。');count+=next.length-prev.length;a.pools[k]=next;
+  const next=mergeSafe(prev,clean);if(next.length>50000)throw Error('合併後單池超過 50,000 筆，請另建帳號。');
+  const add=next.length-prev.length;count+=add;a.pools[k]=next;
+  if(clean.length)rows.push({k,got:clean.length,add,gap:!!prev.length&&add===clean.length&&prev.at(-1).t<clean[0].t});
  }
- if(!count){msg.textContent='紀錄已存在，新增 0 筆。';return}
+ if(!count)return {count,name:a.name,rows,ok:true};
  if(uid)a.uid=uid;accts.cur=key;gacha=a;tPool=Object.keys(obj.pools).find(k=>obj.pools[k].length);
- if(saveGacha()){$('t-paste').value='';msg.textContent='已加入 '+count+' 筆至「'+a.name+'」。'}
+ return {count,name:a.name,rows,ok:saveGacha()};
+}
+$('t-import').onclick=()=>{
+ const msg=$('t-msg');try{
+ const raw=$('t-paste').value.trim();if(raw.length>5000000)throw Error('檔案過大，請分池匯入。');
+ const r=importPools(JSON.parse(raw));
+ if(!r.count){msg.textContent='紀錄已存在，新增 0 筆。';return}
+ if(r.ok){$('t-paste').value='';msg.textContent='已加入 '+r.count+' 筆至「'+r.name+'」。'}
  else msg.textContent='匯入僅暫存於此頁，請先備份，原文已保留。'
  }catch(e){msg.textContent=e instanceof SyntaxError?'JSON 格式錯誤，原資料未變更。':e.message}
 };
+// v3.7 匯入喚取紀錄：從 Client.log 或紀錄連結找出查詢編號，由瀏覽器直接向官方伺服器查詢。
+// 連結與查詢編號只留在記憶體，不寫入存檔、不記錄、不傳給其他網站。
+const GI_URL=/https:\/\/aki-gm-resources(?:-oversea)?\.aki-game\.(?:net|com)\/aki\/gacha\/index\.html#\/record\?[^\s"'<>\\]+/g;
+const GI_SERVER={5:'591d6af3a3090d8ea00d8f86cf6d7501',6:'6eb2a235b30d05efd77bedb5cf60999e',7:'86d52186155b148b5c138ceb41be9650',8:'919752ae5ea09c1ced910dd668a63ffb',9:'10cd7254d57e58ae560b15d51e34b4c8',1:'76402e5b20be2c39f095a152090afddc'};
+const GI_SITE='https://wuwa-toolbox.netlify.app/#tracker';
+const giCanFetch=()=>/(^|\.)netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
+let giTab=(u=>/Xbox/i.test(u)?'xbox':/PlayStation/i.test(u)?'ps5':/Android/i.test(u)?'android':/iPhone|iPad|Macintosh/i.test(u)?'other':'win')(navigator.userAgent),giBusy=false,giLink='';
+function giParse(text){
+ const hit=String(text||'').replace(/&amp;/g,'&').match(GI_URL);if(!hit)return null;
+ const url=hit.at(-1),q=new URLSearchParams(url.slice(url.indexOf('?')+1));
+ return giKey({uid:q.get('player_id'),rec:q.get('record_id'),svr:q.get('svr_id'),pool:q.get('resources_id'),cn:/aki-game\.com\//.test(url)});
+}
+function giKey({uid,rec,svr,pool,cn}){
+ uid=String(uid||'').trim();rec=String(rec||'').trim().toLowerCase();
+ if(!/^\d{6,20}$/.test(uid)||!/^[0-9a-z]{16,64}$/.test(rec))return null;
+ svr=/^[0-9a-z]{16,64}$/i.test(svr||'')?svr:GI_SERVER[uid[0]];
+ return svr?{uid,rec,svr,pool:/^[0-9a-z]{1,64}$/i.test(pool||'')?pool:'',cn:cn??uid[0]==='1'}:null;
+}
+// 日誌有兩種存法：純文字，或每個位元組依奇偶做簡單混淆。逐段掃描，取檔案中最後一條連結。
+async function giScanLog(file,tick){
+ const size=file.size,step=4<<20,lap=8192,dec=new TextDecoder('latin1');let plain='',mixed='';
+ for(let at=0;at<size;at+=step){
+  const b=new Uint8Array(await file.slice(Math.max(0,at-lap),Math.min(size,at+step)).arrayBuffer());
+  plain=dec.decode(b).match(GI_URL)?.at(-1)||plain;
+  for(let i=0;i<b.length;i++)b[i]^=b[i]&1?0xA5:0xEF;
+  mixed=dec.decode(b).match(GI_URL)?.at(-1)||mixed;
+  tick?.(Math.min(1,(at+step)/size));
+ }
+ return mixed||plain;
+}
+function giRows(list){
+ return list.map(x=>({n:String(x?.name||'').trim(),q:+x?.qualityLevel,t:String(x?.time||''),k:String(x?.resourceType||'')})).reverse();
+}
+async function giQuery(key,type){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+ try{
+  const r=await fetch('https://gmserver-api.aki-game2.'+(key.cn?'com':'net')+'/gacha/record/query',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal,headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({playerId:key.uid,cardPoolId:key.pool,cardPoolType:+type,serverId:key.svr,languageCode:'zh-Hant',recordId:key.rec})});
+  if(!r.ok)throw Error('官方伺服器回應 '+r.status+'，請稍後再試。');
+  const d=await r.json();
+  if(d?.code!==0||!Array.isArray(d.data))throw Error('官方伺服器不接受這個連結，可能已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。');
+  return d.data;
+ }catch(e){
+  if(e.name==='AbortError')throw Error('官方伺服器沒有回應，請稍後再試。');
+  if(e instanceof TypeError)throw Error('連不到官方紀錄伺服器，請檢查網路或廣告阻擋外掛後再試。');
+  throw e;
+ }finally{clearTimeout(t)}
+}
+async function giFetchAll(key,tick){
+ const pools={},types=Object.keys(POOLS);
+ for(let i=0;i<types.length;i++){
+  tick(i,types.length,POOLS[types[i]]);
+  const rows=giRows(await giQuery(key,types[i]));if(rows.length)pools[types[i]]=rows;
+  await new Promise(r=>setTimeout(r,120));
+ }
+ return pools;
+}
+const giSay=(html,cl='')=>{const m=$('giMsg');if(m){m.className='giMsg '+cl;m.innerHTML=html}};
+async function giRun(key){
+ if(giBusy)return;
+ if(!key){giSay('讀不出查詢資料。請確認貼上的是遊戲喚取紀錄的完整連結。','bad');return}
+ if(!giCanFetch()){giSay('Claude 公開頁不能連到官方伺服器。請到 <a href="'+GI_SITE+'" target="_blank" rel="noopener">獨立版的抽卡紀錄 ↗</a> 用同樣步驟匯入。','bad');return}
+ giBusy=true;const go=$('giGo');if(go)go.disabled=true;
+ try{
+  const pools=await giFetchAll(key,(i,n,name)=>giSay('讀取中 '+(i+1)+' / '+n+'：'+esc(name)+'<span class="giBar"><i style="width:'+Math.round(i/n*100)+'%"></i></span>'));
+  if(!Object.keys(pools).length)throw Error('官方伺服器沒有回傳任何紀錄，連結多半已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。');
+  const r=importPools({uid:key.uid,pools});giLink='';renderTracker();
+  const total=r.rows.reduce((x,y)=>x+y.got,0),gap=r.rows.filter(x=>x.gap);
+  if($('giBox'))for(const id of ['giUrl','giRec','giFile'])if($(id))$(id).value='';
+  giSay((r.count?'✓ 已匯入「'+esc(r.name)+'」，新增 '+r.count+' 筆（讀到 '+total+' 筆）。':'✓ 紀錄已是最新，沒有新增（讀到 '+total+' 筆）。')+
+   '<span class="giSum">'+r.rows.map(x=>'<b>'+esc(POOLS[x.k])+'</b> '+x.got+' 抽'+(x.add&&x.add!==x.got?'（新 '+x.add+'）':'')).join('　')+'</span>'+
+   (gap.length?'<span class="giWarn">'+gap.map(x=>esc(POOLS[x.k])).join('、')+' 的新舊紀錄沒有重疊，中間可能有缺，第一個五星的抽數請自行核對。</span>':'')+
+   (r.ok?'':'<span class="giWarn">尚未寫入本機，請先備份。</span>'),r.ok?'ok':'bad');
+ }catch(e){giSay(esc(e.message)+' 原有紀錄沒有變更。','bad')}
+ finally{giBusy=false;const b=$('giGo');if(b)b.disabled=false}
+}
+async function giTakeFile(file){
+ if(!file||giBusy)return;giLink='';
+ if(file.size>512<<20){giSay('檔案超過 512 MB，請確認選到的是 Client.log。','bad');return}
+ giBusy=true;
+ try{
+  giSay('正在本機搜尋紀錄連結…');
+  const url=await giScanLog(file,v=>giSay('正在本機搜尋紀錄連結… '+Math.round(v*100)+'%'));
+  if(!url||!giParse(url)){giSay('這個檔案裡沒有喚取紀錄連結。請先在遊戲裡打開喚取紀錄、等清單出現，再重新選一次檔案。','bad');return}
+  giLink=url;giSay('✓ 找到紀錄（UID '+esc(giParse(url).uid)+'）。按「匯入資料」開始讀取。','ok');
+ }catch{giSay('讀不到這個檔案。請關閉遊戲後再選一次。','bad')}
+ finally{giBusy=false}
+}
+const GI_TABS={win:'Windows',android:'安卓',ps5:'PS5',xbox:'Xbox',other:'iOS／Mac'};
+function giRender(){
+ const box=$('giBody');if(!box)return;
+ const li=(t,b='')=>'<li><b>'+t+'</b>'+(b?'<div>'+b+'</div>':'')+'</li>',path=t=>'<code class="giPath">'+esc(t)+'</code>';
+ const url='<input type="text" id="giUrl" autocomplete="off" spellcheck="false" aria-label="喚取紀錄連結" placeholder="https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?…">';
+ const steps={
+  win:li('在遊戲裡打開喚取紀錄','進入喚取頁面，按「喚取記錄」，等清單顯示出來。')+
+   li('選擇 Client.log','<label class="giDrop" id="giDrop"><input type="file" id="giFile" accept=".log,.txt" aria-label="選擇 Client.log"><span><b>選擇檔案</b>，或把 Client.log 拖到這裡</span></label><details><summary>檔案在哪裡？</summary><p>在遊戲安裝資料夾裡，常見位置：</p>'+
+    path('C:\\Wuthering Waves\\Wuthering Waves Game\\Client\\Saved\\Logs\\Client.log')+path('Steam\\steamapps\\common\\Wuthering Waves\\Client\\Saved\\Logs\\Client.log')+path('Epic Games\\WutheringWavesj3oFh\\Wuthering Waves Game\\Client\\Saved\\Logs\\Client.log')+
+    '<p>找不到連結時，可改選同一個遊戲資料夾裡的：</p>'+path('Client\\Binaries\\Win64\\ThirdParty\\KrPcSdk_Global\\KRSDKRes\\KRSDKWebView\\debug.log')+'</details><details><summary>已經有連結？直接貼上</summary>'+url+'</details>'),
+  android:li('打開喚取頁面，先不要點紀錄')+li('關閉網路','開啟飛行模式，Wi-Fi 也要關。')+li('按「喚取記錄」','畫面會顯示無法載入。長按錯誤頁的文字，全選並複製。')+li('恢復網路，貼到這裡',url),
+  ps5:li('在遊戲裡打開喚取紀錄')+li('按手把的 OPTIONS，選「頁面資訊」','網址裡的 player_id 是 UID，record_id 是紀錄 ID。')+li('輸入這兩項','<div class="giPair"><input type="text" id="giUid" inputmode="numeric" autocomplete="off" aria-label="UID" placeholder="UID（9 位數字）"><input type="text" id="giRec" autocomplete="off" spellcheck="false" aria-label="紀錄 ID" placeholder="紀錄 ID（record_id）"></div>'),
+  xbox:li('在遊戲裡打開喚取紀錄')+li('選取並複製網址列的網址')+li('用主機的瀏覽器打開這個網站，貼到這裡',url),
+  other:li('用同一個帳號登入 Windows 或安卓版','iOS 和 Mac 沒有簡單的取得方式。常見教學會要求安裝憑證來攔截網路流量，有安全風險，這裡不建議。同伺服器的進度共通，在其他裝置匯入的紀錄是一樣的。')+li('如果你已經有紀錄連結，貼到這裡',url)};
+ $('giTabs').innerHTML=Object.entries(GI_TABS).map(([k,t])=>'<button type="button" data-gi="'+k+'" aria-pressed="'+(k===giTab)+'">'+t+'</button>').join('');
+ box.innerHTML=(giCanFetch()?'':'<p class="giHere">這個頁面在 Claude 裡執行，不能連到官方伺服器。請到 <a href="'+GI_SITE+'" target="_blank" rel="noopener">獨立版的抽卡紀錄 ↗</a> 匯入。要把紀錄帶回來，在獨立版按「複製備份」，再貼到下面的「匯入舊版或單一帳號 JSON」。</p>')+
+  '<ol class="giSteps">'+steps[giTab]+li('按「匯入資料」','<button type="button" class="btn primary" id="giGo"'+(giBusy?' disabled':'')+'>匯入資料</button><p class="giMsg" id="giMsg" role="status" aria-live="polite"></p>')+'</ol>'+
+  '<p class="hint">檔案只在你的瀏覽器裡讀取，不會上傳。查詢直接送到庫洛官方伺服器，連結不會存下來。連結等同查詢你紀錄的鑰匙，請不要傳給別人。官方只提供近期的紀錄，定期匯入才能累積完整歷史。</p>';
+}
+if($('giBox')){
+ giRender();$('giBox').open=!Object.values(gacha.pools||{}).some(l=>l.length);
+ $('giBox').addEventListener('click',e=>{
+  const t=e.target.closest('[data-gi]');if(t){if(giBusy)return;giTab=t.dataset.gi;giLink='';giRender();$('giTabs').querySelector('[data-gi="'+giTab+'"]')?.focus();return}
+  if(e.target.id!=='giGo')return;
+  if(giTab==='ps5'){const u=$('giUid').value,r=$('giRec').value;giRun(giParse(r)||giKey({uid:u,rec:(r.match(/record_id=([0-9a-z]+)/i)||[,r])[1]}));return}
+  const text=$('giUrl')?.value.trim()||giLink;
+  if(!text){giSay(giTab==='win'?'請先選擇 Client.log，或貼上紀錄連結。':'請先貼上紀錄連結。','bad');return}
+  giRun(giParse(text));
+ });
+ $('giBox').addEventListener('change',e=>{if(e.target.id==='giFile')giTakeFile(e.target.files[0])});
+ for(const n of ['dragenter','dragover','dragleave','drop'])$('giBox').addEventListener(n,e=>{
+  const d=e.target.closest('#giDrop');if(!d)return;e.preventDefault();d.classList.toggle('over',n==='dragenter'||n==='dragover');
+  if(n==='drop')giTakeFile(e.dataTransfer.files[0]);
+ });
+}
 // 所有活動及版本圖共用台灣時間。之後更新只需加入下一筆資料與對應版本圖。
 const releases=[
  {start:'2026-11-12T11:00:00+08:00',version:'3.8',name:'舊夢凋零的百合',image:'v38.jpg',post:5708,

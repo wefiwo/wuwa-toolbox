@@ -409,3 +409,28 @@ body.drillMini .drOrder{display:none}
 .hmGrid ol,.hmGrid ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.6;color:#d6e0ef}
 .howtoMore>small{display:block;color:#93a7c4;font-size:12px;margin:8px 0 12px}
 .dgKeys{margin:8px 0 0;font-size:13px;color:#a9b8d0;line-height:1.6}
+/* v3.7 匯入喚取紀錄 */
+.giBox{margin:0 0 16px}
+.giBox>summary{cursor:pointer;font-size:18px;font-weight:700;color:#edf2fc}
+.giBox>summary small{margin-left:10px;font-size:13px;font-weight:400;color:#a9b8d0}
+.giTabs{margin:14px 0 4px}
+.giHere{margin:12px 0;padding:10px 12px;border:1px solid #ffbf65;border-radius:10px;background:#2b2314;font-size:14px;line-height:1.6}
+.giSteps{list-style:none;counter-reset:gi;margin:14px 0;padding:0;display:grid;gap:16px}
+.giSteps>li{counter-increment:gi;position:relative;padding-left:44px;min-height:30px}
+.giSteps>li:before{content:counter(gi);position:absolute;left:0;top:-2px;width:30px;height:30px;border:1px solid #3b506d;border-radius:8px;background:#0c1626;color:#ffda98;font-weight:700;line-height:28px;text-align:center}
+.giSteps>li>b{font-size:16px}
+.giSteps>li>div{margin-top:6px;font-size:14px;line-height:1.6;color:#c3d0e4}
+.giSteps input[type=text]{width:100%;min-height:44px;margin-top:4px}
+.giDrop{display:block;position:relative;padding:22px 14px;border:2px dashed #4a658b;border-radius:12px;background:#0c1626;text-align:center;cursor:pointer}
+.giDrop:hover,.giDrop.over,.giDrop:focus-within{border-color:#99baff;background:#14233d}
+.giDrop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.giDrop b{color:#99baff}
+.giSteps details{margin-top:8px}.giSteps summary{cursor:pointer;color:#9fcaff;padding:4px 0}
+.giSteps details p{margin:6px 0}
+.giPath{display:block;margin:4px 0;padding:6px 9px;border-radius:7px;background:#0c1626;font-size:12.5px;overflow-wrap:anywhere;user-select:all}
+.giPair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px}
+.giMsg{margin:10px 0 0;font-size:14px;line-height:1.6;color:#c3d0e4;overflow-wrap:anywhere}
+.giMsg:empty{display:none}.giMsg.ok{color:#84e6bf}.giMsg.bad{color:#ffb0a8}
+.giBar{display:block;height:6px;margin-top:6px;border-radius:3px;background:#24344f;overflow:hidden}.giBar i{display:block;height:100%;background:#99baff}
+.giSum,.giWarn{display:block;margin-top:4px;color:#c3d0e4}.giWarn{color:#ffcf8a}
+@media(max-width:510px){.giPair{grid-template-columns:1fr}.giSteps>li{padding-left:38px}.giBox>summary small{display:block;margin:2px 0 0}}

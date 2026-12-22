@@ -431,13 +431,17 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="view" id="v-tracker" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 抽卡紀錄</div>
   <h1>抽卡紀錄</h1>
-<p class="sub">記錄五星、補登未出金的抽數，或匯入舊版備份。帳號只存在此瀏覽器。常駐五星以內建名單判定，缺少歷史紀錄時請自行確認大保底。</p>
-  <div class="banner" id="t-demo">目前顯示的是範例資料。照下方「匯入紀錄」的步驟匯入後就會換成你自己的。</div>
+<p class="sub">從遊戲匯入喚取紀錄，也可以手動記錄。帳號只存在此瀏覽器。常駐五星以內建名單判定，缺少歷史紀錄時請自行確認大保底。</p>
+  <div class="banner" id="t-demo">目前顯示的是範例資料。照下面「匯入喚取紀錄」的步驟匯入後就會換成你自己的。</div>
   <div class="acctbar">
     <label for="t-acct">遊戲帳號</label><select id="t-acct"></select>
     <input type="text" id="t-aname" maxlength="20" aria-label="帳號名稱" placeholder="帳號名稱">
     <button class="btn" type="button" id="t-anew">＋ 新增帳號</button><button class="btn danger" type="button" id="t-adel">刪除這個帳號</button>
   </div>
+  <details class="panel giBox" id="giBox"><summary>匯入喚取紀錄<small>從遊戲自動帶入全部卡池</small></summary>
+    <div class="tabs giTabs" id="giTabs" role="group" aria-label="遊戲平台"></div>
+    <div id="giBody"></div>
+  </details>
   <div class="tabs" id="t-tabs" role="group" aria-label="卡池"></div>
   <div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,380px)">
     <div class="panel">
@@ -459,7 +463,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
           <button class="btn" type="submit">新增</button>
           <p class="hint">手動紀錄只知道 5★ 在第幾抽出，4★ 數量不會算進去。</p>
         </form>
-      </details><details class="note"><summary>匯入舊版或單一帳號 JSON</summary><p class="hint">僅貼上含 pools 的備份，請勿貼入遊戲網址或憑證。不同 UID 會另建帳號，紀錄順序由舊至新。</p><textarea id="t-paste" aria-label="貼上紀錄" placeholder="貼上 JSON"></textarea><button class="btn" id="t-import">匯入</button></details><p aria-live="polite" id="t-msg"></p>
+      </details><details class="note"><summary>匯入舊版或單一帳號 JSON</summary><p class="hint">只貼含 pools 的備份。遊戲的紀錄連結請用上面的「匯入喚取紀錄」。不同 UID 會另建帳號，紀錄順序由舊至新。</p><textarea id="t-paste" aria-label="貼上紀錄" placeholder="貼上 JSON"></textarea><button class="btn" id="t-import">匯入</button></details><p aria-live="polite" id="t-msg"></p>
 
 
 
