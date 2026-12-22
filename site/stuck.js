@@ -8,7 +8,7 @@ const dlg=document.createElement('dialog');dlg.id='stuckDlg';dlg.setAttribute('a
 let m=[],slot=null,t0=0,last=0,laps=[],timer=0
 const face=x=>'<img src="'+iconOf(x)+'" alt="" loading="lazy">',mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 // 這支隊的作者有沒有寫共鳴效率
-const said=()=>{for(const g of E.list(m)){const s=((g.tip||'')+'。'+(g.info||'')).split(/。|　·　/).find(q=>/共鳴效率/.test(q)&&/\d%/.test(q));if(s){const i=s.indexOf('共鳴效率');return {by:E.byOf(g),t:s.slice(i).split(' · ')[0].trim()}}}return null}
+const said=()=>{for(const g of E.list(m)){const s=((g.tip||'')+'。'+(g.info||'')).split(/。|　·　/).find(q=>/共鳴效率/.test(q)&&/\d%/.test(q));if(s)return {by:E.byOf(g),t:s.split(' · ').find(q=>/共鳴效率/.test(q)).replace(/^原作(建議|測試)/,'').trim()}}return null}
 // 整張面板：標準、你的、差多少。填了就存進「我的角色 → 畢業面板」，兩邊是同一份
 const unit=k=>/^(攻擊|生命|防禦)$/.test(k)?'':'%',mineOf=(x,k)=>+(((L.p.panels||{})[x]||{})[k])||0,num=v=>Math.round(v*10)/10
 const gapOf=(x,k,v)=>{const u=mineOf(x,k);return u?num(v-u):null}
@@ -20,7 +20,7 @@ const sumHtml=()=>{
 }
 function eff(){
  const w=said()
- return '<div id="skSum">'+sumHtml()+'</div><div class="skPanels">'+m.map(x=>{const g=Object.entries(L.panelGoal(x)).sort((a,b)=>(b[0]==='共鳴效率')-(a[0]==='共鳴效率')),by=L.effBy(x);return '<section><h4>'+face(x)+esc(x)+'</h4>'+(g.length?'<table><thead><tr><th scope="col">項目</th><th scope="col">標準</th><th scope="col">你的</th><th scope="col">差多少</th></tr></thead><tbody>'+g.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+num(v)+unit(k)+(k==='共鳴效率'&&by?'<sup>＊</sup>':'')+'</td><td><input type="number" inputmode="decimal" step="any" min="0" max="999999" data-skv="'+k+'" data-skx="'+esc(x)+'" aria-label="'+esc(x)+'的'+k+'" value="'+(mineOf(x,k)||'')+'"></td><td data-skg>'+gapHtml(x,k,v)+'</td></tr>').join('')+'</tbody></table>'+(g.some(q=>q[0]==='共鳴效率')?'':'<p class="skBy">'+(L.effFree(x)||'沒有找到這位的共鳴效率建議。大招每圈都開得出來就夠了。')+'</p>')+(L.effOf(x)?.[2]?'<p class="skBy">共鳴效率出自'+guideLink(L.effOf(x)[2],'官方攻略站的另一篇')+'。</p>':'')+(by?'<p class="skBy">＊ 官方沒寫，這是 '+esc(by)+' 的建議。</p>':''):'<p class="skBy">官方攻略站還沒有這位的標準。</p>')+'</section>'}).join('')+'</div>'+(w?'<p class="skBy">'+esc(w.by)+' 用這隊時的共鳴效率建議：'+esc(w.t.replace(/^共鳴效率(建議)?[：:]?\s*/,''))+'</p>':'')
+ return '<div id="skSum">'+sumHtml()+'</div><div class="skPanels">'+m.map(x=>{const g=Object.entries(L.panelGoal(x)).sort((a,b)=>(b[0]==='共鳴效率')-(a[0]==='共鳴效率')),by=L.effBy(x);return '<section><h4>'+face(x)+esc(x)+'</h4>'+(g.length?'<table><thead><tr><th scope="col">項目</th><th scope="col">標準</th><th scope="col">你的</th><th scope="col">差多少</th></tr></thead><tbody>'+g.map(([k,v])=>'<tr><th scope="row">'+k+'</th><td>'+num(v)+unit(k)+(k==='共鳴效率'&&by?'<sup>＊</sup>':'')+'</td><td><input type="number" inputmode="decimal" step="any" min="0" max="999999" data-skv="'+k+'" data-skx="'+esc(x)+'" aria-label="'+esc(x)+'的'+k+'" value="'+(mineOf(x,k)||'')+'"></td><td data-skg>'+gapHtml(x,k,v)+'</td></tr>').join('')+'</tbody></table>'+(g.some(q=>q[0]==='共鳴效率')?'':'<p class="skBy">'+(L.effFree(x)||'沒有找到這位的共鳴效率建議。大招每圈都開得出來就夠了。')+'</p>')+(L.effOf(x)?.[2]?'<p class="skBy">共鳴效率出自'+guideLink(L.effOf(x)[2],'官方攻略站的另一篇')+'。</p>':'')+(by?'<p class="skBy">＊ 官方沒寫，這是 '+esc(by)+' 的建議。</p>':''):'<p class="skBy">官方攻略站還沒有這位的標準。</p>')+'</section>'}).join('')+'</div>'+(w?'<p class="skBy">'+esc(w.by)+' 打這隊時的建議：'+esc(w.t.replace(/^共鳴效率建議[：:]?\s*/,'共鳴效率 '))+'。'+'</p>':'')
 }
 const lapGoal=i=>i?30:35
 function clock(){
@@ -36,7 +36,7 @@ function draw(){
  step(1,'這隊在這裡有沒有被剋',s?(s.bad.length?'<p class="skBad">有。'+s.bad.map(esc).join('；')+'，傷害會少很多。按下面這顆，直接換成不會被剋的隊伍。</p><div class="btns"><button type="button" class="btn primary" data-sk="fix">幫我換一隊</button><button type="button" class="btn" data-sk="swap">自己挑</button></div>':'<p class="skOk">✓ 沒有被剋'+(s.good.length?'，而且'+s.good.map(esc).join('；'):'')+'。</p>')+'<p class="skBy">只看主力'+esc(L.leadOf(m))+'的屬性（'+esc(CH[L.leadOf(m)][2])+'）。隊友跟敵人同屬性沒關係，照打。</p>':'<p>敵人是什麼屬性，打牠的同屬性傷害就會少很多。主力是'+esc(CH[L.leadOf(m)][2])+'，避開'+esc(CH[L.leadOf(m)][2])+'屬性的敵人。隊友的屬性不影響。到「副本組隊」會自動幫你避開。</p>')+
  step(2,'面板差在哪','<p>先看共鳴效率。不夠的話大招會慢一拍，整圈都跟著慢，雙爆再高也補不回來。</p>'+eff())+
  (m.length<3?step(3,'這裡只放了 '+m.length+' 位','<p>人不夠就吃不到隊友的加成。還有沒用到的角色就加進來，先加會補血的（守岸人、維里奈、白芷）。真的沒人，就能量滿了開大招、技能好了就放。</p>'+(s?'<div class="btns"><button type="button" class="btn primary" data-sk="swap">換成三個人的隊伍</button></div>':'')):step(3,'先只打輪切','<p>一個人打完，血條左邊的圓圈（協奏）滿了，再換下一位。圈沒滿就多點幾下普攻，沒滿就換人會少掉全隊的加成。</p>'+(shore?'<p>守岸人普攻打到舉手會停一下。這時按閃避、大招，或滿能量的重擊，就能馬上接下去。</p>':'')+(easy?'<div class="btns"><button type="button" class="btn primary" data-sk="easy">'+(isEasy?'練這隊的輪切軸':'改用輪切軸來練')+'</button></div>':'')))+
- step(4,'看一圈花幾秒','<p>第一圈 35 秒內，之後每圈 30 秒內就夠。'+(s&&s.limit?'這裡要剩 '+s.left+' 以上才拿滿印記，也就是 '+s.limit+' 秒內打完，大約 '+Math.floor(s.limit/30)+' 圈。':'')+'把手機放旁邊，開打時按一下，每打完一圈再按一下。</p><div id="skClock">'+clock()+'</div>')+
+ step(4,'看一圈花幾秒','<p>第一圈 35 秒內，之後每圈 30 秒內就夠。'+(s&&s.limit?'這裡要剩 '+s.left.trim()+'以上才拿滿印記，也就是 '+s.limit+' 秒內打完，大約 '+Math.floor(s.limit/30)+' 圈。':'')+'把手機放旁邊，開打時按一下，每打完一圈再按一下。</p><div id="skClock">'+clock()+'</div>')+
  (m.length<3?step(5,'大招好了就開','<p>一個人打，沒有加成要趕，大招亮了就放。普攻打到回路滿再重擊。</p>'):step(5,'主力上場後，趕快開大招',buffHtml()))+
  step(6,'被打斷不用重來','<p>站起來接著往下打就好。敵人出現處決提示就直接按，不用留。大招別拿來收殘血，留給下一隻。</p>')+
  (s&&s.mode==='tower'?step(7,'好隊伍有沒有留給難的樓層','<p>左右塔 1～3 層很簡單，一兩位次要的主力就能過。最強的兩隊留給中塔，再來是左右塔第 4 層。武器和聲骸打完一層就能拆下來給下一隊用。</p>'):'')+
