@@ -133,7 +133,7 @@ window.wuTeamNew=m=>!recOf(m)
 // 自己的培養（算法在 workshop.js 的 grow）：主力看自身提升，隊友看帶給全隊的提升
 let mine=true
 const grown=(x,main,m)=>mine&&L.has(x)?L.grow(x,main,m):0
-const grownText=x=>mine&&L.has(x)?(L.chain(x)?'，'+L.chain(x)+' 鏈':'')+(L.hasSign(x)?'，有專武':''):''
+const grownText=x=>mine&&L.has(x)?(L.chain(x)?'，'+L.chain(x)+' 鏈':'')+(L.hasSign(x)?'，有專武'+(L.refOf(x)>1?'精 '+L.refOf(x):''):''):''
 function fit(m,s,live,bs){
  const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=L.base(m)
  for(const x of m)v+=grown(x,x===c?1:0,m)
