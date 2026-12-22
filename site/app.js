@@ -46,13 +46,7 @@ WEAPONS.長刃.push(['Old Fang','舊齒']);
 WEAPONS.音感儀.push(["Nightmare's Desire",'魘欲']);
 WEAPONS.佩槍.push(['Meow','喵嗚']);
 FIVE.add("Nightmare's Desire"); FIVE.add('Meow');
-const TERMS = [
-  ['系統', [['Resonator','共鳴者'],['Echo','聲骸'],['Sonata Effect','合鳴效果'],['Resonance Chain','共鳴鏈'],['Forte Circuit','共鳴迴路'],['Resonance Skill','共鳴技能'],['Resonance Liberation','共鳴解放'],['Intro Skill','變奏技能'],['Outro Skill','延奏技能'],['Inherent Skill','固有技能'],['Concerto Energy','協奏能量'],['Resonance Energy','共鳴能量'],['Basic Attack','普攻'],['Heavy Attack','重擊'],['Dodge Counter','閃避反擊'],['Plunging Attack','下落攻擊'],['Main Stat','主詞條'],['Substat','副詞條'],['Tacet Field','無音區'],['Waveplate','結晶波片'],['Tower of Adversity','逆境深塔'],['Whimpering Wastes','冥歌海墟']]],
-  ['數值', [['ATK','攻擊'],['HP','生命'],['DEF','防禦'],['Crit. Rate','暴擊'],['Crit. DMG','暴擊傷害'],['Energy Regen','共鳴效率'],['DMG Bonus','傷害加成'],['DMG Amplification','傷害加深'],['Healing Bonus','治療效果加成'],['STA','耐力']]],
-  ['抽卡', [['Convene','喚取'],['Astrite','星聲'],['Lunite','月相'],['Lustrous Tide','喚聲渦紋'],['Radiant Tide','浮金波紋'],['Forging Tide','鑄潮波紋'],['Pity','保底']]],
-  ['屬性', Object.entries({ Glacio:'冷凝', Fusion:'熱熔', Electro:'導電', Aero:'氣動', Spectro:'衍射', Havoc:'湮滅' })],
-  ['武器類型', Object.entries({ Sword:'迅刀', Broadblade:'長刃', Pistols:'佩槍', Gauntlets:'臂鎧', Rectifier:'音感儀' })],
-];
+
 // 副詞條：名稱、各段數值（最後一個是最高值）
 const SUBS = [
   ['暴擊', [6.3,6.9,7.5,8.1,8.7,9.3,9.9,10.5], '%'],
@@ -122,7 +116,7 @@ function toggleChips(boxId, items, set, onChange, colorOf) {
 }
 
 // ================= 路由 =================
-const VIEWS = ['home','teams','tower','workshop','plan','gacha','characters','tierlist','terms'];
+const VIEWS = ['home','teams','tower','workshop','plan','characters','tierlist'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   VIEWS.forEach(n => { $('v-' + n).hidden = n !== v; });
@@ -542,15 +536,6 @@ function tierClick(e) {
 $('tl-tiers').onclick = tierClick; $('tl-pool').onclick = tierClick;
 $('tl-reset').onclick = () => ask("將所有角色移回角色池？").then(ok=>{if(!ok)return;tl = {}; tlPick = null; store.set('tier', tl); renderTier(); });
 
-// ================= 名詞 =================
-const ROWS = [...CHARS.map(([zh,en])=>[en,zh,'共鳴者']),...TERMS.flatMap(([cat, rows]) => rows.map(([en, zh]) => [en, zh, cat])), ...Object.entries(WEAPONS).flatMap(([t, a]) => a.map(([en, zh]) => [en, zh, '武器（' + t + '）']))];
-function renderTerms() {
-  const q = $('nq').value.trim().toLowerCase();
-  const rows = ROWS.filter(([en, zh]) => !q || en.toLowerCase().includes(q) || zh.includes(q));
-  $('n-body').innerHTML = rows.length ? rows.map(([en, zh, cat]) => `<tr><td class="mono">${esc(en)}</td><td>${esc(zh)}</td><td class="hint">${esc(cat)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty">找不到這個詞。</td></tr>';
-}
-$('nq').addEventListener('input', renderTerms);
-
 // ================= 啟動 =================
 
 // 舊版的累儲、聲骸評分等欄位：頁面已於 v5.0 移除，資料原樣留在存檔與備份裡，只做格式檢查。
@@ -642,11 +627,10 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if
 function openView(v){
  document.querySelectorAll('.dock .way').forEach(a=>a.getAttribute('href')==='#'+v||(a.id==='all'&&!['home','workshop','tower','teams'].concat(innerWidth>940?['plan']:[]).includes(v))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='home')showRelease();
- if(['plan','gacha'].includes(v))showPools();
+ if(v==='plan')showPools();
  if(v==='plan')refreshPlan();
- if(v==='gacha'){whatIf={};$('g-cstrat').value=plan.useChain?'chain':'off';$('g-coral').value=plan.corals;$('g-used').value=plan.usedChain;setPool(plan.mode==='weap'?'weap':'char')}
  if(v==='characters')renderChars();
- document.title=(v==='home'?'':$('v-'+v).querySelector('h1').textContent+'｜')+'鳴潮工具箱';
+ document.title=(v==='home'?'':$('v-'+v).querySelector('h1').textContent+'｜')+'鳴潮組隊練軸';
 }
 function renderRoster(){
  const q=$('tm-search').value.trim().toLowerCase();
@@ -5842,7 +5826,7 @@ async function exportAxis(g){
   svg+=label(top,'0'+(p+1)+'　'+stages[p]+'軸',17,p?'#7bdfbf':'#93caff')+'<g transform="translate(0 '+(top+12)+')">'+drawing(g,p,images,-1,W,true)+'</g>';
   top+=geometry(g,p).height+47;
  }
- svg+=label(top-4,legend,15,'#cfcabf')+label(top+22,g.info||'區塊寬度表示操作先後，並非秒數。',15,'#efece5')+label(top+46,'鳴潮工具箱　·　'+(g.custom?'自訂軸':g.easy?axSrc(g):g.cf?'原片操作':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · 字幕整理，未核對實戰':'攻略簡化版')+(g.cf&&!g.custom?'　·　長風ei　'+g.cf.id+(g.cf.partner?'　·　片尾圖':'　·　原片 '+g.cf.time.map(filmTime).join(' / ')):''),14,'#a5a199')+'</svg>';
+ svg+=label(top-4,legend,15,'#cfcabf')+label(top+22,g.info||'區塊寬度表示操作先後，並非秒數。',15,'#efece5')+label(top+46,'鳴潮組隊練軸　·　'+(g.custom?'自訂軸':g.easy?axSrc(g):g.cf?'原片操作':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · 字幕整理，未核對實戰':'攻略簡化版')+(g.cf&&!g.custom?'　·　長風ei　'+g.cf.id+(g.cf.partner?'　·　片尾圖':'　·　原片 '+g.cf.time.map(filmTime).join(' / ')):''),14,'#a5a199')+'</svg>';
  const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  const img=new Image();img.src=src;await img.decode();
  const c=document.createElement('canvas'),scale=Math.min(2,7600/W);
@@ -6086,7 +6070,7 @@ function showRelease(now=Date.now()){
  const next=releases[releases.indexOf(row)+1];
  const url='https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/';
  $('versionHero').dataset.version=row.version;
- $('versionHero').style.backgroundImage='url("'+row.image+'")';
+ $('hero').style.setProperty('--kv','url("'+row.image+'")');
  $('releaseName').textContent='鳴潮 '+row.version+'　'+row.name;
  $('eventLink').href=url+row.post;
  $('eventLink').textContent=row.version+' 版本公告 ↗';
@@ -6646,7 +6630,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
  const norm=t=>(typeof guideNormalize==='function'?guideNormalize(String(t)):String(t)).toLowerCase();
  const go=(hash,after)=>{dlg.close();if(location.hash!=='#'+hash){location.hash=hash;setTimeout(after,60)}else after()};
  function build(){
-  const words={home:'首頁 繼續練習',plan:'抽卡 保底 星聲 預算 墊抽 存抽',gacha:'抽卡 機率 期望 彩珊瑚',tower:'深塔 逆境深塔 深境區 海墟 冥歌海墟 矩陣 終焉矩陣 穩態協議 奇點擴張 分隊 疲勞 耐力 排隊 組隊 四隊',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度',terms:'英文 翻譯 譯名'};
+  const words={home:'首頁 繼續練習',plan:'抽卡 保底 星聲 預算 墊抽 存抽',tower:'深塔 逆境深塔 深境區 海墟 冥歌海墟 矩陣 終焉矩陣 穩態協議 奇點擴張 分隊 疲勞 耐力 排隊 組隊 四隊',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度'};
   const tools=VIEWS.filter(v=>v!=='workshop').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'工具',t:(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
   tools.push({k:'工具',t:'當期卡池',d:'現在的限定角色、武器和剩餘時間',s:'卡池 UP 限定 復刻 下一期 倒數',run:()=>go('plan',openPools)},
    {k:'工具',t:'練軸器使用教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
@@ -6783,7 +6767,7 @@ function drillPrefsHtml(){
  '<div class="pfKeys">'+Object.keys(DRILL_DEF_KEYS).map(a=>'<div class="pfKey"><span>'+DRILL_ACT_NAME[a]+'</span><button type="button" class="btn'+(drillCapAct===a?' wait':'')+'" data-pfkey="'+a+'" aria-label="'+DRILL_ACT_NAME[a]+'，目前 '+drillKeyLabel(k[a])+'，按一下後輸入新按鍵">'+(drillCapAct===a?'請按新按鍵…':'<kbd>'+esc(drillKeyLabel(k[a]))+'</kbd>')+'</button>'+(k[a]!==DRILL_DEF_KEYS[a]?'<small>預設 '+drillKeyLabel(DRILL_DEF_KEYS[a])+'</small>':'')+'</div>').join('')+'</div>'+
  '<div class="dgRow"><button type="button" class="btn" data-pf="keysReset">按鍵全部還原預設</button></div>'+
  '<p class="dgMsg" role="status" aria-live="polite"></p>'+
- '<small class="pfNote">設定存在這個瀏覽器的工具箱存檔裡，備份與雲端同步會一起帶上。Windows 練軸器的按鍵請在桌面版另外設定。</small></div>';
+ '<small class="pfNote">設定存在這個瀏覽器的存檔裡，備份與雲端同步會一起帶上。Windows 練軸器的按鍵請在桌面版另外設定。</small></div>';
 }
 function drillPrefsOpen(){
  let dlg=$('drPrefDlg');
@@ -6864,4 +6848,4 @@ async function drillMiniToggle(){
  }
 }
 
-renderInv();renderAcctBar();renderTerms();loadPlan();route();
+renderInv();renderAcctBar();loadPlan();route();

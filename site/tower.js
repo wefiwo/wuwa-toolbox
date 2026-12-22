@@ -423,7 +423,7 @@ function home(){
  $('heroLead').textContent=back?'挑一隊，畫面會告訴你現在按哪個鍵、什麼時候換人。':'勾好你有的角色，隊伍自動組好，再跟著畫面一步一步練。'
  ;[got,any.length,old].forEach((ok,i)=>{const el=$('how3').querySelectorAll('.how')[i];el.classList.toggle('done',!!ok);el.querySelector('i').textContent=ok?'✓':i+1})
  $('heroFacts').innerHTML=['tower','waste','matrix'].map(m=>'<li><span>'+MODES[m].name+'</span><b>'+whenOf(m)+'</b></li>').join('')
- heroTags(E)
+ heroTags()
  const rec=Object.values(logs()).filter(r=>r&&valid(r.m)).sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,3),seen=new Set(rec.map(r=>guideKey(r.m)))
  const todo=[];for(const s of ss.concat(slotsOf('waste'),slotsOf('matrix'))){const m=t.slots[s.id];if(valid(m)&&matching(m)&&!recOf(m)&&!seen.has(guideKey(m))){seen.add(guideKey(m));todo.push([m,MODES[s.mode].name.slice(2)+' '+s.where])}}
  const start=[['心','鎖暝','守岸人'],['愛彌斯','琳奈','莫寧']].filter(m=>valid(m)&&matching(m))
@@ -431,18 +431,14 @@ function home(){
 }
 // 3D 首頁：進首頁才載入，載入失敗就只留底色
 let heroApi=null,heroWait=false
-function heroTags(E){
- const live=envLive('tower'),P=[['左塔','L',E.L.up[0]],['中塔','M12',E.M12.up[0]],['右塔','R',E.R.up[0]]],css=getComputedStyle(document.documentElement),hue=x=>css.getPropertyValue(EL[x]||'--accent').trim()||'#d9ba86'
+function heroTags(){
  $('heroKick').textContent=$('releaseName').textContent||'鳴潮'
- $('heroTags').innerHTML=P.map(([n,k,x])=>'<button type="button" class="heroTag" data-hmtower="'+k+'" style="--el:'+(live&&x?elVar(x):'var(--accent)')+'"><b>'+n+'</b><span>'+(live&&x?x+'抗性較低':'看環境')+'</span></button>').join('')
- const bind=()=>[...$('heroTags').children].forEach((el,i)=>heroApi.bind(i,el))
- if(heroApi)return bind()
- if(heroWait)return
- heroWait=true;const go=()=>{const s=document.createElement('script');s.src='hero3d.js';s.onload=()=>window.WuHero.mount($('heroSea'),{towers:P.map(q=>({color:live&&q[2]?hue(q[2]):'#d9ba86'})),onPick:()=>{location.hash='#tower'}}).then(h=>{if(!h)return;heroApi=h;window.wuHero=h;bind();$('hero').classList.add('live')}).catch(()=>{});document.head.append(s)}
+ if(heroApi||heroWait)return
+ heroWait=true;const go=()=>{const s=document.createElement('script');s.src='hero3d.js';s.onload=()=>window.WuHero.mount($('heroSea'),{bare:true,towers:['#ff9d5c','#ffd9a0','#66c9dd'].map(color=>({color}))}).then(h=>{if(!h)return;heroApi=h;window.wuHero=h;$('hero').classList.add('live')}).catch(()=>{});document.head.append(s)}
  window.requestIdleCallback?requestIdleCallback(go,{timeout:900}):setTimeout(go,250)
 }
 $('v-home').addEventListener('click',e=>{
- const g=e.target.closest('[data-hmtower],[data-hmmode]');if(g){const x=plan();x.mode=g.dataset.hmmode||'tower';put(x);location.hash='#tower';if(g.dataset.hmtower)setTimeout(()=>document.querySelector('[data-ways="'+g.dataset.hmtower+'"]')?.scrollIntoView({block:'center'}),260);return}
+ const g=e.target.closest('[data-hmmode]');if(g){const x=plan();x.mode=g.dataset.hmmode;put(x);location.hash='#tower';return}
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.hmgo)goTeam(b.dataset.hmgo.split('|'))
  else if(b.id==='hmRandom'){const list=rotationBook.filter(g=>!g.custom),mine=list.filter(g=>g.members.every(L.has)),from=mine.length?mine:list;goTeam(from[Math.floor(Math.random()*from.length)].members)}

@@ -336,3 +336,36 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 .skBar{position:relative;height:38px;border-radius:10px;background:#0e0e10;border:1px solid var(--line);overflow:hidden;margin:0 0 10px}.skBar i{position:absolute;inset:0 auto 0 0;background:#6f8f5f}.skBar b{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}.skBar.late{border-color:#c9785f}#skBuff .btns{margin-bottom:8px}#stuckDlg #skSum p{margin-bottom:12px}
 @media(max-width:700px){.skSteps>li:has(.skPanels)>i{left:12px;top:14px}}
 .twFix{margin:4px 0 12px}
+/* ---- v9.5 首頁：4.0 主視覺＋聲波 ---- */
+.seaHero{--kv:url(v40.jpg);height:min(800px,calc(100svh - 64px));background:var(--bg)}
+.heroArt{position:absolute;inset:0 0 0 18%;background:var(--kv) 14% 12%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%);mask-image:linear-gradient(90deg,transparent 2%,#000 34%);animation:kvIn 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes kvIn{from{opacity:0;transform:scale(1.045)}}
+.seaHero::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(74% 74% at 100% 104%,#0b0b0d 46%,#0b0b0dcc 60%,transparent),linear-gradient(90deg,#0b0b0d 6%,#0b0b0dd1 28%,#0b0b0d33 44%,transparent 56%),linear-gradient(0deg,#0b0b0d 4%,#0b0b0de6 20%,#0b0b0d73 38%,transparent 56%);pointer-events:none;z-index:1}
+.seaHero::after{display:none}
+.seaHero .heroSea{inset:38% 0 0;z-index:1;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(transparent,#000 36%,#000 58%,#0003 88%);mask-image:linear-gradient(transparent,#000 36%,#000 58%,#0003 88%)}
+.seaHero .heroKick{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:.06em}
+.eq{display:inline-flex;align-items:center;gap:3px;height:18px}.eq i{width:2px;height:100%;background:currentColor;transform:scaleY(.3);animation:eq 1.5s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.9s}.eq i:nth-child(3){animation-delay:-.4s}.eq i:nth-child(4){animation-delay:-1.2s}.eq i:nth-child(5){animation-delay:-.65s}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+.seaHero .heroCopy h1{text-shadow:0 2px 30px #0b0b0d}.heroKick,.heroLead{text-shadow:0 0 14px #0b0b0d,0 1px 3px #0b0b0d}.heroFacts{border-color:#d9ba8659}
+/* 區塊標題前的菱形和刻線 */
+#v-home h2{position:relative;display:flex;align-items:center;gap:14px}
+#v-home h2::before{content:"";flex:none;width:9px;height:9px;transform:rotate(45deg);background:var(--accent);box-shadow:0 0 0 4px var(--bg),0 0 0 5px #d9ba8680}
+/* 卡片右上切角 */
+.how,.tmCard{--cut:16px;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%)}
+/* 角色庫：復原 */
+.nextBar{flex-wrap:wrap;max-width:720px}.nbBack{display:flex;align-items:center;gap:8px;min-width:0}.nbBack .btn{min-height:46px;padding:8px 14px;white-space:nowrap}.nbBack .btn b{color:inherit;font-size:19px;line-height:1}.nbBack .btn:disabled{opacity:.4}.nbBack small{color:var(--muted);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}.nextBar>span{margin-left:auto}.nextBar .btn.primary{gap:0}body:has(.nextBar:not([hidden])) #notice{bottom:112px}
+.justBack{animation:back 1.8s ease-out}@keyframes back{0%,45%{box-shadow:0 0 0 2px var(--accent),0 0 22px #d9ba8666}}
+/* 配隊建議 */
+.lx-party.top{display:flex;flex-direction:column;align-items:stretch}.lx-party.top .ptTag{order:-1}.ptTag{margin:0 0 10px;color:var(--accent);font-weight:700}
+.needRow{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:12px 14px;margin:12px 0}.needRow small{min-width:7em;color:var(--muted)}.needRow b{font-size:16px}.needRow em{font-style:normal;color:var(--accent)}.needRow em.ok{color:#a7d79a}
+@media(max-width:940px){
+ .seaHero{height:auto;min-height:0;display:flex;flex-direction:column;padding:min(84vw,46svh) 0 0}
+ .heroArt{inset:0 0 auto;height:min(118vw,62svh);background-position:19% 0;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+ .seaHero::before{background:linear-gradient(#0b0b0d66,transparent 16%)}
+ .seaHero .heroSea{inset:auto 0 0;height:62%}
+ .heroCopy{position:relative;left:auto;right:auto;top:auto;transform:none;padding:0 20px}
+ .heroFacts{position:relative;left:auto;right:auto;margin:26px 20px 0;gap:8px}.heroFacts b{font-size:13px;white-space:nowrap}
+}
+@media(max-width:940px){body:has(.nextBar:not([hidden])) #notice{bottom:calc(158px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.nextBar{gap:10px;padding:8px 8px 8px 12px}.nbBack small,.nbBack .btn span,.nextBar .btn.primary span{display:none}.nbBack .btn{padding:8px 12px}.needRow{grid-template-columns:auto minmax(0,1fr)}.needRow small,.needRow em{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.heroArt,.eq i,.justBack{animation:none}.eq i{transform:scaleY(.6)}}

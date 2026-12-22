@@ -49,10 +49,10 @@ export async function mount(box,opt){
   }
   // 繞塔的細環
   const ring=new LineLoop(new BufferGeometry().setFromPoints(Array.from({length:96},(_,i)=>new Vector3(Math.cos(i/96*6.2832)*(R0+.3),0,Math.sin(i/96*6.2832)*(R0+.3)))),new LineBasicMaterial({color:t.col,transparent:true,opacity:.55}));ring.position.y=HH*.62-.35;t.ring=ring;g.add(ring)
-  g.rotation.y=[.5,.36,.24][t.i];t.top=HH+.25;sc.add(g)
+  g.visible=!opt.bare;g.rotation.y=[.5,.36,.24][t.i];t.top=HH+.25;sc.add(g)
  }
  // 地平線的霧光
- const haze=new Sprite(new SpriteMaterial({map:tex,color:0x6b5a3c,transparent:true,opacity:.8,blending:AdditiveBlending,depthWrite:false,fog:false}));haze.position.set(0,.9,-7);haze.scale.set(26,7.5,1);haze.renderOrder=-1;sc.add(haze)
+ const haze=new Sprite(new SpriteMaterial({map:tex,color:0x6b5a3c,transparent:true,opacity:.8,blending:AdditiveBlending,depthWrite:false,fog:false}));haze.position.set(0,.9,-7);haze.scale.set(26,7.5,1);haze.renderOrder=-1;haze.visible=!opt.bare;sc.add(haze)
  // 浮塵
  const mN=170,mp=new Float32Array(mN*3),ms=[];for(let i=0;i<mN;i++){mp[i*3]=(Math.random()-.5)*W;mp[i*3+1]=Math.random()*4.6;mp[i*3+2]=(Math.random()-.6)*H;ms.push(.05+Math.random()*.13)}
  const mg=new BufferGeometry;mg.setAttribute('position',new BufferAttribute(mp,3));const motes=new Points(mg,new ShaderMaterial({transparent:true,depthWrite:false,blending:AdditiveBlending,uniforms:{r:{value:1}},vertexShader:`uniform float r;varying float a;void main(){vec4 m=modelViewMatrix*vec4(position,1.);a=smoothstep(18.,6.,-m.z)*smoothstep(4.6,3.,position.y);gl_PointSize=r*15./-m.z;gl_Position=projectionMatrix*m;}`,fragmentShader:`precision mediump float;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(.95,.84,.63,smoothstep(.5,.1,d)*.5*a);}`}));sc.add(motes)
@@ -71,7 +71,7 @@ export async function mount(box,opt){
  const ray=new Raycaster,pl=new Plane(new Vector3(0,1,0),0),hit=new Vector3,ptr=new Vector2;let px=0,py=0,lastX=0,lastZ=0,hover=null
  const cell=p=>[(p.x+W/2)/D,(p.z+H/2)/D]
  const at=e=>{const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,cam);return ray}
- const over=()=>{const o=ray.intersectObjects(T.flatMap(t=>t.floors.map(q=>q.b)),false)[0];return o?o.object.userData.t:null}
+ const over=()=>{if(opt.bare)return null;const o=ray.intersectObjects(T.flatMap(t=>t.floors.map(q=>q.b)),false)[0];return o?o.object.userData.t:null}
  function move(e){px=(e.clientX/innerWidth-.5)*2;py=(e.clientY/innerHeight-.5)*2;if(!on)return;at(e);const o=e.pointerType==='touch'?null:over();if(o!==hover){hover=o;cv.style.cursor=o?'pointer':'';T.forEach(t=>t.el?.classList.toggle('on',t===o))}
   if(ray.ray.intersectPlane(pl,hit)){const [x,z]=cell(hit),d=Math.hypot(x-lastX,z-lastZ);if(d>1.2&&x>3&&x<NX-3&&z>3&&z<NZ-3){f.poke(x,z,2.6,Math.min(.3,.05+d*.02));lastX=x;lastZ=z}}}
  function tap(e){at(e);const o=over();if(o){opt.onPick?.(o.i);return}if(ray.ray.intersectPlane(pl,hit)){const [x,z]=cell(hit);f.poke(x,z,4.2,1)}}
