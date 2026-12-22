@@ -124,7 +124,7 @@ window.wuDrillLog=(members,ms,errs)=>{
  const keys=Object.keys(all);if(keys.length>200)keys.sort((a,b)=>(all[a].last||0)-(all[b].last||0)).slice(0,keys.length-200).forEach(x=>delete all[x])
  L.p.log=all;L.save();const el=$('recLine');if(el)el.outerHTML=recLine(members)
 }
-const recLine=m=>{const r=recOf(m);return '<p class="recLine" id="recLine">'+(r?'📒 '+recText(r)+(r.clean>=3?'　<b>熟練</b>':''):'📒 還沒有練習紀錄。用「按鍵跟打」完整打完一圈循環就會記下來。')+'</p>'}
+const recLine=m=>{const r=recOf(m);return '<p class="recLine" id="recLine">'+(r?''+recText(r)+(r.clean>=3?'　<b>熟練</b>':''):'還沒有練習紀錄。用「按鍵跟打」完整打完一圈循環就會記下來。')+'</p>'}
 window.wuRecLine=recLine
 window.wuRecTag=m=>{const r=recOf(m);return r?'<em class="tmRec'+(r.clean>=3?' ok':'')+'">'+(r.clean>=3?'熟練':'練過 '+r.n+' 圈')+'</em>':''}
 window.wuTeamHas=m=>m.every(L.has)
@@ -342,17 +342,34 @@ function home(){
  const t=plan(),ss=slotsOf('tower').filter(s=>!(t.skip&&s.low)),any=Object.keys(MODES).flatMap(m=>slotsOf(m)).filter(s=>t.slots[s.id])
  const row=(m,body)=>'<section><h3>'+MODES[m].name+'<small>'+(m==='matrix'?(notYet(m)?'12/29 04:00 開放':'每次改版重置'):envLive(m)?'還剩 '+left(Date.parse(ENV[m].to)-Date.now()):'新一期資料整理中')+'</small></h3>'+(m==='matrix'||envLive(m)?body:'<p class="hint">敵人抗性與增益請先看遊戲內說明。</p>')+'</section>',E=ENV.tower
  const good=x=>'<span class="twEl up" style="--el:'+elVar(x)+'">'+x+'抗性較低</span>',bad=x=>'<span class="twEl down" style="--el:'+elVar(x)+'">'+x+'抗性較高</span>',cnt=m=>slotsOf(m).filter(s=>t.slots[s.id]).length
- $('hmTower').innerHTML='<div class="flex"><h2>本期副本</h2><small>'+(any.length?'已排 '+['tower','waste','matrix'].filter(cnt).map(m=>MODES[m].name.slice(2)+' '+cnt(m)).join('、'):'')+'</small></div>'+
- row('tower','<ul class="hmEnv">'+[['左塔','L'],['中塔 1、2 層','M12'],['中塔 3、4 層','M34'],['右塔','R']].map(([a,k])=>'<li><b>'+a+'</b>'+(E[k].up.length||E[k].down.length?E[k].up.map(good).join('')+E[k].down.map(bad).join(''):'<span class="twEl">加強異常效應</span>')+'</li>').join('')+'</ul>')+
- row('waste','<ul class="hmEnv">'+ENV.waste.W.list.map(([a,x])=>'<li><b>'+a.replace(/（.*/,'')+'</b>'+x.map(bad).join('')+'</li>').join('')+'</ul><p class="hint">金色信物加強：諧度偏移、普攻與熱熔、聲骸技能</p>')+
- row('matrix','<p class="hint">每位角色只能上場 1 次、純輔助 2 次，角色越多能接力的隊伍越多。</p>')+
- '<a class="btn primary" href="#tower">'+(any.length?'看我的排表':'排我的副本隊伍')+' →</a>'
+ const chips=(E,k)=>E[k].up.map(good).join('')+E[k].down.map(bad).join('')+(E[k].up.length||E[k].down.length?'':'<span class="twEl">加強異常效應、諧度偏移</span>')
+ const col=(m,when,body,go)=>'<section class="nowCol"><header><h3>'+MODES[m].name+'</h3><small>'+when+'</small></header>'+body+'<a class="more" href="#tower" data-hmmode="'+m+'">'+go+' →</a></section>',whenOf=m=>m==='matrix'?(notYet(m)?'12/29 04:00 開放':'每次改版重置'):envLive(m)?'還剩 '+left(Date.parse(ENV[m].to)-Date.now()):'新一期資料整理中',ask='<p class="hint">敵人抗性與增益請先看遊戲內說明。</p>'
+ $('hmTower').innerHTML='<h2>這期副本</h2><div class="nowGrid">'+
+  col('tower',whenOf('tower'),envLive('tower')?'<ul class="hmEnv">'+[['左塔','L'],['中塔 1、2 層','M12'],['中塔 3、4 層','M34'],['右塔','R']].map(([a,k])=>'<li><b>'+a+'</b><span>'+chips(E,k)+'</span></li>').join('')+'</ul>':ask,cnt('tower')?'看排表（已排 '+cnt('tower')+' 層）':'排深塔')+
+  col('waste',whenOf('waste'),envLive('waste')?'<ul class="hmEnv">'+ENV.waste.W.list.map(([a,x])=>'<li><b>'+a.replace(/（.*/,'')+'</b><span>'+x.map(bad).join('')+'</span></li>').join('')+'</ul><div class="nowTok">'+ENV.waste.token.map(k=>tokImg(k.n,40)).join('')+'<span>金色信物加強諧度偏移、普攻與熱熔、聲骸技能</span></div>':ask,cnt('waste')?'看排表（已排 '+cnt('waste')+' 隊）':'排海墟')+
+  col('matrix',whenOf('matrix'),'<p class="nowNote">每位角色只能上場 1 次，純輔助 2 次。會用的角色越多，能接力的隊伍越多。</p>',cnt('matrix')?'看排表（已排 '+cnt('matrix')+' 隊）':'先排接力順序')+'</div>'
+ $('heroGo').textContent=any.length?'看我的排表':'排這期副本'
+ $('heroFacts').innerHTML=['tower','waste','matrix'].map(m=>'<li><span>'+MODES[m].name+'</span><b>'+whenOf(m)+'</b></li>').join('')
+ heroTags(E)
  const rec=Object.values(logs()).filter(r=>r&&valid(r.m)).sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,3),seen=new Set(rec.map(r=>guideKey(r.m)))
  const todo=[];for(const s of ss.concat(slotsOf('waste'),slotsOf('matrix'))){const m=t.slots[s.id];if(valid(m)&&matching(m)&&!recOf(m)&&!seen.has(guideKey(m))){seen.add(guideKey(m));todo.push([m,MODES[s.mode].name.slice(2)+' '+s.where])}}
  const start=[['心','鎖暝','守岸人'],['愛彌斯','琳奈','莫寧']].filter(m=>valid(m)&&matching(m))
- $('hmDrill').innerHTML='<div class="flex"><h2>'+(rec.length?'繼續練習':'從這裡開始練')+'</h2><button type="button" class="plain" id="hmRandom">🎲 隨機抽一隊</button></div><div class="hmList">'+(rec.length?rec.map(r=>teamCard(r.m,recText(r))).join(''):'')+(todo.length?todo.slice(0,3).map(([m,w])=>teamCard(m,w+'，還沒練過')).join(''):'')+(!rec.length&&!todo.length?start.map(m=>teamCard(m,'有完整打法，可以直接跟打')).join(''):'')+'</div>'
+ $('hmDrill').innerHTML='<div class="flex"><h2>'+(rec.length?'繼續練習':'從這裡開始練')+'</h2><button type="button" class="plain" id="hmRandom">隨機抽一隊</button></div><div class="hmList">'+(rec.length?rec.map(r=>teamCard(r.m,recText(r))).join(''):'')+(todo.length?todo.slice(0,3).map(([m,w])=>teamCard(m,w+'，還沒練過')).join(''):'')+(!rec.length&&!todo.length?start.map(m=>teamCard(m,'有完整打法，可以直接跟打')).join(''):'')+'</div>'
+}
+// 3D 首頁：進首頁才載入，載入失敗就只留底色
+let heroApi=null,heroWait=false
+function heroTags(E){
+ const live=envLive('tower'),P=[['左塔','L',E.L.up[0]],['中塔','M12',E.M12.up[0]],['右塔','R',E.R.up[0]]],css=getComputedStyle(document.documentElement),hue=x=>css.getPropertyValue(EL[x]||'--accent').trim()||'#d9ba86'
+ $('heroKick').textContent=$('releaseName').textContent||'鳴潮'
+ $('heroTags').innerHTML=P.map(([n,k,x])=>'<button type="button" class="heroTag" data-hmtower="'+k+'" style="--el:'+(live&&x?elVar(x):'var(--accent)')+'"><b>'+n+'</b><span>'+(live&&x?x+'抗性較低':'看環境')+'</span></button>').join('')
+ const bind=()=>[...$('heroTags').children].forEach((el,i)=>heroApi.bind(i,el))
+ if(heroApi)return bind()
+ if(heroWait)return
+ heroWait=true;const go=()=>{const s=document.createElement('script');s.src='hero3d.js';s.onload=()=>window.WuHero.mount($('heroSea'),{towers:P.map(q=>({color:live&&q[2]?hue(q[2]):'#d9ba86'})),onPick:()=>{location.hash='#tower'}}).then(h=>{if(!h)return;heroApi=h;window.wuHero=h;bind();$('hero').classList.add('live')}).catch(()=>{});document.head.append(s)}
+ window.requestIdleCallback?requestIdleCallback(go,{timeout:900}):setTimeout(go,250)
 }
 $('v-home').addEventListener('click',e=>{
+ const g=e.target.closest('[data-hmtower],[data-hmmode]');if(g){const x=plan();x.mode=g.dataset.hmmode||'tower';put(x);location.hash='#tower';if(g.dataset.hmtower)setTimeout(()=>document.querySelector('[data-ways="'+g.dataset.hmtower+'"]')?.scrollIntoView({block:'center'}),260);return}
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.hmgo)goTeam(b.dataset.hmgo.split('|'))
  else if(b.id==='hmRandom'){const list=rotationBook.filter(g=>!g.custom),mine=list.filter(g=>g.members.every(L.has)),from=mine.length?mine:list;goTeam(from[Math.floor(Math.random()*from.length)].members)}

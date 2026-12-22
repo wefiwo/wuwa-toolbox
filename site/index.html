@@ -4,8 +4,8 @@
 /* 版面：左側圖示導覽列（手機改為頂部橫列）＋右側內容；首頁是分區工具卡，其餘每個工具一個視圖。
    色調：深靛夜底、霧紫字、星聲金標數字、潮汐青標互動。淺色主題為霧白底同色系。 */
 :root {
-  --bg: #12101b; --rail: #0c0a13; --surface: #1b1828; --raise: #242036; --line: #2e2943;
-  --fg: #ece8f6; --muted: #9a93b3; --accent: #e8b75a; --accent-ink: #1d1404; --tide: #7fd6d0; --pick: #a68cff;
+  --bg: #121210; --rail: #0d0d0c; --surface: #1b1a18; --raise: #242321; --line: #2e2c29;
+  --fg: #f4f3f0; --muted: #b6ae9a; --accent: #d2b070; --accent-ink: #1d1404; --tide: #7fd6d0; --pick: #d7d0be;
   --glacio: #7cc0ee; --fusion: #f08a6c; --electro: #b99af0; --aero: #6fd3a5; --spectro: #e6c75a; --havoc: #ec84b8;
   --good: #6fd3a5; --warn: #e8b75a; --bad: #f0846c;
   --display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
@@ -41,11 +41,11 @@ input[type=number] { font-family: var(--mono); }
 textarea { font-family: var(--mono); font-size: 12px; min-height: 90px; }
 .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .seg button { flex: 1; padding: 7px 8px; border: 0; background: var(--bg); cursor: pointer; }
-.seg button[aria-pressed=true] { background: var(--pick); color: #fff; font-weight: 700; }
+.seg button[aria-pressed=true] { background: var(--pick); color: #ffffff; font-weight: 700; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }
 .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--raise); cursor: pointer; font-weight: 500; }
 .btn:hover { border-color: var(--pick); }
-.btn.primary { background: var(--pick); border-color: var(--pick); color: #fff; }
+.btn.primary { background: var(--pick); border-color: var(--pick); color: #ffffff; }
 .btn.danger { color: var(--bad); }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -116,7 +116,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .inv .it span { flex: 1; min-width: 0; }
 .inv .it select { width: auto; padding: 3px 4px; font-size: 12px; }
 .inv .up { font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer; }
-.inv .up[aria-pressed=true] { background: var(--pick); border-color: var(--pick); color: #fff; }
+.inv .up[aria-pressed=true] { background: var(--pick); border-color: var(--pick); color: #ffffff; }
 .split { display: flex; height: 10px; background: var(--raise); border-radius: 5px; overflow: hidden; }
 .split i { display: block; height: 100%; }
 .acctbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
@@ -133,7 +133,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 /* 節奏榜 */
 .tiers { display: grid; gap: 6px; }
 .tier { display: grid; grid-template-columns: 70px minmax(0, 1fr); min-height: 64px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
-.tier .tl { display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 20px; color: #17131f; }
+.tier .tl { display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 20px; color: #151413; }
 .tier .slot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; align-content: flex-start; cursor: pointer; }
 .tier.target .slot { background: color-mix(in srgb, var(--pick) 12%, transparent); }
 .tok { font-size: 13px; padding: 4px 10px; border-radius: 8px; background: var(--raise); border: 1px solid var(--line); border-left: 3px solid var(--el); cursor: pointer; }
@@ -168,8 +168,8 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 /* 分頁 */
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .tabs button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
-.tabs button[aria-pressed=true] { background: var(--pick); border-color: var(--pick); color: #fff; font-weight: 700; }
-.tabs button[aria-pressed=true] .hint { color: #fff; opacity: .8; }
+.tabs button[aria-pressed=true] { background: var(--pick); border-color: var(--pick); color: #ffffff; font-weight: 700; }
+.tabs button[aria-pressed=true] .hint { color: #ffffff; opacity: .8; }
 .banner { padding: 10px 14px; border-radius: 10px; border: 1px dashed var(--accent); color: var(--accent); margin-bottom: 14px; font-size: 14px; }
 .pitywrap { margin: 16px 0 6px; }
 .five-list { display: grid; gap: 6px; margin-top: 14px; }
@@ -180,7 +180,7 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 .pbar > div { height: 100%; }
 .steps { display: grid; gap: 12px; counter-reset: st; }
 .steps > li { list-style: none; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; }
-.steps > li::before { counter-increment: st; content: counter(st); width: 28px; height: 28px; border-radius: 50%; background: var(--pick); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.steps > li::before { counter-increment: st; content: counter(st); width: 28px; height: 28px; border-radius: 50%; background: var(--pick); color: #ffffff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
 .steps { padding: 0; margin: 0; }
 textarea.script { min-height: 150px; white-space: pre; }
 
@@ -204,11 +204,11 @@ footer p { margin: 4px 0; max-width: 80ch; }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
 </style><link rel="stylesheet" href="design.css"><style>
 .acctPending body>*{visibility:hidden!important;pointer-events:none!important}.acctPending dialog[open]{display:none!important}
-.acctPending body::after{content:"正在確認帳號…";position:fixed;inset:45% 0 auto;text-align:center;color:#cfe2ff;font-size:16px}
-.acctBadge{margin-left:6px;padding:1px 7px;border-radius:9px;border:1px solid #3d5a7c;color:#a9d4ff;font-size:11px;line-height:1.5}
-.acctBox{border:1px solid #2f4667;border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#0f1b2d}
-.acctBox h3{margin:0 0 4px;font-size:15px;color:#ffda95}.acctBox p{margin:4px 0}.acctCheck{display:flex;gap:8px;align-items:center;margin:6px 0}
-</style><link rel="stylesheet" href="workshop.css"></head><body><header class="dock"><div class="wrap"><a href="#home" class="brand"><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 24Q12 28 19 8Q22 27 33 14Q23 38 2 24ZM8 30Q22 37 36 20"/><path d="M28 1L30 6L35 8L30 10L28 15L26 10L21 8L26 6Z" fill="currentColor" stroke="none"/></svg>鳴潮工具箱</a>
+.acctPending body::after{content:"正在確認帳號…";position:fixed;inset:45% 0 auto;text-align:center;color:#efede9;font-size:16px}
+.acctBadge{margin-left:6px;padding:1px 7px;border-radius:9px;border:1px solid #4e4b46;color:#e2ddd0;font-size:11px;line-height:1.5}
+.acctBox{border:1px solid #3f3d39;border-radius:12px;padding:10px 12px;margin:0 0 12px;background:#191817}
+.acctBox h3{margin:0 0 4px;font-size:15px;color:#dabe8b}.acctBox p{margin:4px 0}.acctCheck{display:flex;gap:8px;align-items:center;margin:6px 0}
+</style><link rel="stylesheet" href="workshop.css"><link rel="stylesheet" href="skin.css"></head><body><header class="dock"><div class="wrap"><a href="#home" class="brand"><svg viewBox="0 0 40 40" width="35" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 24Q12 28 19 8Q22 27 33 14Q23 38 2 24ZM8 30Q22 37 36 20"/><path d="M28 1L30 6L35 8L30 10L28 15L26 10L21 8L26 6Z" fill="currentColor" stroke="none"/></svg>鳴潮工具箱</a>
 <nav aria-label="常用工具"><a href="#home" class="way mobOnly"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>首頁</a><a href="#teams" class="way"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg>配隊打法</a><a href="#tower" class="way"><svg viewBox="0 0 24 24"><path d="M7 21V8l-2-1V3h3v2h2V3h4v2h2V3h3v4l-2 1v13zM10 21v-5h4v5"/></svg>副本規劃</a><a href="#workshop" class="way"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>我的角色</a><a href="#plan" class="way deskOnly"><svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9zM3 9h18M12 20L8 9l4-5 4 5z"/></svg>抽卡規劃</a><button class="way" id="all"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></svg>全部</button></nav>
 <button id="backup" class="way"><svg viewBox="0 0 24 24"><path d="M4 4H17L21 8V20H4ZM8 4V11H16V4M8 20V15H17V20"/></svg><span>資料管理</span><small id="gBadge" class="acctBadge">本機</small></button></div></header>
 <dialog id="directory"><div class="flex"><h2>全部工具</h2><button class="btn close" aria-label="關閉">×</button></div>
@@ -227,13 +227,10 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <dialog id="axCopyDlg" aria-label="複製排軸"><p>請複製已選取的兩輪文字軸。</p><textarea id="axClipboard" readonly rows="11" aria-label="兩輪文字軸"></textarea><button id="axCopyClose" class="btn">關閉</button></dialog>
 <dialog id="ask"><p id="askMsg"></p><div class="btns"><button type="button" class="btn" id="askNo">取消</button><button type="button" class="btn primary" id="askYes">確定</button></div></dialog><div role="status" id="notice" hidden></div><div id="fail" role="alert" hidden>無法儲存變更，請檢查瀏覽器儲存空間，並在離開前下載備份。</div>
 <main><section class="view" id="v-home">
-<div class="sky" id="versionHero">
-<div class="kline"><i></i><span id="releaseName">鳴潮</span></div>
-<h1>今天練哪一隊？</h1><p>選隊伍、照著按鍵練熟，再把副本的隊伍排好。</p>
-<div class="news"><a id="eventLink" target="_blank" rel="noopener"></a><a id="nextLink" class="nextVersion" target="_blank" rel="noopener"></a></div></div>
-<div class="hmGo"><a href="#teams"><svg viewBox="0 0 24 24"><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="15" r="3"/></svg><b>配隊打法</b><span>選一隊，看每一步按什麼，直接跟打</span></a><a href="#tower"><svg viewBox="0 0 24 24"><path d="M7 21V8l-2-1V3h3v2h2V3h4v2h2V3h3v4l-2 1v13zM10 21v-5h4v5"/></svg><b>副本規劃</b><span>深塔、海墟、矩陣，自動分隊</span></a><button type="button" data-lab="match"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg><b>配隊建議</b><span>選角色看推薦隊伍，或看手上能組誰</span></button><a href="#plan"><svg viewBox="0 0 24 24"><path d="M6 4h12l3 5-9 11L3 9zM3 9h18M12 20L8 9l4-5 4 5z"/></svg><b>抽卡規劃</b><span>當期卡池、離保底還差多少</span></a></div>
-<div class="hmCols"><section class="panel" id="hmTower"></section><section class="panel" id="hmDrill"></section></div>
-<div class="flex quickhead"><h2>其他工具</h2></div><div class="quick hmQuick"><button class="way" type="button" data-lab="arms"><svg viewBox="0 0 24 24"><path d="M20 4l-9 11M20 4h-4L8 12l4 4 8-8zM8 16l-4 4M6 13l5 5"/></svg><span>武器替代<small>沒有專武用哪把代替</small></span></button><button class="way" type="button" data-lab="build"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v6c0 4-3 6.500-7 8-4-1.500-7-4-7-8V7z"/></svg><span>角色配裝<small>技能、聲骸、武器怎麼配</small></span></button><button class="way" type="button" data-lab="scan"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M7 12h10"/></svg><span>截圖健檢<small>看聲骸和面板達標沒有</small></span></button><a href="#characters" class="way"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 8h6M9 12h6"/></svg><span>角色圖鑑<small>屬性、武器類型</small></span></a><a href="#terms" class="way"><svg viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 8h6M9 12h6"/></svg><span>名詞對照<small>看英文攻略用</small></span></a></div></section>
+<section class="seaHero" id="hero" aria-label="首頁"><div class="heroSea" id="heroSea"></div><div class="heroTags" id="heroTags"></div>
+<div class="heroCopy"><p class="heroKick" id="heroKick"></p><h1>今天<br class="mobBr">練哪一隊？</h1><p class="heroLead">照你的角色、共鳴鏈、專武和面板，把這期副本排好，再一步一步練熟。</p>
+<div class="heroBtns"><a class="btn primary" href="#tower" id="heroGo">排這期副本</a><a class="btn" href="#teams">挑一隊來練</a></div></div>
+<ul class="heroFacts" id="heroFacts"></ul></section><div class="hmCols"><section id="hmDrill"></section><aside class="verCard"><div class="sky" id="versionHero"></div><div class="verText"><div class="kline"><i></i><span id="releaseName">鳴潮</span></div><div class="news"><a id="eventLink" target="_blank" rel="noopener"></a><a id="nextLink" class="nextVersion" target="_blank" rel="noopener"></a></div><div id="verReset"></div></div></aside></div><section id="hmTower"></section><section class="idx"><h2>所有工具</h2><div class="idxList"><a href="#teams"><b>配隊打法</b><span>選一隊，看每一步按什麼，直接跟打</span><i aria-hidden="true">→</i></a><a href="#tower"><b>副本規劃</b><span>深塔、海墟、矩陣，自動分隊</span><i aria-hidden="true">→</i></a><button type="button" data-lab="bag"><b>我的角色</b><span>勾選角色、共鳴鏈、專武和面板</span><i aria-hidden="true">→</i></button><button type="button" data-lab="match"><b>配隊建議</b><span>看手上能組誰，或抽誰最有幫助</span><i aria-hidden="true">→</i></button><button type="button" data-lab="arms"><b>武器替代</b><span>沒有專武時用哪把</span><i aria-hidden="true">→</i></button><button type="button" data-lab="build"><b>角色配裝</b><span>技能、聲骸、武器怎麼配</span><i aria-hidden="true">→</i></button><button type="button" data-lab="scan"><b>截圖健檢</b><span>看聲骸和面板達標沒有</span><i aria-hidden="true">→</i></button><a href="#plan"><b>抽卡規劃</b><span>當期卡池、離保底還差多少</span><i aria-hidden="true">→</i></a><a href="#characters"><b>角色圖鑑</b><span>屬性、武器類型</span><i aria-hidden="true">→</i></a><a href="#terms"><b>名詞對照</b><span>看英文攻略用</span><i aria-hidden="true">→</i></a></div></section><section class="srcs" id="srcs"><h2>資料從哪來</h2><div class="srcGrid"><div><h3>官方</h3><p>角色配裝與推薦隊友來自<a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a>上最多讚的繁中攻略，62 位都有。卡池與開放時間來自官方公告。</p><small>2026/12/22 逐一核對</small></div><div><h3>玩家實測</h3><p>隊伍 DPS 來自 B 站<a href="https://space.bilibili.com/3546599917619809" target="_blank" rel="noopener">貓眼石攻略組</a>。副本環境對照 GameWith、アラおじ 和 B 站攻略，多數有兩個以上來源。強度榜來自 <a href="https://www.prydwen.gg/wuthering-waves/tier-list/" target="_blank" rel="noopener">Prydwen</a>。</p><small>2026/12/22 核對，副本每期更新</small></div><div><h3>推估</h3><p>共鳴鏈的提升取多個計算網站的平均。沒有實測的隊伍，DPS 依強度榜推算，畫面上會標「推估」。拿來排先後可以，別當成精確傷害。</p><small>露希爾還沒上線，沒有資料</small></div><div><h3>你的資料</h3><p>角色庫、排表和練習紀錄預設只存在你的瀏覽器。換裝置前，先到「資料管理」下載備份。</p><small>清除瀏覽器資料會一起刪掉</small></div></div></section></section>
 <!-- 抽卡規劃 -->
 <section class="view" id="v-plan" hidden>
   <div class="crumb"><a href="#home">首頁</a> › 抽卡規劃</div>
@@ -390,7 +387,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="tablebox"><table><thead><tr><th>英文</th><th>繁體中文</th><th>分類</th></tr></thead><tbody id="n-body"></tbody></table></div>
 </section>
 
-<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 我的角色</div><div class="lx-row"><h1 id="labTitle">我的角色</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v6.7 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄。副本環境以遊戲內為準。</p>
+<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 我的角色</div><div class="lx-row"><h1 id="labTitle">我的角色</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v7.0 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄。副本環境以遊戲內為準。</p>
   <p>非官方粉絲工具，與庫洛遊戲無關。遊戲名稱與角色名稱的權利屬於 Kuro Games。</p>
   <p>角色頭像與武器圖示取自 nanoka.cc 整理的遊戲素材。</p>
   <p>角色與武器譯名來源：巴哈姆特鳴潮哈啦板〈鳴潮共鳴者及武器中英日韓名字對比（3.7 版本）〉，4.0 新增譯名依官方中英文公告。</p>

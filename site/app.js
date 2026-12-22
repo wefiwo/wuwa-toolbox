@@ -5744,7 +5744,7 @@ function keyLines(k){
  lines.at(-1).push([t,n]);used+=n+12}
  return lines;
 }
-const fgKey=t=>/R/.test(t)?'#ffda86':/E/.test(t)?'#6ed9ff':/Q/.test(t)?'#baacff':/閃|重擊|長按/.test(t)?'#90f0c3':'#f2f6ff';
+const fgKey=t=>/R/.test(t)?'#ffda86':/E/.test(t)?'#6ed9ff':/Q/.test(t)?'#baacff':/閃|重擊|長按/.test(t)?'#90f0c3':'#f4f1ea';
 function geometry(g,p){
  const rows=p&&g.loop?g.loop:g.first;
  let x=113;
@@ -5758,26 +5758,26 @@ function geometry(g,p){
 function drawing(g,p,icons,selected=-1,span=0,print=false){
  const {parts,dy,width,height}=geometry(g,p),W=Math.max(width,span);
  const y=n=>16+dy*(n+.5),gap=(W-width)/parts.length;
- let svg='<rect width="'+W+'" height="'+height+'" rx="13" fill="#0b1424"/>';
- const txt=(x,y,t,size=14,fill='#dce9fd',bold=600,extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+bold+'" fill="'+fill+'" text-anchor="middle" '+extra+'>'+esc(t)+'</text>';
+ let svg='<rect width="'+W+'" height="'+height+'" rx="13" fill="#0f0f11"/>';
+ const txt=(x,y,t,size=14,fill='#efece5',bold=600,extra='')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" font-weight="'+bold+'" fill="'+fill+'" text-anchor="middle" '+extra+'>'+esc(t)+'</text>';
  g.members.forEach((n,l)=>{
   const b=y(l),c=laneColors[l];
-  svg+='<rect x="97" y="'+(b-22)+'" width="'+(W-110)+'" height="44" rx="6" fill="#121f33"/><path d="M101 '+b+' H'+(W-13)+'" stroke="#293a52" stroke-width="42" stroke-dasharray="1 18"/>';
-  svg+='<circle cx="49" cy="'+(b-9)+'" r="22" fill="#203047" stroke="'+c+'"/><image href="'+esc(icons[l])+'" x="28" y="'+(b-30)+'" width="42" height="42" style="clip-path:circle(50%);transform-box:fill-box"/>'+txt(49,b+30,n,n.length>5?12:14,c);
+  svg+='<rect x="97" y="'+(b-22)+'" width="'+(W-110)+'" height="44" rx="6" fill="#1a1a1d"/><path d="M101 '+b+' H'+(W-13)+'" stroke="#36363a" stroke-width="42" stroke-dasharray="1 18"/>';
+  svg+='<circle cx="49" cy="'+(b-9)+'" r="22" fill="#2a2a2e" stroke="'+c+'"/><image href="'+esc(icons[l])+'" x="28" y="'+(b-30)+'" width="42" height="42" style="clip-path:circle(50%);transform-box:fill-box"/>'+txt(49,b+30,n,n.length>5?12:14,c);
  });
  parts.forEach(({lane,x,w,i,lines,n,k,v})=>{
   const c=laneColors[lane],cy=y(lane),h=Math.max(lines.length*20+12,38);
   x+=gap*i;w+=gap;
   const active=i===selected;
   svg+='<g '+(print?'':'data-node="'+i+'" tabindex="0" role="button" aria-label="'+esc((i+1)+' '+n+' '+k)+'" aria-pressed="'+active+'"')+'>';
-  svg+='<rect x="'+x+'" y="'+(cy-h/2)+'" width="'+w+'" height="'+h+'" rx="7" fill="'+(active?'#264563':'#1c3046')+'" stroke="'+(active?'#ffdc93':c)+'" stroke-width="'+(active?2.4:1.2)+'"/>';
+  svg+='<rect x="'+x+'" y="'+(cy-h/2)+'" width="'+w+'" height="'+h+'" rx="7" fill="'+(active?'#33302a':'#1f1f23')+'" stroke="'+(active?'#ffdc93':c)+'" stroke-width="'+(active?2.4:1.2)+'"/>';
   svg+=txt(x+9,cy-h/2-6,String(i+1).padStart(2,'0'),12,c);
   lines.forEach((line,j)=>{
    const total=line.reduce((z,t)=>z+t[1]+12,0)-12;
    let left=x+(w-total)/2;
    line.forEach(([t,sz],m)=>{
     const b=cy+(j-(lines.length-1)/2)*20+5;
-    if(m)svg+=txt(left-6,b-1,'·',12,'#9eacc4');
+    if(m)svg+=txt(left-6,b-1,'·',12,'#a5a199');
     svg+=txt(left+sz/2,b,t,15,fgKey(t),700,sz>w-8?'textLength="'+(w-8)+'" lengthAdjust="spacingAndGlyphs"':'');left+=sz+12;
    });
   });svg+='</g>';
@@ -5832,12 +5832,12 @@ async function exportAxis(g){
  }));
  const W=Math.max(1160,...[0,1].map(p=>geometry(g,p).width)),H=geometry(g,0).height+geometry(g,1).height+220;
  const label=(y,t,size,c)=>'<text x="20" y="'+y+'" font-size="'+size+'" font-weight="600" fill="'+c+'">'+esc(t)+'</text>';
- let top=61,svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" font-family="Microsoft JhengHei,sans-serif"><rect width="100%" height="100%" fill="#101b2c"/>'+label(34,g.members.join('  /  ')+'　·　'+g.title,23,'#ffdb99');
+ let top=61,svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" font-family="Microsoft JhengHei,sans-serif"><rect width="100%" height="100%" fill="#101012"/>'+label(34,g.members.join('  /  ')+'　·　'+g.title,23,'#ffdb99');
  for(const p of [0,1]){
   svg+=label(top,'0'+(p+1)+'　'+stages[p]+'軸',17,p?'#7bdfbf':'#93caff')+'<g transform="translate(0 '+(top+12)+')">'+drawing(g,p,images,-1,W,true)+'</g>';
   top+=geometry(g,p).height+47;
  }
- svg+=label(top-4,legend,15,'#bfd3ec')+label(top+22,g.info||'區塊寬度表示操作先後，並非秒數。',15,'#e3eeff')+label(top+46,'鳴潮工具箱　·　'+(g.custom?'自訂軸':g.cf?'原片操作':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · 字幕整理，未核對實戰':'攻略簡化版')+(g.cf&&!g.custom?'　·　長風ei　'+g.cf.id+(g.cf.partner?'　·　片尾圖':'　·　原片 '+g.cf.time.map(filmTime).join(' / ')):''),14,'#93b8e8')+'</svg>';
+ svg+=label(top-4,legend,15,'#cfcabf')+label(top+22,g.info||'區塊寬度表示操作先後，並非秒數。',15,'#efece5')+label(top+46,'鳴潮工具箱　·　'+(g.custom?'自訂軸':g.cf?'原片操作':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · 字幕整理，未核對實戰':'攻略簡化版')+(g.cf&&!g.custom?'　·　長風ei　'+g.cf.id+(g.cf.partner?'　·　片尾圖':'　·　原片 '+g.cf.time.map(filmTime).join(' / ')):''),14,'#a5a199')+'</svg>';
  const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  const img=new Image();img.src=src;await img.decode();
  const c=document.createElement('canvas'),scale=Math.min(2,7600/W);
@@ -6073,7 +6073,7 @@ function showRelease(now=Date.now()){
  const next=releases[releases.indexOf(row)+1];
  const url='https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/';
  $('versionHero').dataset.version=row.version;
- $('versionHero').style.backgroundImage='linear-gradient(90deg,#090f22 3%,#0b142af5 24%,#10193395 42%,transparent 64%),url("'+row.image+'")';
+ $('versionHero').style.backgroundImage='url("'+row.image+'")';
  $('releaseName').textContent='鳴潮 '+row.version+'　'+row.name;
  $('eventLink').href=url+row.post;
  $('eventLink').textContent=row.version+' 版本公告 ↗';
@@ -6671,7 +6671,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
  // 首頁：每日／每週重置倒數（UTC+8 04:00；港澳台、亞洲、東南亞服）
  const hero=$('versionHero');
  if(hero){
-  const line=document.createElement('p');line.className='resetLine';line.id='resetLine';hero.appendChild(line);
+  const line=document.createElement('p');line.className='resetLine';line.id='resetLine';($('verReset')||hero).appendChild(line);
   const fmt=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return (d?d+' 天 ':'')+(d||h?h+' 小時 ':'')+mm+' 分'};
   const tick=()=>{
    const now=Date.now(),t8=now+8*3600e3,day=864e5;
