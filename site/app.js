@@ -6780,6 +6780,7 @@ function drillPrefsSave(p){
  const clean={};
  if(p.keys){const k=Object.fromEntries(Object.entries(p.keys).filter(([a,v])=>DRILL_DEF_KEYS[a]!==v));if(Object.keys(k).length)clean.keys=k}
  if(p.order&&Object.keys(p.order).length)clean.order=p.order;
+ if(!validDrillPrefs(clean))return false;
  const ok=store.set('drillPrefs',clean);drillKeysApply();return ok;
 }
 try{drillKeysApply()}catch{}
@@ -7227,10 +7228,13 @@ function drillGame(){
   dlg.addEventListener('close',()=>{if(stepIndex>=0&&currentGuide)drillSchedule(stepIndex)});
  }
  let desk;try{desk=buildDesktopAxis(g)}catch{notify('請先確認配隊中的三位角色，再試一次。');return}
+ const dk=drillDesktopKeys();desk+=dk.line+'\n';
  dlg._copy='鳴潮練軸:'+JSON.stringify({members:g.members,title:g.title,tip:g.tip||'',first:rows(g.first),loop:rows(g.loop),desktop:desk});
  dlg._txt=typeof desk==='string'?desk:JSON.stringify(desk,null,1);
  dlg._title=g.members.join(' / ');
  dlg.querySelector('.dgMsg').textContent='';dlg.querySelector('.dgMsg').className='dgMsg';dlg.querySelector('.dgManual').hidden=true;
+ let kn=dlg.querySelector('.dgKeys');if(!kn){kn=document.createElement('p');kn.className='dgKeys';dlg.querySelector('.dgSteps').after(kn)}
+ kn.textContent='已附上隊伍順序（'+g.members.map((m,i)=>(i+1)+' '+m).join('、')+'）'+(dk.custom?'和你在網頁設定的按鍵':'和預設按鍵')+'。Windows 練軸器 3.4 起匯入時會自動套用；3.3 版只套用順序，按鍵維持預設。'+(dk.skip.length?'桌面版不支援的按鍵會沿用預設：'+dk.skip.join('、')+'。':'');
  if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();dlg.scrollTop=0}
 }
 // 角色順序與按鍵設定視窗
@@ -7293,6 +7297,18 @@ function drillPrefsOpen(){
  }
  drillCapAct='';dlg._redraw();
  if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();dlg.scrollTop=0}
+}
+// 匯出給 Windows 練軸器的鍵位行：「# 鍵位：E=71,...」（Windows 虛擬鍵碼）；舊版練軸器會略過這一行
+const DRILL_VK_OEM={';':186,'=':187,',':188,'-':189,'.':190,'/':191,'`':192,'[':219,'\\':220,']':221,"'":222};
+function drillDesktopKeys(){
+ const k=drillKeys(),out=[],skip=[];
+ for(const a of ['E','Q','R','F','閃','跳','S1','S2','S3']){
+  const v=k[a];let c=0;
+  if(/^[a-z]$/.test(v))c=v.toUpperCase().charCodeAt(0);else if(/^[0-9]$/.test(v))c=v.charCodeAt(0);
+  else c={' ':32,shift:16,tab:9,capslock:20}[v]||DRILL_VK_OEM[v]||0;
+  if(c)out.push(a+'='+c);else skip.push(DRILL_ACT_NAME[a]+' '+drillKeyLabel(v));
+ }
+ return {line:'# 鍵位：'+out.join(','),skip,custom:Object.keys(drillPrefs().keys||{}).length>0};
 }
 function drillPipClose(){if(drillPip){const w=drillPip;drillPip=null;try{w.close()}catch{}}}
 async function drillMiniToggle(){
