@@ -111,6 +111,16 @@ function panel(no,stats,a,given){
  ${entries(stats).map(([k,v],i)=>`<div class="lx-tr"><label for="lx-stat${i}">${k}<small>${esc(v)||'未提供'}</small></label><input id="lx-stat${i}" type="number" inputmode="decimal" step="any" min="0" max="999999" data-stat="${k}" placeholder="目前" value="${clamp(a[k])||''}"><span>${rowStatus(a[k],v,k)}</span></div>`).join('')}
  </div>`
 }
+// 哪一鏈值得抽：每一鏈比前一鏈多多少
+function chainCard(c,no){
+ const d=CHAINS[c];if(!d)return ''
+ const [self,team,key,src]=d,k=chain(c),step1=i=>((1+selfUp(c,i))/(1+selfUp(c,i-1))-1)*100,tm=i=>((1+teamUp(c,i))/(1+teamUp(c,i-1))-1)*100,val=i=>Math.max(step1(i),0)+(team?tm(i)*2:0)
+ const main=(D.tier[c]||[]).some(q=>q[0]==='輸出')||!(D.tier[c]||[]).length,top=Math.max(...[1,2,3,4,5,6].map(i=>main?step1(i):val(i)),1)
+ let best=0,bv=0;for(let i=Math.max(k,0)+1;i<=6;i++){let v=0;for(let j=Math.max(k,0)+1;j<=i;j++)v+=main?step1(j)+(team?tm(j):0):tm(j)*3+step1(j)*.15;v/=i-Math.max(k,0);if(v>bv*1.02){bv=v;best=i}}
+ const rows=[1,2,3,4,5,6].map(i=>{const v=step1(i),t=team?tm(i):0,low=v<6&&t<3;return `<li class="${i<=k?'got ':''}${low?'low':''}"><b>${i} 鏈</b><span class="chBar"><i style="width:${Math.max(3,Math.min(100,(main?v:val(i))/top*100))}%"></i></span><span>${main||!team||t<1?(v<1?'幾乎沒有傷害提升':'+'+Math.round(v)+'%'):''}${t>=1?(main?'　':'')+'全隊 +'+Math.round(t)+'%':!main&&team&&v>=1?'':''}</span>${key.includes(i)?'<em>關鍵</em>':''}</li>`}).join('')
+ const at=Math.max(k,0),say=at>=6?'已經滿鏈。':bv<(main?5:8)?'後面的鏈對這位的定位幫助很小，不必追。':`${k<0?'抽到後':at?'你現在 '+at+' 鏈，':'你現在 0 鏈，'}${k<0?'最划算的停點是':'下一個划算的停點是'} <b>${best} 鏈</b>。${at>=1&&step1(at)<6&&(!team||tm(at)<3)?at+' 鏈和 '+(at-1)+' 鏈差不多。':''}`
+ return `<div class="lx-card">${step(no,'共鳴鏈，哪一鏈有差')}<ol class="chList">${rows}</ol><p class="wpSay">${say}</p><small>比前一鏈多出的提升。${main?'':'這位多半當隊友，全隊提升比自身傷害重要。'}${src?'取自 '+[guideLink('https://arabwuwa.com/','arabwuwa'),guideLink('https://wudamage.com/','wudamage')].join('、')+' 的計算與官方攻略，'+(src>1?'多個來源取平均':'只有一個來源')+'。':'沒有找到實測，依'+guideLink('https://ww.nanoka.cc/character/'+(H[c]?.id||''),'共鳴鏈原文')+'估計。'}${team?'全隊提升依共鳴鏈的增益數值估計。':''}「關鍵」是攻略點名的鏈。</small></div>`
+}
 function build(){
  let o=O[n],h=H[n],a=obj(p.panels[n])
  if(!o)return buildOld()
@@ -126,12 +136,13 @@ function build(){
  ${armCard(n,true)}${armSrc()}</div>
  <div class="lx-card">${step(4,'隊友')}
  ${o.team.map(g=>`<div class="lx-row lx-mates">${g.map(x=>btn('build',x,head(x,32)+'<small>'+esc(x)+(has(x)?' ✓':'')+'</small>')).join('<span>或</span>')}</div>`).join('')}</div></div>
- ${panel(5,statTargets(o,h),a,o.stats.length)}
+ ${chainCard(n,5)}
+ ${panel(6,statTargets(o,h),a,o.stats.length)}
  <small>資料來源：${guideLink(o.url,'庫洛官方攻略站 · '+(o.by?'玩家「'+o.by+'」':'攻略'))}</small>`
 }
 const pane=(k,t,v)=>`<div class="lx-tr"><span>${k}</span><strong>${t}</strong><span>${v}</span></div>`
 function buildOld(){
- return pickHero()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+`<div class="lx-card">${step(1,'武器')}${armCard(n,true)}</div>`+panel(2,statTargets(null,null),obj(p.panels[n]),false)
+ return pickHero()+`<div class="lx-card"><h2>官方攻略站還沒有這位的攻略</h2><p>技能加點、聲骸、武器、隊友一律以${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}為準；「${esc(n)}」上架攻略後再補上。</p></div>`+`<div class="lx-card">${step(1,'武器')}${armCard(n,true)}</div>`+chainCard(n,2)+panel(3,statTargets(null,null),obj(p.panels[n]),false)
 }
 // 勾選方式：平常勾「有的」；flags.lack 時勾「沒有的」，其餘都算有。存的一律是 owned，其他頁面不用分辨
 function bagMode(){
@@ -140,7 +151,7 @@ function bagMode(){
  const four=roster.filter(x=>has(x)&&H[x]?.rar==='4★'),cnt=Array.from({length:7},(_,i)=>[i,roster.filter(x=>chain(x)===i).length]).filter(x=>x[1])
  return `<div class="bagMode"><div class="seg" role="group" aria-label="勾選方式">${[['own','勾我有的'],['lack','勾我沒有的'],['chain','鏈數・專武']].map(([v,t])=>`<button type="button" data-bagmode="${v}" aria-pressed="${on===v}">${t}</button>`).join('')}</div>${paint?(four.some(x=>chain(x)<6)?btn('bagfour','1','四星全部設 6 鏈'):''):k?(no?btn('bagall','1','全部當作我有'):''):(yes?btn('bagnone','1','全部取消勾選'):'')}</div>
  ${paint?`<div class="bagBrush"><span>點頭像設成</span><div class="seg" role="group" aria-label="要設定的鏈數或專武">${[0,1,2,3,4,5,6].map(i=>`<button type="button" data-brush="${i}" aria-pressed="${i===brush}">${i}<i> 鏈</i></button>`).join('')}<button type="button" data-brush="w" aria-pressed="${brush==='w'}">專武</button></div></div>
- <p class="lx-line">${brush==='w'?'點頭像標記有專武，再點一次取消。灰字的角色沒有專屬武器。':'先選鏈數，再連續點頭像。點錯了再點一次就回到 0 鏈。'}${brush==='w'?'目前 '+roster.filter(x=>has(x)&&hasSign(x)).length+' 位有專武。':yes?'目前：'+cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'。':'點到的角色會一併算成你有。'}</p>`:`<p class="lx-line">${k?`勾了 ${no} 位沒有的，其餘 <b>${yes} 位都當作你有</b>。之後新出的角色會先算沒有。`:`已勾 ${yes} 位。角色多的話，改用「勾我沒有的」比較快。`}鏈數和專武用「鏈數・專武」連續點比較快。</p>`}`
+ <p class="lx-line">${brush==='w'?'點頭像標記有專武，再點一次取消。灰字的角色沒有專屬武器。':'先選鏈數，再連續點頭像。點錯了再點一次就回到 0 鏈。'}${brush==='w'?'目前 '+roster.filter(x=>has(x)&&hasSign(x)).length+' 位有專武。':yes?'目前：'+cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'。':'點到的角色會一併算成你有。'}</p>`:`<p class="lx-line">${k?`勾了 ${no} 位沒有的，其餘 <b>${yes} 位都當作你有</b>。之後新出的角色會先算沒有。`:`已勾 ${yes} 位。角色多的話，改用「勾我沒有的」比較快。`}鏈數和專武用「鏈數・專武」連續點比較快。想知道哪一鏈值得抽，看「角色配裝」。</p>`}`
 }
 function bag(){
  return `<div class="lx-row">${select('lx-bag','顯示',['全部','已持有','未持有','武器','社群排行'],bagType)}<label>搜尋<input id="lx-bq" value="${esc(bagFilter)}" placeholder="名字、武器類型或屬性"></label>${tab('match','看能組的隊伍')}</div>
@@ -160,21 +171,33 @@ function bagItems(){
 const TIER={T0:0,'T0.5':.5,T1:1,'T1.5':1.5,T2:2,T3:3,T4:4},tierOf=(x,role)=>{const t=(D.tier[x]||[]).filter(q=>!role||q[0]===role).map(q=>TIER[q[1]]??3);return t.length?Math.min(...t):3}
 const leadOf=m=>{const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));return c.length?c.sort((a,b)=>tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:m[0]}
 const spareArm=x=>hasSign(x)?null:armList(x).find(a=>armOwned(a.w))
-const grow=x=>has(x)?chain(x)*.5+(hasSign(x)?.8:spareArm(x)?.4:0):0
+// 每一鏈的提升，整理於 2026-12-22。[自己 1～6 鏈相對 0 鏈 %, 當隊友時全隊 % 或 0, 官方攻略的關鍵鏈, 數據來源數（0＝依 nanoka 共鳴鏈原文估）]
+// 來源：庫洛官方攻略站、arabwuwa.com、wudamage.com，多來源取幾何平均；各站算法不同，只當參考
+const CHAINS={"丹瑾":[[12,25,28,38,55,65],[0,0,0,0,0,7],"6",0],"仇遠":[[16,26,117,133,153,198],[0,14,14,14,14,14],"1236",2],"今汐":[[13,13,40,49,88,127],0,"36",1],"凌陽":[[0,1,15,24,30,45],0,"346",0],"千咲":[[26,63,107,107,117,198],[0,18,18,20,20,28],"26",2],"卜靈":[[3,3,3,3,5,8],[0,0,0,0,2,10],"6",0],"卡卡羅":[[0,0,10,17,18,34],0,"46",1],"卡提希婭":[[10,80,133,155,155,217],0,"236",2],"吟霖":[[2,2,25,29,47,98],[0,0,0,7,7,7],"1356",1],"嘉貝莉娜":[[14,48,77,92,96,193],0,"1236",1],"坎特蕾拉":[[22,36,75,75,78,126],0,"1236",1],"夏空":[[13,15,15,29,37,46],[0,14,14,14,14,14],"236",1],"奧古斯塔":[[13,36,57,63,63,199],0,"2",2],"守岸人":[[0,20,20,20,20,20],[0,20,22,22,22,22],"2",1],"安可":[[7,9,13,22,26,40],0,"36",0],"安娜":[[12,20,40,47,52,110],[0,8,8,8,8,16],"",0],"尤諾":[[13,45,71,71,82,203],[0,8,8,8,8,8],"2",2],"布蘭特":[[21,44,80,80,86,135],0,"123",1],"弗洛洛":[[9,47,90,107,107,204],0,"236",2],"心":[[0,13,29,29,29,75],0,"36",1],"忌炎":[[0,9,31,38,62,113],0,"36",1],"愛彌斯":[[11,31,78,90,90,181],0,"236",2],"折枝":[[8,23,41,46,81,148],[0,0,0,7,7,7],"3",1],"散華":[[12,12,32,42,48,48],[0,0,0,0,0,7],"6",1],"景燃":[[7,48,76,90,90,145],0,"26",1],"桃祈":[[0,3,3,6,12,20],0,"1345",0],"椿":[[8,32,70,81,95,294],0,"123",1],"洛可可":[[1,3,26,52,59,133],[0,14,14,14,14,14],"2",1],"洛瑟菈":[[11,15,35,39,50,222],[0,14,14,14,14,14],"36",2],"淵武":[[0,2,30,30,35,35],0,"36",0],"清宵":[[15,29,51,61,63,112],0,"136",2],"漂泊者·導電":[[0,4,10,16,24,35],0,"2",0],"漂泊者·氣動":[[0,0,7,12,16,28],0,"6",1],"漂泊者·湮滅":[[6,8,8,20,28,55],0,"46",0],"漂泊者·衍射":[[8,20,20,20,27,41],[0,0,0,0,0,4],"6",1],"熾霞":[[5,6,20,35,42,45],0,"2346",0],"燈燈":[[0,3,5,13,21,30],[0,0,0,0,0,7],"6",1],"珂萊塔":[[10,34,56,68,74,131],0,"36",1],"琳奈":[[9,29,50,61,70,99],[0,18,18,18,18,18],"2",2],"白芷":[[0,2,2,5,5,8],[0,0,0,0,0,4],"2456",0],"相里要":[[16,26,43,50,86,138],0,"12356",1],"秋水":[[0,3,38,42,42,48],0,"1236",1],"秧秧":[[7,7,10,17,34,41],[0,0,0,0,0,7],"1236",1],"秧秧·玄翎":[[17,36,75,89,89,164],0,"236",2],"穗穗":[[0,16,16,16,40,132],[3,10,14,14,14,14],"23",1],"維里奈":[[0,4,4,4,4,10],[0,3,3,4,4,4],"2",0],"緋雪":[[21,54,98,110,115,197],0,"236",2],"莉莉":[[0,0,0,0,0,73],[2,8,9,9,9,9],"2",1],"莫寧":[[18,25,25,25,54,327],[10,18,20,20,20,20],"1",2],"莫特斐":[[8,9,14,18,28,35],[0,0,0,0,0,7],"1456",0],"菲比":[[7,27,67,86,94,128],[4,12,12,16,16,16],"1236",1],"蕾貝卡":[[12,34,58,70,79,123],[0,16,16,16,16,16],"2",2],"西格莉卡":[[7,41,56,69,74,182],0,"26",1],"贊妮":[[20,47,65,78,85,196],0,"1236",1],"達妮婭":[[8,35,81,84,85,190],[0,12,12,12,12,12],"236",2],"釉瑚":[[0,8,18,20,26,45],[0,0,0,0,0,0],"2356",0],"鎖暝":[[0,12,43,55,58,118],[0,7,9,9,9,16],"236",1],"鑒心":[[3,6,8,12,12,40],0,"6",0],"長離":[[2,21,29,39,67,107],[0,0,0,7,7,7],"256",1],"陸·赫斯":[[6,23,57,67,69,123],0,"236",2],"露希爾":[[3,10,15,22,30,60],0,"",0],"露帕":[[11,28,60,88,91,144],[0,14,16,16,16,16],"236",2],"露西":[[2,18,53,62,62,111],0,"236",2]}
+const selfUp=(x,k)=>k>0?(CHAINS[x]?.[0][k-1]||0)/100:0
+const teamUp=(x,k,m)=>k<1?0:x==='尤諾'&&k>1&&m?.includes('奧古斯塔')?.24:((CHAINS[x]?.[1]||[])[k-1]||0)/100
+// 社群評級裡，四星與漂泊者是以高鏈評的；設定過鏈數後，鏈數不足就往下扣
+const ratedAt=x=>x==='漂泊者·導電'?2:H[x]?.rar==='4★'||x==='漂泊者·氣動'||x==='漂泊者·衍射'?6:0
+const told=()=>roster.some(x=>chain(x)>0)
+const grow=(x,main,m)=>{
+ if(!has(x))return 0
+ const k=chain(x),b=told()?ratedAt(x):0,arm=hasSign(x)?1.2:spareArm(x)?.5:0
+ return main?6*Math.log((1+selfUp(x,k))/(1+selfUp(x,b)))+arm:6*Math.log((1+teamUp(x,k,m)+selfUp(x,k)*.15)/(1+teamUp(x,b,m)+selfUp(x,b)*.15))+arm*.3
+}
 // 主力在官方攻略站的推薦隊友：兩格都對上加最多，只對上一格加一半
 const synergy=m=>{const c=leadOf(m),g=O[c]?.team;if(!g||g.length!==2)return 0;const [a,b]=m.filter(x=>x!==c);if(!b)return 0;const q=x=>[g[0].includes(x),g[1].includes(x)],[a0,a1]=q(a),[b0,b1]=q(b);return a0&&b1||a1&&b0?2:a0||a1||b0||b1?.5:0}
-const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+(x===c?grow(x):grow(x)*.35-tierOf(x)*.5),10-tierOf(c,'輸出')*1.6)+(hasVideo(m)?.4:0)+synergy(m)}
-const own1=x=>[chain(x)>0?chain(x)+' 鏈':'',hasSign(x)?'專武':spareArm(x)?'用'+esc(spareArm(x).w):''].filter(Boolean).join('、')
+const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+(x===c?grow(x,1,m):grow(x,0,m)-tierOf(x)*.5),10-tierOf(c,'輸出')*1.6)+(hasVideo(m)?.4:0)+synergy(m)}
+const own1=(x,main,m)=>[chain(x)>0?chain(x)+' 鏈'+(main?'（傷害約 +'+Math.round(selfUp(x,chain(x))*100)+'%）':teamUp(x,chain(x),m)?'（全隊約 +'+Math.round(teamUp(x,chain(x),m)*100)+'%）':''):'',hasSign(x)?'專武':spareArm(x)?'用'+esc(spareArm(x).w):''].filter(Boolean).join('、')
 function powerWhy(m){
- const c=leadOf(m),t=(D.tier[c]||[]).find(q=>q[0]==='輸出')||(D.tier[c]||[])[0],mates=m.filter(x=>x!==c&&own1(x)).map(x=>x+' '+own1(x))
- return `主力 ${c}${t?'（'+t[1]+'）':''}${own1(c)?'：<b>'+own1(c)+'</b>':has(c)?'：0 鏈、沒有專武':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?'；隊友是官方攻略推薦的搭配':''}`
+ const c=leadOf(m),t=(D.tier[c]||[]).find(q=>q[0]==='輸出')||(D.tier[c]||[])[0],mates=m.filter(x=>x!==c&&own1(x)).map(x=>x+' '+own1(x,0,m)),me=own1(c,1,m)
+ return `主力 ${c}${t?'（'+t[1]+'）':''}${me?'：<b>'+me+'</b>':has(c)?'：0 鏈、沒有專武':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?'；隊友是官方攻略推薦的搭配':''}`
 }
 // 每位主力只取最好的一隊，前五名就是這個帳號最值得練的隊伍
 function best_(ready){
  const by=new Map;for(const r of ready){const c=leadOf(r.m);if(!by.has(c))by.set(c,r)}
  const top=[...by.values()].slice(0,5);if(!top.length)return ''
  const plain=!roster.some(x=>chain(x)>0||hasSign(x))
- return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'看打法 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只能照社群評級排。${tab('bag','設定鏈數和專武 →')}`:'依社群評級、官方推薦隊友，加上你的鏈數和武器排序。加分幅度是估計值，不含聲骸和等級。'}</small></div>`
+ return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'看打法 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只能照社群評級排。${tab('bag','設定鏈數和專武 →')}`:'依社群評級、官方推薦隊友，加上你的鏈數和武器排序。鏈數照每位角色每一鏈的實際提升計算，不含聲骸和等級。'}</small></div>`
 }
 const baseName=x=>x.startsWith('漂泊者')?'漂泊者':x
 function squad(r){

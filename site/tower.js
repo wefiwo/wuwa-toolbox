@@ -51,11 +51,11 @@ const ENV={
   proof:[
    {k:['愛彌斯','達妮婭','千咲'],t:'慰藉者—長夜孤燈',s:2980,h:'W1'},
    {k:['心','鎖暝'],t:'狂歡者—船長印章',s:2830,h:'W2'},
-   {k:['緋雪','洛瑟菈','穗穗'],t:'慰藉者—長夜孤燈',s:2830,h:'W1',low:'敵人多半抗冷凝，低鏈會很吃力'},
+   {k:['緋雪','洛瑟菈','穗穗'],t:'慰藉者—長夜孤燈',s:2830,h:'W1',low:'敵人多半抗冷凝，低鏈會很吃力',ok:3},
    {k:['清宵','達妮婭'],t:'那逐浪浮沈的幽寂'},{k:['愛彌斯','琳奈'],t:'那逐浪浮沈的幽寂',h:'W1'},{k:['陸·赫斯','達妮婭'],t:'那逐浪浮沈的幽寂'},{k:['露西','蕾貝卡'],t:'那逐浪浮沈的幽寂'},
    {k:['西格莉卡','仇遠'],t:'那射獵滄瀾的詠讚'},{k:['嘉貝莉娜','仇遠'],t:'那射獵滄瀾的詠讚'},
    {k:['布蘭特','露帕'],t:'那踏碎夜幕的回聲'},{k:['景燃','尤諾'],t:'那踏碎夜幕的回聲'},
-   {k:['弗洛洛','坎特蕾拉'],t:'狂歡者—船長印章',low:'鏈度高再換成金色的聲骸信物'}]},
+   {k:['弗洛洛','坎特蕾拉'],t:'狂歡者—船長印章',low:'滿鏈再換成金色的聲骸信物',swap:6}]},
  // 首領與增幅開放後才看得到：boss 填 {name,down:'抗性高的屬性',like:'吃香的打法'}；沒填時由玩家自己設定
  matrix:{from:'2026-12-29T04:00:00+08:00',to:'',src:[['官方公告','https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5978']],boss:[]}
 }
@@ -77,13 +77,14 @@ const LIKES=['普攻','重擊','共鳴技能','共鳴解放','聲骸技能','異
 // own＝只算主力自己靠異常效應打傷害（矩陣增幅、專怪）；深塔環境只要隊上有人能附加就有效
 const abnLead=(c,m)=>abn(c)||(c==='愛彌斯'&&m.some(abn))
 const traits=(m,own)=>{const c=lead(m),k=kinds(c);if(own?abnLead(c,m):m.some(abn))k.push('異常效應');if(tags(c).includes('同奏'))k.push('同奏');if(m.some(x=>SHIFT.includes(x)))k.push('諧度偏移');if(!own&&tags(c).includes('虛湮'))k.push('虛湮');return k}
-const proofOf=m=>(ENV.waste.proof||[]).find(p=>p.k.every(x=>m.includes(x)))
+const proofOf=m=>(ENV.waste.proof||[]).find(p=>p.k.every(x=>m.includes(x))&&!(p.swap&&mine&&L.chain(p.k[0])>=p.swap))
+const lowNow=p=>!!p.low&&!(p.ok&&mine&&L.chain(p.k[0])>=p.ok)
 // 海墟信物：金、紫各挑一枚。有實戰紀錄的排首選，否則先金後紫
 function tokens(m){
  const p=proofOf(m),g=ENV.waste.token.map(k=>({k,r:k.is(m)})).filter(x=>x.r).sort((a,b)=>b.r[0]-a.r[0])[0],list=[]
  if(g)list.push({n:g.k.n,gold:1,v:g.r[0],why:g.r[1]})
  for(const k of ENV.waste.purple){const w=k.is(m);if(w){list.push({n:k.n,v:/^狂歡者/.test(k.n)?.6:1.4,why:w});break}}
- if(p){const i=list.findIndex(x=>x.n===p.t),old=i>=0?list.splice(i,1)[0]:null,gold=/^那/.test(p.t),t={n:p.t,gold,v:2.8,why:(p.s?'玩家本期用這組帶它打出 '+p.s.toLocaleString()+' 分':'本期攻略推薦這隊帶它'+(old?'：'+old.why:''))+(p.low?'；'+p.low:'')};list.unshift(t)}
+ if(p){const i=list.findIndex(x=>x.n===p.t),old=i>=0?list.splice(i,1)[0]:null,gold=/^那/.test(p.t),t={n:p.t,gold,v:2.8,why:(p.s?'玩家本期用這組帶它打出 '+p.s.toLocaleString()+' 分':'本期攻略推薦這隊帶它'+(old?'：'+old.why:''))+(lowNow(p)?'；'+p.low:'')};list.unshift(t)}
  return list
 }
 const token=m=>tokens(m)[0]
@@ -129,18 +130,18 @@ window.wuTeamHas=m=>m.every(L.has)
 window.wuTeamNew=m=>!recOf(m)
 
 // ---- 自動排隊：先填滿、再看屬性與社群評級，每位角色不超過 10 點疲勞 ----
-// 自己的培養（算法在 workshop.js 的 grow）：主力全計、隊友約三分之一
+// 自己的培養（算法在 workshop.js 的 grow）：主力看自身提升，隊友看帶給全隊的提升
 let mine=true
-const grown=x=>mine&&L.has(x)?L.grow(x):0
+const grown=(x,main,m)=>mine&&L.has(x)?L.grow(x,main,m):0
 const grownText=x=>mine&&L.has(x)?(L.chain(x)?'，'+L.chain(x)+' 鏈':'')+(L.hasSign(x)?'，有專武':''):''
 function fit(m,s,live,bs){
  const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=10-tier(c,'輸出')*1.6
- for(const x of m)v+=x===c?grown(x):grown(x)*.35-tier(x)*.5
+ for(const x of m)v+=x===c?grown(x,1,m):grown(x,0,m)-tier(x)*.5
  if(e){if(e.up.includes(CH[c][2]))v+=3;if(e.down.includes(CH[c][2]))v-=4;v+=m.filter(x=>e.pick.includes(x)).length*1.5}
  if(e&&e.like){const k=traits(m),w=e.like,two=k.includes('異常效應')&&k.includes('諧度偏移')&&w.異常效應&&w.諧度偏移;for(const x in w)if(k.includes(x)&&!(two&&x==='諧度偏移'))v+=w[x]} // 兩者解除的是同一個抗性，只算一次
  if(foeOf(s,live).includes(CH[c][2]))v-=3
  const w=won(m,s,live);if(w)v+=w<0?2:2+(w-150)/60
- if(live&&s.mode==='waste'){const p=proofOf(m);v+=token(m).v+(p?p.low?1:p.s?3.6:1.5:0)+(p&&p.h===s.id?.8:0)}
+ if(live&&s.mode==='waste'){const p=proofOf(m);v+=token(m).v+(p?lowNow(p)?1:p.s?3.6:1.5:0)+(p&&p.h===s.id?.8:0)}
  if(bs)v+=bossFit(m,bs)
  v+=L.synergy(m);if(L.hasVideo(m))v+=.4;if(recOf(m))v+=.4
  return v
@@ -248,7 +249,7 @@ function draw(){
  (mx?supHtml(t):'')+(t.mode==='waste'&&live?toksHtml():'')+(bars?'<section class="panel twTire'+(mx?' mx':'')+'">'+bars+'</section>':'')+
  '<details class="note"><summary>怎麼排比較好？</summary><p>'+({tower:'深境區共 12 層、36 枚印記。中塔 4 層每層 5 點疲勞，左右塔第 1～4 層是 1、2、3、4 點，全部滿編要 12 位角色、約 4 支隊伍。先把最強的隊伍留給中塔和左右塔第 4 層，1～3 層敵人等級較低，可以用剩下的角色，左右塔 1、2 層單人主力就能打。</p><p>上期拿到 30 枚以上印記，並滿印記打完左右塔 1～3 層，新一期會沿用同樣陣容自動通關。',
  waste:'每關分上下半場，各用一隊，同一位角色不能放在兩隊。同一組兩隊可以從第 7 層用到第 12 層。敵人成群出現，優先選能打群體的隊伍，主力輸出避開該層抗性高的屬性。第 12 層獎勵門檻是 3,500／4,000／4,500 分，兩隊加起來 4,500 就能拿滿。上半場開場協奏全滿，適合靠變奏、延奏啟動的隊伍；下半場開場共鳴能量全滿，適合先開大招的隊伍。',
- matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。</p><p>4.0～4.4 是同一個週期「心明魘滅」，共五個階段，第一階段 2026/12/29 04:00 開放。奇點擴張拿到 56,000 分，下一階段可以直接跳過穩態協議。階段獎勵改看累積擊敗幾波敵人。（'+guideLink(ENV.matrix.src[0][1],'官方公告')+'）</p><p>增幅建議依主力的傷害類型推算，實際迴路名稱和數值以遊戲內為準。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）、隊友是不是官方攻略推薦的搭配'+(live?t.mode==='waste'?'、本期敵人抗性、吃得到哪枚信物，以及玩家本期的實戰成績':'、本期抗性加減、環境加強的打法、攻略站推薦和該層敵人屬性':mx?'、你設定的首領抗性與打法':'')+'。有設定鏈數和專武的話，主力養得深的隊伍會排前面，加分幅度是估計值。每格下面會寫理由。它不知道聲骸和等級，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'，譯名與完整效果以遊戲內為準。'+(t.mode==='waste'?'信物名稱與效果以 B 站影片裡的遊戲畫面核對，繁體名稱由簡體轉換。紫色信物效果整理自 '+guideLink('https://gamewith.jp/wutheringwaves/484064','GameWith')+' 與 '+guideLink('https://www.araoji-game.com/entry/wuthering-waves118','アラおじ')+'。藍、綠色信物沒有列入。':'')+'</p>':'')+'</details>'
+ matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。</p><p>4.0～4.4 是同一個週期「心明魘滅」，共五個階段，第一階段 2026/12/29 04:00 開放。奇點擴張拿到 56,000 分，下一階段可以直接跳過穩態協議。階段獎勵改看累積擊敗幾波敵人。（'+guideLink(ENV.matrix.src[0][1],'官方公告')+'）</p><p>增幅建議依主力的傷害類型推算，實際迴路名稱和數值以遊戲內為準。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）、隊友是不是官方攻略推薦的搭配'+(live?t.mode==='waste'?'、本期敵人抗性、吃得到哪枚信物，以及玩家本期的實戰成績':'、本期抗性加減、環境加強的打法、攻略站推薦和該層敵人屬性':mx?'、你設定的首領抗性與打法':'')+'。有設定鏈數和專武的話，會依每位角色每一鏈的實際提升加分，不是每鏈都一樣。每格下面會寫理由。它不知道聲骸和等級，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'，譯名與完整效果以遊戲內為準。'+(t.mode==='waste'?'信物名稱與效果以 B 站影片裡的遊戲畫面核對，繁體名稱由簡體轉換。紫色信物效果整理自 '+guideLink('https://gamewith.jp/wutheringwaves/484064','GameWith')+' 與 '+guideLink('https://www.araoji-game.com/entry/wuthering-waves118','アラおじ')+'。藍、綠色信物沒有列入。':'')+'</p>':'')+'</details>'
 }
 
 // ---- 選隊伍視窗 ----
