@@ -587,3 +587,5 @@ nav .way,#ckOpen span{white-space:nowrap}@media(min-width:941px){.mobOnly{displa
 .twSup{margin:12px 0 0;border:1px solid #706349;border-radius:12px;background:#1b2234;padding:10px 14px;font-size:14px;line-height:1.6}.twSup b{margin-right:8px;color:var(--accent)}
 @media(max-width:750px){.twToks ul,.twSum.twBoss ul{grid-template-columns:minmax(0,1fr)}}
 .twOpen{margin:0;font-size:13.5px;line-height:1.5;color:#d2def3}
+.bagMode{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:14px 0 0}.bagMode .seg{width:min(100%,320px)}.bagMode .seg button{min-height:44px}
+.lx-unit.lack{border-color:#b5606c;background:#26161f}.lx-unit.lack img{filter:grayscale(1);opacity:.55}.lx-unit.lack button>span{color:#ff9fa9}
