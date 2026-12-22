@@ -7199,7 +7199,7 @@ function drillGame(){
   dlg=document.createElement('dialog');dlg.id='drGameDlg';dlg.setAttribute('aria-labelledby','dgTitle');
   dlg.innerHTML='<div class="dgBox"><div class="dgHead"><h3 id="dgTitle">🎮 在遊戲裡練這套軸</h3><button type="button" class="btn close" data-dg="close" aria-label="關閉">×</button></div>'+
   '<p class="dgSub">Windows 免安裝測試版，免登入。尚未簽章，請依遊戲規範使用。</p>'+
-  '<p class="dgHelp">電腦版練習提示不會代打。可選動作會略過，特殊動作完成後按 F 確認。建議使用無邊框視窗。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://wuwa-toolbox.netlify.app/WuWaTrainer-v33.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
+  '<p class="dgHelp">電腦版練習提示不會代打。可選動作會略過，特殊動作完成後按 F 確認。建議使用無邊框視窗。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://wuwa-toolbox.netlify.app/WuWaTrainer-v34.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
   '<li><b>完整解壓縮</b>，打開資料夾裡的 <kbd>WuWaTrainer.exe</kbd><small>只需下載一次。已開啟可直接從第 3 步開始。</small></li>'+
   '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">📋 複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button><button type="button" class="btn" data-dg="manual">手動複製</button></span></li>'+
   '<li><b>在桌面版按「匯入網站軸」</b>，確認隊名和 1、2、3 的角色順序。</li><li><b>切回遊戲</b>開始練。一般換人可直接切，變奏請先等協奏滿。</li></ol>'+
@@ -7234,7 +7234,7 @@ function drillGame(){
  dlg._title=g.members.join(' / ');
  dlg.querySelector('.dgMsg').textContent='';dlg.querySelector('.dgMsg').className='dgMsg';dlg.querySelector('.dgManual').hidden=true;
  let kn=dlg.querySelector('.dgKeys');if(!kn){kn=document.createElement('p');kn.className='dgKeys';dlg.querySelector('.dgSteps').after(kn)}
- kn.textContent='已附上隊伍順序（'+g.members.map((m,i)=>(i+1)+' '+m).join('、')+'）'+(dk.custom?'和你在網頁設定的按鍵':'和預設按鍵')+'。Windows 練軸器 3.4 起匯入時會自動套用；3.3 版只套用順序，按鍵維持預設。'+(dk.skip.length?'桌面版不支援的按鍵會沿用預設：'+dk.skip.join('、')+'。':'');
+ kn.textContent='已附上隊伍順序（'+g.members.map((m,i)=>(i+1)+' '+m).join('、')+'）'+(dk.custom?'和你在網頁設定的按鍵':'和預設按鍵')+'，到 Windows 練軸器按「匯入網站軸」就會自動套用（需 3.4 版；舊的 3.3 版只套用順序）。'+(dk.skip.length?'桌面版不支援的按鍵會沿用預設：'+dk.skip.join('、')+'。':'');
  if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();dlg.scrollTop=0}
 }
 // 角色順序與按鍵設定視窗
