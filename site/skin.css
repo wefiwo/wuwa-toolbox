@@ -455,3 +455,4 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 .tmHint{margin:0 0 var(--s3);padding:14px 16px;border:1px solid #d9a24a88;border-radius:16px;background:#241c10}.tmHint>p{margin:0 0 10px;font-size:16px;line-height:1.65}.tmHint>p b{color:#ffcf8a}.tmHint .mtTop{margin:0;background:#0f0f1166}
 @media(max-width:600px){.tmHint .mtTop{grid-template-columns:auto minmax(0,1fr)}.tmHint .mtTop .lx-btn{grid-column:1/-1;margin-top:8px;min-height:46px}}
 .skHand figcaption{white-space:nowrap}.skHand{gap:8px}@media(max-width:400px){.skHand figcaption{font-size:15px}.skHand{padding:12px 8px}}
+.twLeg i{flex:none}.twLeg i.lk{background:#5a4a2c;border-color:#5a4a2c}.twLeg i.tr{width:14px;border-radius:50%;margin:0 4px;background:none;border:2px solid var(--muted)}
