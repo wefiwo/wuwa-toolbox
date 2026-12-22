@@ -6637,7 +6637,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
  const norm=t=>(typeof guideNormalize==='function'?guideNormalize(String(t)):String(t)).toLowerCase();
  const go=(hash,after)=>{dlg.close();if(location.hash!=='#'+hash){location.hash=hash;setTimeout(after,60)}else after()};
  function build(){
-  const words={home:'首頁 繼續練習',plan:'抽卡 保底 星聲 預算 墊抽 存抽',gacha:'抽卡 機率 期望 彩珊瑚',tower:'深塔 逆境深塔 深境區 海墟 冥歌海墟 矩陣 終焉矩陣 穩態協議 奇點擴張 分隊 疲勞 耐力 排隊 四隊',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度',terms:'英文 翻譯 譯名'};
+  const words={home:'首頁 繼續練習',plan:'抽卡 保底 星聲 預算 墊抽 存抽',gacha:'抽卡 機率 期望 彩珊瑚',tower:'深塔 逆境深塔 深境區 海墟 冥歌海墟 矩陣 終焉矩陣 穩態協議 奇點擴張 分隊 疲勞 耐力 排隊 組隊 四隊',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度',terms:'英文 翻譯 譯名'};
   const tools=VIEWS.filter(v=>v!=='workshop').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'工具',t:(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
   tools.push({k:'工具',t:'當期卡池',d:'現在的限定角色、武器和剩餘時間',s:'卡池 UP 限定 復刻 下一期 倒數',run:()=>go('plan',openPools)},
    {k:'工具',t:'練軸器使用教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
