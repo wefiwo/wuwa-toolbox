@@ -246,8 +246,8 @@ window.wuDrillPicks=()=>{
  const el=$('drillPicks');if(!el)return
  const {any,list}=drillPicks(dpMode),live=envLive(dpMode),show=dpAll?list:list.slice(0,6)
  el.innerHTML='<h3>'+(any?'照你的角色，這期推薦練這些':'這期推薦練這些')+'</h3>'+(any?'':'<p class="dpNote">你還沒勾角色，先用全部角色推薦。<a href="#workshop">去勾我有的角色</a></p>')+
- '<div class="seg" role="group" aria-label="哪一種副本">'+Object.keys(dpName).map(m=>'<button type="button" data-dpmode="'+m+'" aria-pressed="'+(m===dpMode)+'">'+dpName[m]+'</button>').join('')+'</div>'+
- (show.length?'<div class="dpList">'+show.map(o=>{const g=live?facts(o.m,o.s[0]).g.filter(x=>!x.startsWith('推薦')):[];return '<button type="button" class="tmCard dp" data-dpgo="'+o.m.map(esc).join('|')+'"><span class="tmFaces">'+o.m.map(x=>face(x,50)).join('')+'</span><b>'+o.m.map(esc).join(' / ')+'</b><small><u>'+esc(o.where)+'</u>'+(o.mine?'<u class="my">你組好的</u>':'')+(g.length?g.join('；'):'')+'<span class="dpBy">'+axTag(o.m)+'　軸來自 '+esc(window.WuEasy.byOf(matching(o.m)))+'</span></small>'+(window.wuRecTag(o.m)||'<em class="tmRec new">還沒練過</em>')+'</button>'}).join('')+'</div>'
+ '<div class="seg" role="group" aria-label="哪一種副本">'+Object.keys(dpName).map(m=>'<button type="button" data-dpmode="'+m+'" aria-pressed="'+(m===dpMode)+'">'+dpName[m]+'</button>').join('')+'</div>'+(show.length?'<p class="dpNote star">星越少越好按，新手從 1 顆星開始就好。</p>':'')+
+ (show.length?'<div class="dpList">'+show.map(o=>{const g=live?facts(o.m,o.s[0]).g.filter(x=>!x.startsWith('推薦')):[];return '<button type="button" class="tmCard dp" data-dpgo="'+o.m.map(esc).join('|')+'"><span class="tmFaces">'+o.m.map(x=>face(x,50)).join('')+'</span><b>'+o.m.map(esc).join(' / ')+'</b><small><u>'+esc(o.where)+'</u>'+(o.mine?'<u class="my">你組好的</u>':'')+(g.length?g.join('；'):'')+'<span class="dpBy">'+axTag(o.m)+'<span class="dpFrom">軸來自 '+esc(window.WuEasy.byOf(matching(o.m)))+'</span></span></small>'+(window.wuRecTag(o.m)||'<em class="tmRec new">還沒練過</em>')+'</button>'}).join('')+'</div>'
  :nearHtml())+
  (list.length>show.length?'<button type="button" class="btn dpMore" data-dpall="1">再看 '+(list.length-show.length)+' 隊</button>':'')
 }

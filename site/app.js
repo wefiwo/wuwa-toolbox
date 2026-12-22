@@ -5892,7 +5892,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  const marks=(g.chapters||[]).map(([label,s])=>guideLink(videoUrl(g)+'&t='+s+'s',label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'chapter')).join('');
  el.innerHTML='<div class="lessonTitle"><div><h3>'+g.title+'</h3></div>'+link+'</div>'+
  (step>=0?'':(window.wuWays?.(base)||'')+(window.wuBasics?.()||'')+(window.wuTeamNew?.(g.members)===false?window.wuRecLine(g.members):'')+'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
- (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+g.members.map(esc).join('・')+'</b></div>':'<button type="button" class="stuckBtn" data-stuck=""><b>打不過？</b><span>角色很強卻過不了，照順序找出原因</span></button><h3 class="wayTitle">整套打法</h3>')+
+ (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+drillOrdered(g).members.map(esc).join('・')+'</b></div>':'<button type="button" class="stuckBtn" data-stuck=""><b>打不過？</b><span>角色很強卻過不了，照順序找出原因</span></button><h3 class="wayTitle">整套打法</h3>')+
  '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場</button><button data-phase="1" aria-pressed="'+loop+'">之後一直重複</button></div></div>'+
  (step>=0?window.wuRecLine?.(g.members)||'':'')+
  (step>=0?drillPanel(drillOrdered(g),loop,step):'')+
@@ -6453,7 +6453,7 @@ function drillCue(g,loop,step,type){
  }
  let sw;
  if(nx.row[0]===row[0])sw='<div class="cueSwap same"><span>接著</span><b>'+esc(row[0])+'</b> 同一位繼續</div>';
- else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+'"><span>'+(row[4]?'圓圈集滿再按':'做完馬上按')+'</span><kbd>'+drillSlotCap(slot)+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>血條左邊的圓圈滿了再換人</em>':'<em>直接換人，不用等</em>')+'</div>'}
+ else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+(!loop&&step===0?' first':'')+'"><span>'+(row[4]?'圓圈集滿再按':'做完馬上按')+'</span><kbd>'+drillSlotCap(slot)+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>圓圈在血條左邊，打中敵人就會變滿</em>':'<em>直接換人，不用等</em>')+'</div>'}
  const fx=type&&drillFxOn(),bad=fx&&!fx.ok&&!fx.soft;
  const lbl=bad?'<span class="cueLbl bad" data-def="現在按">✗ 按錯</span>':fx&&fx.ok?'<span class="cueLbl ok" data-def="現在按">✓ 對了</span>':type?'<span class="cueLbl" data-def="現在按">現在按</span>':'<span class="cueLbl">從左到右照著按</span>';
  const you=bad?'<span class="cueYou">你按了 <kbd>'+esc(drillKeyName(fx.k))+'</kbd></span>':'';

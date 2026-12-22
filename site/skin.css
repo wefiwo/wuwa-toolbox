@@ -456,3 +456,5 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 @media(max-width:600px){.tmHint .mtTop{grid-template-columns:auto minmax(0,1fr)}.tmHint .mtTop .lx-btn{grid-column:1/-1;margin-top:8px;min-height:46px}}
 .skHand figcaption{white-space:nowrap}.skHand{gap:8px}@media(max-width:400px){.skHand figcaption{font-size:15px}.skHand{padding:12px 8px}}
 .twLeg i{flex:none}.twLeg i.lk{background:#5a4a2c;border-color:#5a4a2c}.twLeg i.tr{width:14px;border-radius:50%;margin:0 4px;background:none;border:2px solid var(--muted)}
+.dpFrom{display:inline-block;margin-left:1em}@media(max-width:700px){.dpFrom{display:block;margin:0}}.dpNote.star{margin:-2px 0 2px}
+.drill:not(.typing) .cueSwap.first em{display:block;flex:1 1 100%;font-size:14.5px;font-weight:400}
