@@ -329,6 +329,12 @@ function powerWhy(m){
 }
 // 每位主力只取最好的一隊，前五名就是這個帳號最值得練的隊伍
 // 一支攻略列的隊都湊不出來時：先給用現有角色搭得起來的，不要一打開全是「缺 1 位」
+// 抽誰能組隊：這期抽得到的一定先列，抽不到的另外分一段，免得以為現在就能抽
+function pullList(picks,cur,ax){
+ const by=new Map(picks),card=(x,now)=>{const rows=by.get(x);return `<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2>${now?'<span class="lx-tag now">這期抽得到</span>':''}${soloOf(x)?'<span class="lx-tag">你已有專武</span>':''}${rows?`<b>＋${rows.length} 組</b>`:''}${btn('need',x,'看隊伍')}</div>${needRows(x,ax,rows?.[0].m)}<small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`}
+ const c=cur.slice().sort((a,b)=>(by.get(b)?.[0].pw||0)-(by.get(a)?.[0].pw||0)),rest=picks.map(z=>z[0]).filter(x=>!cur.includes(x))
+ return `<h3 class="pullH">這期抽得到</h3>`+(c.map(x=>card(x,true)).join('')||empty('這期卡池的角色你都有了。'))+(rest.length?`<h3 class="pullH">這期抽不到，等復刻再考慮</h3>`+rest.map(x=>card(x,false)).join(''):'')
+}
 function ownTeams(){
  const l=(window.wuAdhoc?.()||[]).slice(0,3);if(!l.length)return ''
  return `<div class="lx-card"><h2>你現在先用這幾隊</h2><p class="lx-line">攻略列的隊伍你都還差人，這幾隊是用你有的角色搭的。下面是再補一位就能組的隊。</p><ol class="mtBest">${l.map((m,i)=>`<li><b>${i+1}</b><span class="mtFaces">${m.map(x=>head(x,40)).join('')}</span><div><strong>${m.map(esc).join(' / ')}</strong><small>主力 ${esc(m[0])}</small></div><button class="lx-btn" type="button" data-own3="${m.map(esc).join('|')}">去練 →</button></li>`).join('')}</ol></div>`
@@ -364,7 +370,7 @@ function match(){
  <div id="lx-matches">${matches()}</div>`
 }
 function matches(){
- if(!roster.some(has)&&!needle)return `<div class="lx-card lx-start"><h2>先勾選你有的角色，或在上面選一位</h2><p>選一位角色可以直接看推薦隊伍。勾好你有的角色後，這裡會列出你現在就能組的隊伍、只差一位的隊伍，以及抽誰最有幫助。</p><div class="lx-row">${tab('bag','去勾選角色 →')}<a class="lx-btn" href="#teams">先看全部打法 →</a></div></div>`
+ if(!roster.some(has)&&!needle&&mf!=='抽誰能組隊')return `<div class="lx-card lx-start"><h2>先勾選你有的角色，或在上面選一位</h2><p>選一位角色可以直接看推薦隊伍。勾好你有的角色後，這裡會列出你現在就能組的隊伍、只差一位的隊伍，以及抽誰最有幫助。</p><div class="lx-row">${tab('bag','去勾選角色 →')}<a class="lx-btn" href="#teams">先看全部打法 →</a></div></div>`
  if(needle&&mf!=='抽誰能組隊')return heroTeams()+list_()
  return list_()
 }
@@ -383,7 +389,7 @@ function list_(){
   const nowT=Date.now(),cur=new Set(poolPhases.filter(q=>nowT>=Date.parse(q.from)&&nowT<=Date.parse(q.to)).flatMap(q=>q.r.map(y=>y[0])))
   const picks=roster.filter(x=>!has(x)&&!FOUR.includes(x)&&!STD_LIST.includes(x)&&!x.startsWith('漂泊者')).map(x=>[x,options.filter(r=>r.miss.length===1&&r.miss[0]===x)]).filter(z=>z[1].length).sort((a,b)=>cur.has(b[0])-cur.has(a[0])||b[1][0].pw-a[1][0].pw||b[1].length-a[1].length)
   let gap=worstGap({...plan,mode:'char',cHave:0,cWant:1,useChain:false})
-  return `<div class="lx-card"><h2>補一位限定五星</h2>依抽卡規劃的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#plan">調整資源 →</a><p>當期卡池抽得到的排前面，再看抽到後（以 0 鏈計，已有專武的會算進去）能組出多強的隊伍，你現有隊友的鏈數和專武也會算進去。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2>${cur.has(x)?'<span class="lx-tag">當期</span>':''}${soloOf(x)?'<span class="lx-tag">你已有專武</span>':''}<b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div>${needRows(x,ax,rows[0].m)}<small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||(l=>l.length?`<p class="lx-line">你勾的角色還不多，先看這期卡池的角色適合跟誰一起。</p>`+l.map(x=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2><span class="lx-tag">當期</span>${btn('need',x,'看隊伍')}</div>${needRows(x,ax)}</div>`).join(''):empty('這期卡池的角色你都有了。'))([...cur].filter(x=>CH[x]&&!has(x))))
+  return `<div class="lx-card"><h2>補一位限定五星</h2>依抽卡規劃的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#plan">調整資源 →</a><p>排序看抽到後能組出多強的隊伍（以 0 鏈計，你現有隊友的鏈數和專武也會算進去）。</p></div>`+pullList(picks,[...cur].filter(x=>CH[x]&&!has(x)&&!FOUR.includes(x)),ax)
  }
  return (!needle&&(mf==='全部'||mf==='現在能組')?best_(ready):'')+`<p class="lx-line">${tip}　共 ${list.length} 組</p>`+(list.length?'<div class="lx-list">'+list.slice(0,take).map(squad).join('')+'</div>':empty('還沒有符合的隊伍，請先勾選已持有角色或放寬篩選。'))+(list.length>take?btn('more','match','再看 18 組'):'')
 }

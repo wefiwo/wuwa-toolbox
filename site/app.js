@@ -607,9 +607,10 @@ function refreshPlan(){
  $('shopMessage').textContent=reason;
  $('shopImpact').textContent=ex?'換 '+ex+' 鏈後，保底上限少了 '+num(before.char-r.char)+' 抽。'+(before.gap>r.gap?'還要存的星聲少了 '+num(before.gap-r.gap)+'。':'原有抽數已足夠。'):reason;
  $('mobileGap').textContent=(r.short?'保底還差 '+num(r.short)+' 抽 · '+num(r.gap)+' 星聲':r.total?'足夠保底':ex?'換完就能達標':'已達目標')+'　↓';
- const line=(name,need,qty)=>'<div class="flex budgetLine"><span>'+name+'最多需 '+need+' 抽</span><b>還要用星聲換 '+Math.max(0,need-qty)+' 抽</b></div>';
+ const line=(name,need,qty)=>'<div class="flex budgetLine"><span>'+name+'最多需 '+need+' 抽</span><b>'+(!qty?'全部用星聲換':qty>=need?'手上的抽數就夠':'手上有 '+qty+' 抽，其餘用星聲換')+'</b></div>';
  $('output').innerHTML='<div class="headline">'+(!r.total?(ex?'<b>換完就能達標</b>':'<b>已達目標</b>'):r.short?'還差 <b>'+num(r.short)+'</b> 抽':'<b>足夠保底</b>')+'</div><div class="subline">'+(r.short?'再存 '+num(r.gap)+' 星聲即可確保取得目標':'達標後至少剩下 '+num(p.stars-r.net*160)+' 星聲')+'</div><div class="amount flex"><span>已備妥 <b>'+have+' / '+r.total+' 抽</b></span><b>'+pc+'%</b></div><progress max="100" value="'+pc+'" aria-label="保底資源進度"></progress>'+(c?line('角色',r.char,p.ct):'')+(w?line('武器',r.weap,p.wt):'');
 }
+if('IntersectionObserver'in window)new IntersectionObserver(x=>{$('mobileGap').style.visibility=x.at(-1).isIntersecting?'hidden':''},{rootMargin:'-110px 0px 0px'}).observe($('planResult'));  // 結果已經看得到，就不用再浮一條
 $('modes').onclick=e=>{if(e.target.dataset.mode){$('planError').textContent='';plan.mode=e.target.dataset.mode;loadPlan();savePlan()}};
 function savePlan(){const ok=store.set('plan',plan);if(ok)$('saved').textContent='已儲存至本機';return ok}
 $('v-plan').oninput=e=>{
