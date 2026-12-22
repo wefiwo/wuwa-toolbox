@@ -458,3 +458,5 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 .twLeg i{flex:none}.twLeg i.lk{background:#5a4a2c;border-color:#5a4a2c}.twLeg i.tr{width:14px;border-radius:50%;margin:0 4px;background:none;border:2px solid var(--muted)}
 .dpFrom{display:inline-block;margin-left:1em}@media(max-width:700px){.dpFrom{display:block;margin:0}}.dpNote.star{margin:-2px 0 2px}
 .drill:not(.typing) .cueSwap.first em{display:block;flex:1 1 100%;font-size:14.5px;font-weight:400}
+@media(pointer:coarse){.drPad .kz{display:none}}@media(max-width:940px){main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:8px!important}}
+@keyframes nudge{0%,100%{transform:none}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}.twEmpty.nudge{animation:nudge .45s ease;box-shadow:0 0 0 3px var(--accent)}@media(prefers-reduced-motion:reduce){.twEmpty.nudge{animation:none}}

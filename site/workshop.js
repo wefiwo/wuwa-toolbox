@@ -12,7 +12,7 @@ let waiting='',timer=0
 function flush(){
  clearTimeout(timer);const k=waiting;waiting='';if(!k)return
  const all=store.get('workshop',{});if(!Object.hasOwn(accts.list,k)||!validWorkshop(all,accts))return;all[k]=p
- if(!validWorkshop(all,accts)||!store.set('workshop',all))notify('未能寫入，請先備份並檢查可用空間。')
+ if(!validWorkshop(all,accts)||!store.set('workshop',all))notify('沒存成功。請先備份，再清出一些手機或電腦空間。')
 }
 const later=()=>{waiting=who;clearTimeout(timer);timer=setTimeout(flush,350)}
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})
@@ -20,8 +20,8 @@ for(const ev of ['pointerdown','click','keydown'])document.addEventListener(ev,e
 function save(){
  clearTimeout(timer);waiting=''
  if(who!==accts.cur){data();return false}
- let all=store.get('workshop',{});if(!validWorkshop(all,accts)){notify('舊進度格式異常，請先備份。');return false}all[who]=p
- if(!validWorkshop(all,accts)||!store.set('workshop',all)){notify('未能寫入，請先備份並檢查可用空間。');return false}
+ let all=store.get('workshop',{});if(!validWorkshop(all,accts)){notify('舊的存檔讀不出來，請到「資料管理」先備份。');return false}all[who]=p
+ if(!validWorkshop(all,accts)||!store.set('workshop',all)){notify('沒存成功。請先備份，再清出一些手機或電腦空間。');return false}
  return true
 }
 data()

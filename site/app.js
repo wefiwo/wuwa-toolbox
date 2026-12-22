@@ -93,7 +93,7 @@ const store={
    const changed=Object.keys(snapshot).filter(x=>JSON.stringify(snapshot[x])!==JSON.stringify(previous[x]));
    if((changed.some(x=>['plan','profiles','workshop'].includes(x))&&latest.accts?.cur!==previous.accts?.cur&&(latest.accts?.cur||'a1')!==(previous.accts?.cur||'a1'))||
       ((previous.accts?.cur||'a1')!==(snapshot.accts?.cur||'a1')&&JSON.stringify(previous.plan)!==JSON.stringify(latest.plan))||changed.some(x=>JSON.stringify(latest[x])!==JSON.stringify(previous[x])&&JSON.stringify(latest[x])!==JSON.stringify(snapshot[x]))){
-    $('fail').textContent='其他分頁已變更相同資料，此頁暫停寫入。請先下載本頁備份，再重新整理。';broken=true;throw Error()
+    $('fail').textContent='你在另一個分頁也改了資料，這頁先停止儲存。請先備份這頁，再重新整理。';broken=true;throw Error()
    }
    if(changed.length){
     for(const x of changed)latest[x]=snapshot[x];
@@ -167,7 +167,7 @@ $('c-grid').addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if (!b) return;
   if(hasMember(b.dataset.add))return notify('此角色已在隊伍中'); const i=team.slots.findIndex(s=>!s)
   if (i < 0) return notify('隊伍已經有三位。到「練軸器」點要換掉的那一位就能換人');
-  team.slots[i]=b.dataset.add;if(!store.set('teamDraft',team))return notify('草稿尚未保存，請先備份');b.textContent='已加入 ✓';notify('已加入 '+b.dataset.add+'，到「練軸器」看打法');
+  team.slots[i]=b.dataset.add;if(!store.set('teamDraft',team))return notify('這份打法沒存成功，請到「資料管理」先備份');b.textContent='已加入 ✓';notify('已加入 '+b.dataset.add+'，到「練軸器」看打法');
 });
 
 // ================= 抽卡計算 =================
@@ -423,7 +423,7 @@ function saveGacha() {
  accts.list[accts.cur]=gacha;switchPlan();
  const ok=store.set('accts',accts);renderAcctBar();
  const ws=store.get('workshop',null);if(ok&&ws&&typeof ws==='object'&&Object.keys(ws).some(k=>!Object.hasOwn(accts.list,k)))store.set('workshop',Object.fromEntries(Object.entries(ws).filter(([k])=>Object.hasOwn(accts.list,k))));
- if(!ok)notify('變更暫存於此頁，尚未寫入本機。請先備份。');
+ if(!ok)notify('剛才的修改沒存成功，關掉網頁就會不見。請到「資料管理」先備份。');
  return ok;
 }
 $('t-acct').onchange=()=>{accts.cur=$('t-acct').value;gacha=accts.list[accts.cur];saveGacha()};
@@ -613,7 +613,7 @@ function refreshPlan(){
 }
 if('IntersectionObserver'in window)new IntersectionObserver(x=>{$('mobileGap').style.visibility=x.at(-1).isIntersecting?'hidden':''},{rootMargin:'-110px 0px 0px'}).observe($('planResult'));  // 結果已經看得到，就不用再浮一條
 $('modes').onclick=e=>{if(e.target.dataset.mode){$('planError').textContent='';plan.mode=e.target.dataset.mode;loadPlan();savePlan()}};
-function savePlan(){const ok=store.set('plan',plan);if(ok)$('saved').textContent='已儲存至本機';return ok}
+function savePlan(){const ok=store.set('plan',plan);if(ok)$('saved').textContent='已存在這台裝置';return ok}
 $('v-plan').oninput=e=>{
  const el=e.target,k=el.id;if(!Object.hasOwn(defaultPlan,k))return;
  if(k==='useChain'&&el.checked&&plan.cWant===1)$('goals').open=true;
@@ -5821,7 +5821,7 @@ function revealCursor(){
 }
 async function copyAxis(g){
  const t=axisString(g);
- try{await navigator.clipboard.writeText(t);notify('已複製啟動與循環兩段文字軸')}
+ try{await navigator.clipboard.writeText(t);notify('已複製開場和重複兩段文字')}
  catch{$('axClipboard').value=t;$('axCopyDlg').showModal();$('axClipboard').select()}
 }
 async function exportAxis(g){await loadHeads();
@@ -6234,13 +6234,13 @@ $('upload').onchange=async e=>{
  pending=null;$('restore').hidden=true;
  try{const f=e.target.files[0];if(!f||f.size>8000000)throw Error();const obj=JSON.parse(await f.text());if(obj.version!==2||!validate(obj.data))throw Error();pending=obj.data;checkedState=localStorage.getItem(SAVE_KEY);
  $('loadMsg').textContent='已讀到 '+f.name+'。按下面的按鈕，就會換成這份資料；'+(window.WUWA_PROFILE&&window.WUWA_PROFILE.kind==='account'?'你帳號裡':'這台')+'現在的資料會被蓋掉。';$('restore').hidden=false;$('restore').scrollIntoView({block:'center'})
- }catch{$('loadMsg').textContent='備份格式或版本不符，原資料未變更。'}
+ }catch{$('loadMsg').textContent='這個檔案不是本站的備份，你的資料沒有變動。'}
 };
 function checkBackup(text,name){
  pending=null;$('restore').hidden=true;
  try{if(!text||text.length>8000000)throw Error();const obj=JSON.parse(text);if(obj.version!==2||!validate(obj.data))throw Error();pending=obj.data;checkedState=localStorage.getItem(SAVE_KEY);
  $('loadMsg').textContent='已讀到 '+name+'。按下面的按鈕，就會換成這份資料；'+(window.WUWA_PROFILE&&window.WUWA_PROFILE.kind==='account'?'你帳號裡':'這台')+'現在的資料會被蓋掉。';$('restore').hidden=false;$('restore').scrollIntoView({block:'center'})
- }catch{$('loadMsg').textContent='備份格式或版本不符，原資料未變更。'}
+ }catch{$('loadMsg').textContent='這個檔案不是本站的備份，你的資料沒有變動。'}
 }
 $('backup').addEventListener('click',()=>{$('backupText').value=JSON.stringify(backupObject())});
 $('copyAll').onclick=()=>{const t=JSON.stringify(backupObject());$('backupText').value=t;$('textBackup').open=true;copyText(t,$('backupText'),$('loadMsg'))};
@@ -6476,12 +6476,12 @@ function drillPanel(g,loop,step){
   const fx=drillFxOn(),seg=(loop?'l':'f')+step,skip=drill.segKey===seg?drill.skip:[];
   const activeKey=k=>(!hideNow&&atoms[drill.pos]?.k.split('|').includes(k)?' data-current="yes"':'')+(fx&&fx.k===k?' data-fx="'+(fx.ok?'ok':'bad')+'"':'');
   body='<div class="drAtoms" aria-label="這一段要按的鍵">'+(atoms.length?atoms.map((a,i)=>{const st=i<drill.pos?(skip.includes(i)?'skip':'done'):i===drill.pos?'now'+(fx&&!fx.ok&&!fx.soft?' fxBad':''):'';return blind&&i>=drill.pos&&drill.reveal!==seg+':'+i?'<span class="drChip hid '+st+'"><kbd>？</kbd><small>'+(i===drill.pos?'憑記憶':'')+'</small></span>':drillChip(a,st)}).join(''):'<span class="hint">這一段沒有按鍵，按 → 繼續。</span>')+'</div>'+
-  '<div class="drPad" role="group" aria-label="螢幕按鍵">'+['A','Z','E','R','Q','閃','跳','F'].map(k=>'<button type="button" data-drkey="'+k+'"'+activeKey(k)+'><kbd>'+drillCap[k]+'</kbd><small>'+drillName[k]+(k==='Z'?' '+drillKeyLabel(drillKeys().Z):'')+'</small></button>').join('')+
+  '<div class="drPad" role="group" aria-label="螢幕按鍵">'+['A','Z','E','R','Q','閃','跳','F'].map(k=>'<button type="button" data-drkey="'+k+'"'+activeKey(k)+'><kbd>'+drillCap[k]+'</kbd><small>'+drillName[k]+(k==='Z'?'<span class="kz"> '+drillKeyLabel(drillKeys().Z)+'</span>':'')+'</small></button>').join('')+
   g.members.map((m,i)=>'<button type="button" class="slot" data-drkey="S'+(i+1)+'"'+activeKey("S"+(i+1))+'><kbd>'+drillSlotCap(i+1)+'</kbd><small>'+esc(m)+'</small></button>').join('')+'</div>'+
   '<div class="drStats"><span class="drStreak'+((drill.streak||0)>=5?' hot':'')+'">連續正確 <b>'+(drill.streak||0)+'</b>'+(drill.bestStreak>(drill.streak||0)?'（最高 '+drill.bestStreak+'）':'')+'</span><span>命中率 <b>'+drillAcc(drill.hits||0,drill.errs)+'</b></span><span>失誤 <b>'+drill.lapErrs+'</b>'+(drill.errs>drill.lapErrs?'（累計 '+drill.errs+'）':'')+'</span>'+[['開場',drill.boot],['上一圈',drill.last],['最快',drill.best]].map(([n,v])=>v?'<span>'+n+' <b>'+drillSec(v)+'</b></span>':'').join('')+'</div>'+
   drillWeak(g)+((drill.hist||[]).length?'<ol class="drHist" aria-label="最近幾圈">'+drill.hist.map(h=>'<li><b>第 '+h.n+' 圈</b> '+drillSec(h.t)+' · 失誤 '+h.e+' · 命中 '+h.a+'</li>').join('')+'</ol>':'')+
   '<p class="drMsg" aria-live="assertive">'+esc(drill.msg)+'</p>'+
-  (matchMedia('(pointer:coarse)').matches?'<div class="drZone"><b>點上面亮起來的按鍵。「長按」要按住約 0.4 秒再放開</b></div>':'<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊　右鍵＝閃避</b><small>手機直接點上面的按鍵。</small></div>');
+  (matchMedia('(pointer:coarse)').matches?'<div class="drZone"><b>點亮起來的按鍵就好。進遊戲後，「長按」是按住普攻不放</b></div>':'<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊　右鍵＝閃避</b><small>手機直接點上面的按鍵。</small></div>');
  }
  return '<section class="drill'+(type?' typing':'')+'" id="drill" aria-label="練習模式">'+
  '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看著學</button><button type="button" data-drmode="type" aria-pressed="'+type+'">動手練</button></div><span class="drLap">'+(loop?'重複第 '+(drill.laps+1)+' 圈':'開場')+'</span></div>'+'<div class="drBar"><b>第 '+(step+1)+' 步</b><span>共 '+rows.length+' 步</span>'+dots+'</div>'+(type&&drill.only?'<div class="drOnly" role="status"><span>只練這段</span><b>'+esc(drillSegName(g,drill.only))+'</b><small>已練 '+drill.onlyReps+' 次 · 連續全對 '+drill.onlyRun+' 次'+(drill.onlyRun>=3?' ✓ 可以回整套':'')+'</small><button type="button" class="plain" id="drOnlyEnd">回整套 ›</button></div>':'')+
@@ -6707,7 +6707,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
 const drillPipCss='*{box-sizing:border-box}body{margin:0;background:#0b101d;color:#edf2fc;font:15px/1.5 "Microsoft JhengHei","Noto Sans TC",sans-serif;user-select:none}.mini{display:flex;flex-direction:column;gap:8px;padding:10px 12px;min-height:100vh}.mTop{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#93a7c4}.mTop b{color:#84e6bf;font-weight:600}.mNow{display:flex;gap:10px;align-items:center}.mNow img{width:52px;height:52px;border-radius:50%;border:2px solid #ffda98;flex:none;object-fit:cover}.mNow b{display:block;font-size:20px;color:#ffda98;line-height:1.2}.mKeys{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}.mKeys kbd{font:700 17px ui-monospace,Consolas,monospace;background:#0c1626;border:1px solid #3b506d;border-bottom-width:3px;border-radius:6px;padding:1px 7px}.mNow em{font-style:normal;color:#8de2c9;font-size:14px}.mNext{display:flex;align-items:center;gap:6px;font-size:13px;color:#a9b8d0;background:#131c2e;border-radius:8px;padding:5px 8px}.mNext img{width:24px;height:24px;border-radius:50%}.mNext b{color:#edf2fc}.mNav{display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;margin-top:auto}.mNav button{font:600 15px inherit;font-family:inherit;color:#edf2fc;background:#1b2841;border:1px solid #344a68;border-radius:8px;padding:8px 4px;cursor:pointer}.mNav button.go{background:#99baff;color:#0b101d;border:none}.mHint{font-size:11px;color:#7f93b1;text-align:center}';
 function drillMiniHtml(abs){
  const g=currentGuide&&axisView(currentGuide);
- if(!g||stepIndex<0)return '<div class="mini"><p>練習已結束。回到網頁按「▶ 一步一步練」再開始。</p></div>';
+ if(!g||stepIndex<0)return '<div class="mini"><p>練習已結束。回到網頁按「看著學」或「動手練」再開始。</p></div>';
  const rows=drillRows(g,practiceLoop),[n,,swap,keys,v]=rows[stepIndex],nx=drillNextOf(g,practiceLoop,stepIndex);
  loadHeads();const src=x=>{const u=iconOf(x);if(localHeads[u])return localHeads[u];try{return abs?new URL(u,location.href).href:u}catch{return u}};
  const caps=keys.trim().split(/\s+/).map(t=>'<kbd style="color:'+fgKey(t)+'">'+esc(t)+'</kbd>').join('');
@@ -6796,7 +6796,7 @@ function drillPrefsOpen(){
   dlg=document.createElement('dialog');dlg.id='drPrefDlg';dlg.setAttribute('aria-labelledby','pfTitle');document.body.appendChild(dlg);
   const say=(t,bad)=>{const m=dlg.querySelector('.dgMsg');if(m){m.textContent=t;m.className='dgMsg'+(bad?' bad':' ok')}};
   const redraw=(t,bad)=>{dlg.innerHTML=drillPrefsHtml();if(t)say(t,bad)};
-  const saved=ok=>ok===false?'（本頁目前無法寫入存檔，這次瀏覽仍會套用）':'';
+  const saved=ok=>ok===false?'（沒辦法存起來，關掉網頁後要重設）':'';
   dlg._redraw=redraw;
   dlg.addEventListener('click',e=>{
    if(e.target===dlg){dlg.close();return}

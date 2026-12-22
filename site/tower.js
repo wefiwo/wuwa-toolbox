@@ -416,7 +416,7 @@ box.addEventListener('click',async e=>{
  else if(b.dataset.twmine){const x=plan();x.all=false;for(const s of allSlots(x)){delete x.slots[s.id];delete x.done[s.id]}put(x);$('twAuto').click()}
  else if(b.dataset.twdemo){const x=plan();x.all=true;put(x);$('twAuto').click()}
  else if(b.id==='twAuto'){
-  const t=plan();if(!t.all&&!L.roster.some(L.has)){notify('先勾選你有的角色，或改用「用全部角色組」');return}
+  const t=plan();if(!t.all&&!L.roster.some(L.has)){const e=document.querySelector('#v-tower .twEmpty');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('nudge');void e.offsetWidth;e.classList.add('nudge');e.querySelector('button').focus({preventScroll:true})}else notify('先到「我的角色」勾你有的角色');return}
   if(b.dataset.full){if(!await ask('清掉目前的隊伍，全部重新組？'))return;for(const s of allSlots(t)){delete t.slots[s.id];delete t.done[s.id]}}
   const {pick,todo}=autoFill(t);Object.assign(t.slots,pick);put(t)
   const k=Object.keys(pick).length;const un=t.mode==='tower'?' 層':' 隊';notify(!k?'剩下的角色湊不出隊伍，可以按「＋ 選隊伍」自己挑':k<todo.length?'組好 '+k+un+'，還有 '+(todo.length-k)+un+'的角色不夠':'全部組好了')
