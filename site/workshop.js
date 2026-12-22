@@ -328,9 +328,14 @@ function powerWhy(m){
  return `主力 ${c}${me?'：<b>'+me+'</b>':''}${mates.length?'；隊友 '+mates.join('，'):''}${synergy(m)>1?(me||mates.length?'；':'，')+'跟隊友很搭':''}`
 }
 // 每位主力只取最好的一隊，前五名就是這個帳號最值得練的隊伍
+// 一支攻略列的隊都湊不出來時：先給用現有角色搭得起來的，不要一打開全是「缺 1 位」
+function ownTeams(){
+ const l=(window.wuAdhoc?.()||[]).slice(0,3);if(!l.length)return ''
+ return `<div class="lx-card"><h2>你現在先用這幾隊</h2><p class="lx-line">攻略列的隊伍你都還差人，這幾隊是用你有的角色搭的。下面是再補一位就能組的隊。</p><ol class="mtBest">${l.map((m,i)=>`<li><b>${i+1}</b><span class="mtFaces">${m.map(x=>head(x,40)).join('')}</span><div><strong>${m.map(esc).join(' / ')}</strong><small>主力 ${esc(m[0])}</small></div><button class="lx-btn" type="button" data-own3="${m.map(esc).join('|')}">去練 →</button></li>`).join('')}</ol></div>`
+}
 function best_(ready){
  const by=new Map;for(const r of ready){const c=leadOf(r.m);if(!by.has(c))by.set(c,r)}
- const top=[...by.values()].slice(0,5);if(!top.length)return ''
+ const top=[...by.values()].slice(0,5);if(!top.length)return ownTeams()
  const plain=!roster.some(x=>chain(x)>0||hasSign(x))
  return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small class="dpsLine">${dpsText(r.m)}</small><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'去練 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只照隊伍 DPS 排。有鏈數或專武的話，到角色庫填一下會更準。</small><span class="mtSet">${tab('bag','設定鏈數和專武 →')}</span><small>`:'隊伍 DPS 再加上你的鏈數和武器排序，不含聲骸和等級。'}${`DPS 取自 ${guideLink(DPS_SRC,'貓眼石攻略組 3.8 版天梯榜')}，全員 0 鏈專武、單一目標；安娜的隊伍取自他的 4.0 影片。`}</small></div>`
 }
@@ -426,6 +431,7 @@ document.addEventListener('click',e=>{
  else if(d.arm){mark((owned(d.arm)?'取消 ':'有 ')+d.arm);p.arms[d.arm]=!owned(d.arm);const o=roster.find(x=>signOf(x)===d.arm);if(o&&!has(o)&&owned(d.arm))p.solo[o]=true;else if(o)delete p.solo[o];if(b.closest('#lx-bags')){later();redraw(d.arm,'[data-arm]');return}save();if(location.hash==='#workshop')render();else{$('labCrew').dataset.seq='';crew(true)}}
  else if(d.find||d.need){mf='全部';needle=d.find||d.need;take=18;go('match')}
  else if(d.more){take+=18;narrow('lx-matches',matches())}
+ else if(d.own3){routeTeam={m:d.own3.split('|')};location.hash='teams'}
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
 })
 addEventListener('hashchange',enter)

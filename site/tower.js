@@ -240,6 +240,7 @@ function nearHtml(){
 const LEG='<p class="twLeg"><span><i class="lo"></i>抗性較低：用這個屬性打比較痛</span><span><i class="hi"></i>抗性較高：用這個屬性打比較不痛</span></p>'
 const axTag=m=>{const a=window.WuEasy.about(matching(m));return a.type+'軸 '+window.WuEasy.stars(a.star)}
 const dpName={tower:'深塔',waste:'海墟',matrix:'矩陣'}
+window.wuAdhoc=()=>{const by=new Set,v=m=>L.base(m)-(adhoc.get(m.join())||0);return rows(true).filter(m=>m.length===3&&matching(m)).sort((a,b)=>v(b)-v(a)).filter(m=>!by.has(m[0])&&by.add(m[0]))}
 window.wuDrillPicks=()=>{
  const el=$('drillPicks');if(!el)return
  const {any,list}=drillPicks(dpMode),live=envLive(dpMode),show=dpAll?list:list.slice(0,6)
