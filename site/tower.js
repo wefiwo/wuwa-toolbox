@@ -23,13 +23,9 @@ const ENV={
   L:{up:['氣動'],down:[],like:{異常效應:1},pick:['卡提希婭','夏空','西格莉卡'],note:'傷害無視敵人 25% 防禦；敵人帶異常效應時，受到的傷害再 +20%。'},
   R:{up:['冷凝'],down:[],like:{共鳴解放:1.2},pick:['珂萊塔','緋雪'],note:'變奏入場後攻擊 +20%（15 秒）；用共鳴技能後，共鳴解放傷害 +30%（5 秒）。'},
   M12:{up:['導電','湮滅'],down:['冷凝','氣動'],like:{同奏:1.5},pick:['心','鎖暝','莉莉'],note:'暴擊傷害 +25%；角色回應同奏後，自己的導電傷害 +30%（20 秒）。'},
-  M34:{up:[],down:[],like:{異常效應:2,諧度偏移:2,普攻:1.5,虛湮:1.5},pick:['愛彌斯','琳奈','秧秧·玄翎'],note:'敵人全屬性抗性 +15%，帶上異常效應或諧度偏移就會解除。敵人受到的傷害最終 +20%，震諧傷害最終 +100%；變奏入場後普攻最終傷害 +50%（20 秒）；附加虛湮的角色最終傷害 +45%（30 秒）。'},
+  M34:{up:[],down:[],like:{異常效應:2,諧度偏移:2,震諧:1.5,普攻:1.5,虛湮:1.5},pick:['愛彌斯','琳奈','秧秧·玄翎'],note:'敵人全屬性抗性 +15%，帶上異常效應或諧度偏移就會解除。敵人受到的傷害最終 +20%，震諧傷害最終 +100%；變奏入場後普攻最終傷害 +50%（20 秒）；附加虛湮的角色最終傷害 +45%（30 秒）。'},
   // 該層敵人本身的屬性（同屬性抗性較高）。L4、R4 只有一個來源，換期時一起更新
-  foe:{L4:['導電'],R4:['湮滅'],M1:['氣動'],M2:['冷凝'],M3:['冷凝'],M4:['衍射']},
-  // 本期 36 印記玩家（アラおじ）各層三星的隊伍與剩餘秒數
-  win:{L4:[['尤諾','鑒心','維里奈',209],['卡提希婭','夏空','千咲',0]],R4:[['珂萊塔','桃祈','卜靈',190]],M1:[['秧秧·玄翎','蕾貝卡','千咲',202]],M2:[['心','鎖暝','莉莉',235]],
-   M3:[['愛彌斯','琳奈','莫寧',190],['清宵','達妮婭','莫寧',0],['緋雪','洛瑟菈','穗穗',154]],
-   M4:[['秧秧·玄翎','蕾貝卡','千咲',209],['緋雪','洛瑟菈','穗穗',192],['愛彌斯','琳奈','莫寧',184],['心','鎖暝','莉莉',181]]}},
+  foe:{L4:['導電'],R4:['湮滅'],M1:['氣動'],M2:['冷凝'],M3:['冷凝'],M4:['衍射']}},
  waste:{from:'2026-12-21T04:00:00+08:00',to:'2027-01-18T04:00:00+08:00',
   src:[['B 站 易水要早睡','https://www.bilibili.com/video/BV1DkUozDEPG/'],['B 站 阿龙Orlok','https://www.bilibili.com/video/BV1NSURzMEaT/'],['B 站 颯烨老大','https://www.bilibili.com/video/BV1ByUdz8E2N/'],['アラおじ','https://www.araoji-game.com/entry/wuthering-waves198']],
   W:{up:[],down:['冷凝','湮滅'],pick:[],list:[['第 9 層',['氣動']],['第 10 層',['湮滅']],['第 11 層',['導電']],['第 12 層（無盡湍淵）',['冷凝','湮滅']]]},
@@ -47,11 +43,11 @@ const ENV={
    {n:'狂歡者—船長印章',eff:'全屬性傷害加成 +25%',fit:'任何隊伍都能用',is:()=>'沒有專門加強這隊的紫色信物，用全屬性傷害 +25% 的'},
    {n:'珍奇契約',eff:'召喚一隻聲骸加入戰鬥，不限使用次數',fit:'其他信物用完時的替補',is:()=>0}],
   open:{W1:'開場協奏能量全滿',W2:'開場共鳴能量全滿'},
-  // 本期攻略推薦的隊伍與信物：k 是必要角色，s 是實際分數，h 是當時放的半場
+  // 本期攻略推薦的隊伍與信物：k 是必要角色，s＝有攻略實測，h 是當時放的半場
   proof:[
-   {k:['愛彌斯','達妮婭','千咲'],t:'慰藉者—長夜孤燈',s:2980,h:'W1'},
-   {k:['心','鎖暝'],t:'狂歡者—船長印章',s:2830,h:'W2'},
-   {k:['緋雪','洛瑟菈','穗穗'],t:'慰藉者—長夜孤燈',s:2830,h:'W1',low:'敵人多半抗冷凝，低鏈會很吃力',ok:3},
+   {k:['愛彌斯','達妮婭','千咲'],t:'慰藉者—長夜孤燈',s:1,h:'W1'},
+   {k:['心','鎖暝'],t:'狂歡者—船長印章',s:1,h:'W2'},
+   {k:['緋雪','洛瑟菈','穗穗'],t:'慰藉者—長夜孤燈',s:1,h:'W1',low:'敵人多半抗冷凝，低鏈會很吃力',ok:3},
    {k:['清宵','達妮婭'],t:'那逐浪浮沈的幽寂'},{k:['愛彌斯','琳奈'],t:'那逐浪浮沈的幽寂',h:'W1'},{k:['陸·赫斯','達妮婭'],t:'那逐浪浮沈的幽寂'},{k:['露西','蕾貝卡'],t:'那逐浪浮沈的幽寂'},
    {k:['西格莉卡','仇遠'],t:'那射獵滄瀾的詠讚'},{k:['嘉貝莉娜','仇遠'],t:'那射獵滄瀾的詠讚'},
    {k:['布蘭特','露帕'],t:'那踏碎夜幕的回聲'},{k:['景燃','尤諾'],t:'那踏碎夜幕的回聲'},
@@ -76,7 +72,7 @@ const MODAL=['心','愛彌斯','達妮婭','穗穗'],abn=x=>tags(x).some(k=>/^(�
 const LIKES=['普攻','重擊','共鳴技能','共鳴解放','聲骸技能','異常效應','同奏','諧度偏移']
 // own＝只算主力自己靠異常效應打傷害（矩陣增幅、專怪）；深塔環境只要隊上有人能附加就有效
 const abnLead=(c,m)=>abn(c)||(c==='愛彌斯'&&m.some(abn))
-const traits=(m,own)=>{const c=lead(m),k=kinds(c);if(own?abnLead(c,m):m.some(abn))k.push('異常效應');if(tags(c).includes('同奏'))k.push('同奏');if(m.some(x=>SHIFT.includes(x)))k.push('諧度偏移');if(!own&&tags(c).includes('虛湮'))k.push('虛湮');return k}
+const traits=(m,own)=>{const c=lead(m),k=kinds(c);if(own?abnLead(c,m):m.some(abn))k.push('異常效應');if(tags(c).includes('同奏'))k.push('同奏');if(m.some(x=>SHIFT.includes(x)))k.push('諧度偏移');if(!own&&tags(c).includes('虛湮'))k.push('虛湮');if(!own&&tags(c).includes('震諧響應')&&k.includes('諧度偏移'))k.push('震諧');return k}
 const proofOf=m=>(ENV.waste.proof||[]).find(p=>p.k.every(x=>m.includes(x))&&!(p.swap&&mine&&L.chain(p.k[0])>=p.swap))
 const lowNow=p=>!!p.low&&!(p.ok&&mine&&L.chain(p.k[0])>=p.ok)
 // 海墟信物：金、紫各挑一枚。有實戰紀錄的排首選，否則先金後紫
@@ -84,7 +80,7 @@ function tokens(m){
  const p=proofOf(m),g=ENV.waste.token.map(k=>({k,r:k.is(m)})).filter(x=>x.r).sort((a,b)=>b.r[0]-a.r[0])[0],list=[]
  if(g)list.push({n:g.k.n,gold:1,v:g.r[0],why:g.r[1]})
  for(const k of ENV.waste.purple){const w=k.is(m);if(w){list.push({n:k.n,v:/^狂歡者/.test(k.n)?.6:1.4,why:w});break}}
- if(p){const i=list.findIndex(x=>x.n===p.t),old=i>=0?list.splice(i,1)[0]:null,gold=/^那/.test(p.t),t={n:p.t,gold,v:2.8,why:(p.s?'玩家本期用這組帶它打出 '+p.s.toLocaleString()+' 分':'本期攻略推薦這隊帶它'+(old?'：'+old.why:''))+(lowNow(p)?'；'+p.low:'')};list.unshift(t)}
+ if(p){const i=list.findIndex(x=>x.n===p.t),old=i>=0?list.splice(i,1)[0]:null,gold=/^那/.test(p.t),t={n:p.t,gold,v:2.8,why:'本期攻略推薦這隊帶它'+(old?'：'+old.why:'')+(lowNow(p)?'；'+p.low:'')};list.unshift(t)}
  return list
 }
 const token=m=>tokens(m)[0]
@@ -140,19 +136,16 @@ function fit(m,s,live,bs){
  if(e){if(e.up.includes(CH[c][2]))v+=3;if(e.down.includes(CH[c][2]))v-=4;v+=m.filter(x=>e.pick.includes(x)).length*1.5}
  if(e&&e.like){const k=traits(m),w=e.like,two=k.includes('異常效應')&&k.includes('諧度偏移')&&w.異常效應&&w.諧度偏移;for(const x in w)if(k.includes(x)&&!(two&&x==='諧度偏移'))v+=w[x]} // 兩者解除的是同一個抗性，只算一次
  if(foeOf(s,live).includes(CH[c][2]))v-=3
- const w=won(m,s,live);if(w)v+=w<0?2:2+(w-150)/60
  if(live&&s.mode==='waste'){const p=proofOf(m);v+=token(m).v+(p?lowNow(p)?1:p.s?3.6:1.5:0)+(p&&p.h===s.id?.8:0)}
  if(bs)v+=bossFit(m,bs)
  if(L.hasVideo(m))v+=.02;if(recOf(m))v+=.4
  return v
 }
-const won=(m,s,live)=>{const w=live&&s.mode&&(obj(ENV[s.mode].win)[s.id]||[]).find(w=>w.slice(0,3).every(x=>m.includes(x)));return w?w[3]||-1:0}
 const foeOf=(s,live)=>live&&s.mode&&obj(ENV[s.mode].foe)[s.id]||[]
 // 每一格的理由：主力是誰、屬性合不合、攻略站有沒有推薦
 function why(m,s){
  const live=envLive(s.mode),c=lead(m),x=CH[c][2],e=live&&s.env?ENV[s.mode][s.env]:null,g=[],b=[],t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
  if(e){if(e.up.includes(x))g.push(x+'在這裡抗性較低');const k=m.filter(y=>e.pick.includes(y));if(k.length)g.push('攻略站推薦'+k.map(esc).join('、'));const w=e.like?traits(m).filter(y=>e.like[y]):[];if(w.length)g.push('環境加強'+w.join('、'));if(e.down.includes(x))b.push(x+'在這裡抗性較高')}
- const w3=won(m,s,live);if(w3)g.push('有玩家本期用這隊三星'+(w3>0?'，剩 '+Math.floor(w3/60)+' 分 '+w3%60+' 秒':''))
  if(foeOf(s,live).includes(x))b.push('這層敵人是'+x+'屬性')
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
  const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(t?'（'+t[1]+grownText(c)+'）':'')+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
@@ -171,10 +164,10 @@ function rows(own){return L.teamRows.filter(r=>!own||r.m.every(L.has)).map(r=>r.
 function autoFill(t){
  const own=mine=!t.all,live=envLive(t.mode),bs=t.mode==='matrix'?bosses(t):null,list=rows(own),pick={},todo=allSlots(t).filter(s=>!t.slots[s.id])
  for(const pool of new Set(todo.map(s=>s.pool))){
-  let beam=[{u:used(t,'',pool),v:0,pick:{}}],idle=0
+  let beam=[{u:used(t,'',pool),v:0,pick:{}}],idle=0;const twin={};if(t.mode==='tower')for(const s of allSlots(t))(twin[s.env]||=[]).push(s.id)
   for(const s of todo.filter(x=>x.pool===pool).sort((a,b)=>b.w-a.w)){
    const cand=list.map(m=>({m,b:m.map(base),v:(20+fit(m,s,live,bs))*s.w})),next=[]
-   for(const st of beam){next.push({st,c:null,v:st.v});for(const c of cand)if(c.m.every((x,i)=>(st.u[c.b[i]]||0)+s.cost<=capOf(t,x)))next.push({st,c,v:st.v+c.v})}
+   for(const st of beam){next.push({st,c:null,v:st.v});for(const c of cand)if(c.m.every((x,i)=>(st.u[c.b[i]]||0)+s.cost<=capOf(t,x)))next.push({st,c,v:st.v+c.v+((twin[s.env]||[]).some(k=>k!==s.id&&(st.pick[k]||t.slots[k])?.join()===c.m.join())?.8*s.w:0)})}
    next.sort((a,b)=>b.v-a.v)
    const seen=new Set();beam=[]
    for(const x of next){
@@ -205,6 +198,21 @@ function envHtml(m,k){
  const e=k&&ENV[m][k];if(!e||!envLive(m))return ''
  if(e.list)return '<div class="twEnv">'+e.list.map(([a,x])=>'<div><b>'+a+'</b>'+x.map(y=>'<span class="twEl down" style="--el:'+elVar(y)+'">'+y+' 抗性高</span>').join('')+'</div>').join('')+'</div>'
  return '<div class="twEnv"><div>'+e.up.map(x=>el(x,'up')).join('')+e.down.map(x=>el(x,'down')).join('')+'</div><p>'+e.note+'</p><small>攻略站推薦：'+e.pick.map(esc).join('、')+'</small></div>'
+}
+// 同一個環境有好幾種過法：每種加成各挑一隊，不夠三隊再補不同主力的
+const WAYS={諧度偏移:'用諧度偏移',異常效應:'用異常效應',虛湮:'附加虛湮',震諧:'打震諧',普攻:'打普攻',同奏:'用同奏',共鳴解放:'打共鳴解放'},ELS=x=>x+'主力，抗性較低'
+function waysOf(k,own){
+ const e=ENV.tower[k],s={mode:'tower',env:k,id:''},all=rows(own).map(m=>({m,v:fit(m,s,true)})).sort((a,b)=>b.v-a.v),out=new Map
+ const add=(x,t)=>{const g=guideKey(x.m),o=out.get(g);if(o)o.t.push(t);else out.set(g,{m:x.m,t:t?[t]:[]})}
+ for(const w of [...Object.keys(e.like||{}),...e.up]){const x=all.find(({m})=>e.up.includes(w)?CH[lead(m)][2]===w:traits(m).includes(w));if(x)add(x,WAYS[w]||ELS(w))}
+ for(const x of all){if(out.size>=3)break;if(L.dpsOf(x.m)&&![...out.values()].some(o=>lead(o.m)===lead(x.m)))out.set(guideKey(x.m),{m:x.m,t:traits(x.m).filter(w=>e.like[w]).map(w=>WAYS[w])})}
+ return [...out.values()].slice(0,5)
+}
+const waysOpen=new Set
+function waysHtml(t,g){
+ if(!envLive('tower'))return ''
+ const fl=g.slots.filter(s=>!s.low),list=waysOf(g.env,!t.all);if(list.length<2)return ''
+ return '<details class="twWays" data-ways="'+g.env+'"'+(waysOpen.has(g.env)?' open':'')+'><summary>這裡有 '+list.length+' 隊都適合，點開換打法</summary><ul>'+list.map(({m,t:why})=>{const d=L.dpsOf(m),x=CH[lead(m)][2];return '<li><small>'+(why.length?why.join('、'):'泛用')+'</small><div class="twWay"><span class="tmFaces">'+m.map(y=>face(y,34)).join('')+'</span><b>'+m.map(esc).join(' / ')+(d?'<em>'+L.wan(d.pick[0])+' DPS</em>':'')+'</b></div><div class="twPut">'+fl.map(s=>{const on=t.slots[s.id]?.join()===m.join(),bad=foeOf({...s,mode:'tower'},true).includes(x);return '<button type="button" data-twway="'+s.id+'" data-m="'+m.map(esc).join('|')+'" aria-pressed="'+on+'"'+(bad?' class="no" title="這層敵人是'+x+'屬性"':'')+'>'+(on?'✓ ':'放')+s.t.replace(/ /g,'')+(bad?'（抗'+x+'）':'')+'</button>'}).join('')+'</div></li>'}).join('')+'</ul></details>'
 }
 const tokHtml=m=>tokens(m).map((k,i)=>'<p class="twTok'+(k.gold?' gold':' purple')+'"><b>'+(i?'備選':'首選')+'信物　'+k.n+'</b>'+esc(k.why)+'</p>').join('')
 const tokList=(k,c)=>'<ul class="'+c+'">'+k.map(k=>'<li><b>'+k.n+'</b><span>'+k.eff+'</span><small>適合：'+k.fit+'</small></li>').join('')+'</ul>'
@@ -245,11 +253,11 @@ function draw(){
  '<div class="twOpt"><label class="check"><input type="checkbox" id="twAll"'+(t.all?' checked':'')+'> 用全部角色排（不看我的角色庫）</label>'+(t.mode==='tower'?'<label class="check"><input type="checkbox" id="twSkip"'+(t.skip?' checked':'')+'> 左右塔 1～3 層已自動通關，不用排</label>':'')+'<span>我的角色庫：'+owned+' 位　<button type="button" class="plain" data-lab="bag">'+(owned?'編輯':'去勾選')+' →</button></span></div>'+
  (help.length?'<div class="twHelp"><b>還缺隊伍，最接近能組成的：</b>'+help.map(({m,miss})=>'<span>'+m.map(x=>face(x,28)).join('')+m.map(esc).join('＋')+'<em>缺 '+miss.map(esc).join('、')+'</em></span>').join('')+'</div>':'')+
  (t.mode==='waste'?envHtml('waste','W'):'')+(mx?bossHtml(t):'')+(t.mode==='tower'&&n?'<details class="twSum" open><summary>每層放誰</summary><ul>'+M.cols.map(c=>'<li><b>'+c.pos+'</b>'+groups(c).flatMap(g=>g.slots).filter(q=>ss.some(s=>s.id===q.id)).sort((a,b)=>a.t<b.t?1:-1).map(q=>'<span><i>'+q.t.replace(/\D/g,'')+' 層</i>'+(t.slots[q.id]?t.slots[q.id].map(esc).join('・'):'<u>未排</u>')+'</span>').join('')+'</li>').join('')+'</ul></details>':'')+
- '<div class="twCols m-'+t.mode+'">'+M.cols.map(c=>'<section class="twCol"><h2>'+(c.pos?'<small>'+c.pos+'</small>':'')+c.name+'</h2>'+groups(c).map(g=>{const u=used(t,'',c.pool||'');return (t.mode==='waste'?'':envHtml(t.mode,g.env))+(t.mode==='waste'&&live?'<p class="twOpen">第 12 層：'+ENV.waste.open[g.slots[0].id]+'，敵人冷凝 3 種、湮滅 1 種</p>':'')+ss.filter(s=>g.slots.some(q=>q.id===s.id)).map(s=>slotHtml(s,t,u,bs)).join('')}).join('')+'</section>').join('')+'</div>'+
+ '<div class="twCols m-'+t.mode+'">'+M.cols.map(c=>'<section class="twCol"><h2>'+(c.pos?'<small>'+c.pos+'</small>':'')+c.name+'</h2>'+groups(c).map(g=>{const u=used(t,'',c.pool||'');return (t.mode==='waste'?'':envHtml(t.mode,g.env))+(t.mode==='tower'?waysHtml(t,g):'')+(t.mode==='waste'&&live?'<p class="twOpen">第 12 層：'+ENV.waste.open[g.slots[0].id]+'，敵人冷凝 3 種、湮滅 1 種</p>':'')+ss.filter(s=>g.slots.some(q=>q.id===s.id)).map(s=>slotHtml(s,t,u,bs)).join('')}).join('')+'</section>').join('')+'</div>'+
  (mx?supHtml(t):'')+(t.mode==='waste'&&live?toksHtml():'')+(bars?'<section class="panel twTire'+(mx?' mx':'')+'">'+bars+'</section>':'')+
  '<details class="note"><summary>怎麼排比較好？</summary><p>'+({tower:'深境區共 12 層、36 枚印記。中塔 4 層每層 5 點疲勞，左右塔第 1～4 層是 1、2、3、4 點，全部滿編要 12 位角色、約 4 支隊伍。先把最強的隊伍留給中塔和左右塔第 4 層，1～3 層敵人等級較低，可以用剩下的角色，左右塔 1、2 層單人主力就能打。</p><p>上期拿到 30 枚以上印記，並滿印記打完左右塔 1～3 層，新一期會沿用同樣陣容自動通關。',
  waste:'每關分上下半場，各用一隊，同一位角色不能放在兩隊。同一組兩隊可以從第 7 層用到第 12 層。敵人成群出現，優先選能打群體的隊伍，主力輸出避開該層抗性高的屬性。第 12 層獎勵門檻是 3,500／4,000／4,500 分，兩隊加起來 4,500 就能拿滿。上半場開場協奏全滿，適合靠變奏、延奏啟動的隊伍；下半場開場共鳴能量全滿，適合先開大招的隊伍。',
- matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。</p><p>4.0～4.4 是同一個週期「心明魘滅」，共五個階段，第一階段 2026/12/29 04:00 開放。奇點擴張拿到 56,000 分，下一階段可以直接跳過穩態協議。階段獎勵改看累積擊敗幾波敵人。（'+guideLink(ENV.matrix.src[0][1],'官方公告')+'）</p><p>增幅建議依主力的傷害類型推算，實際迴路名稱和數值以遊戲內為準。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看主力輸出的社群評級（Prydwen）、隊友是不是官方攻略推薦的搭配'+(live?t.mode==='waste'?'、本期敵人抗性、吃得到哪枚信物，以及玩家本期的實戰成績':'、本期抗性加減、環境加強的打法、攻略站推薦和該層敵人屬性':mx?'、你設定的首領抗性與打法':'')+'。有設定鏈數和專武的話，會依每位角色每一鏈的實際提升加分，不是每鏈都一樣。每格下面會寫理由。它不知道聲骸和等級，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'，譯名與完整效果以遊戲內為準。'+(t.mode==='waste'?'信物名稱與效果以 B 站影片裡的遊戲畫面核對，繁體名稱由簡體轉換。紫色信物效果整理自 '+guideLink('https://gamewith.jp/wutheringwaves/484064','GameWith')+' 與 '+guideLink('https://www.araoji-game.com/entry/wuthering-waves118','アラおじ')+'。藍、綠色信物沒有列入。':'')+'</p>':'')+'</details>'
+ matrix:'多支隊伍接力打同一批首領，傷害會累計到下一隊，每隊時間 2 分鐘。角色上場後就不能再用，純輔助可上場 2 次。同一把武器或同一組聲骸不能給不同角色共用，排之前先確認武器夠用。</p><p>穩態協議和奇點擴張的次數分開算：在穩態協議上場過的角色，到奇點擴張還能再上場。</p><p>4.0～4.4 是同一個週期「心明魘滅」，共五個階段，第一階段 2026/12/29 04:00 開放。奇點擴張拿到 56,000 分，下一階段可以直接跳過穩態協議。階段獎勵改看累積擊敗幾波敵人。（'+guideLink(ENV.matrix.src[0][1],'官方公告')+'）</p><p>增幅建議依主力的傷害類型推算，實際迴路名稱和數值以遊戲內為準。'})[t.mode]+'</p><p>自動排隊依據：先盡量排滿，再看隊伍 DPS（貓眼石天梯榜，沒有數據的依強度榜推估）'+(live?t.mode==='waste'?'、本期敵人抗性、吃得到哪枚信物，以及本期攻略推薦的隊伍':'、本期抗性加減、環境加強的打法、攻略站推薦和該層敵人屬性。同一個環境的樓層會優先排同一隊，敵人屬性不合或疲勞不夠才換':mx?'、你設定的首領抗性與打法':'')+'。有設定鏈數和專武的話，會依每位角色每一鏈的實際提升加分，不是每鏈都一樣。每格下面會寫理由。它不知道聲骸和等級，也沒有計算血量，結果當作起點，再自己調整。</p>'+(live?'<p>本期環境整理自 '+ENV[t.mode].src.map(([a,b])=>guideLink(b,a)).join('、')+'，譯名與完整效果以遊戲內為準。'+(t.mode==='waste'?'信物名稱與效果以 B 站影片裡的遊戲畫面核對，繁體名稱由簡體轉換。紫色信物效果整理自 '+guideLink('https://gamewith.jp/wutheringwaves/484064','GameWith')+' 與 '+guideLink('https://www.araoji-game.com/entry/wuthering-waves118','アラおじ')+'。藍、綠色信物沒有列入。':'')+'</p>':'')+'</details>'
 }
 
 // ---- 選隊伍視窗 ----
@@ -289,11 +297,13 @@ function copyPlan(){
  const show=()=>{const d=$('axCopyDlg');$('axClipboard').value=text;d.querySelector('p').textContent='請複製下面的排表。';d.showModal();$('axClipboard').select()}
  navigator.clipboard?navigator.clipboard.writeText(text).then(()=>notify('已複製排表'),show):show()
 }
+box.addEventListener('toggle',e=>{const k=e.target.dataset?.ways;if(k)e.target.open?waysOpen.add(k):waysOpen.delete(k)},true)
 box.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset
  if(d.twmode){const t=plan();t.mode=d.twmode;put(t)}
  else if(d.twpick)openPick(d.twpick)
  else if(d.twcap){const t=plan();t.cap[d.twcap]=+d.v;put(t)}
+ else if(d.twway)setSlot(d.twway,d.m.split('|'))
  else if(d.twdel)setSlot(d.twdel,null)
  else if(d.twgo)goTeam(plan().slots[d.twgo])
  else if(b.id==='twCopy')copyPlan()
