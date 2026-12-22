@@ -27,10 +27,9 @@ dialog{background:var(--bg);border:1px solid var(--line);border-radius:18px;padd
 body{margin:0}
 .sky .nextVersion{margin-left:8px;color:#c9dcff;border-color:#9fcaff52}
 #profile{max-width:44%;min-height:40px;font-size:14px;width:auto;margin-left:auto}
-#historyLine,#future,#suggest,#addPity{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-size:14px}
+#historyLine,#suggest,#addPity{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;font-size:14px}
 #historyLine .flex{min-height:40px;color:#95dacf}#historyLine .plain{min-height:40px}
-#future summary,#suggest b{color:var(--accent);font-weight:600}#future summary{padding:5px 0;min-height:32px}
-#future p{margin:8px 0 0}#futureOutput{font-size:14px;color:#b8ddff}#futureOutput:not(:empty){margin-top:9px}
+#suggest b{color:var(--accent);font-weight:600}
 #planResult{scroll-margin:90px;outline-offset:3px}
 #suggest{margin:0 0 12px;border:0;padding:0 0 10px;border-bottom:1px solid var(--line)}
 #suggest .hint{margin-top:6px;font-size:14px}
@@ -56,7 +55,7 @@ body{margin:0}
  .sky a{font-size:12px}.sky h1{font-size:28px}
  #planResult{scroll-margin-top:115px}input,select,textarea{scroll-margin-block:122px}
  #output .headline b{font-size:34px}.fields label{min-width:0}
- #goals summary,#future summary{min-height:40px;padding:7px 0}
+ #goals summary{min-height:40px;padding:7px 0}
  #v-teams .slotcard .ava{width:54px;height:54px}
  #v-teams .slotcard{display:grid;grid-template-columns:58px minmax(0,1fr);gap:4px 10px;text-align:left;align-items:center}
  #v-teams .slotcard .ava{grid-column:1;grid-row:1/3;margin:auto}
@@ -543,6 +542,3 @@ td{overflow-wrap:break-word}td.num,th.num{white-space:nowrap}
 .npNext{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 14px}.npNext summary{cursor:pointer;padding:11px 0;color:#9fcaff;font-weight:600}.npNext summary small{margin-left:10px;color:var(--muted);font-weight:400}.npNext[open]{padding-bottom:14px}
 .npLine{display:inline-block;margin:0 0 14px;padding:7px 14px;border:1px solid #706349;border-radius:10px;background:#1b2234;color:#ffda98;font-size:14px;text-decoration:none}.npLine[hidden]{display:none}
 @media(max-width:640px){#nowPools{padding:15px 12px}.npCards{grid-template-columns:1fr;gap:8px}.npCard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.npCard button{padding:9px 10px}.npCard button>img{width:48px;height:48px}.npCard .npArm{border-top:0;border-left:1px solid var(--line);flex-wrap:wrap;gap:2px 7px;font-size:13px}.npCard .npArm small{display:none}.npFour{flex-direction:column}.npNext{padding:0 10px}.npNext summary small{display:block;margin:2px 0 0}}
-/* v3.10 未來收入 */
-.ftChips{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.ftChips button{padding:7px 12px;border:1px solid #385173;border-radius:9px;background:#192941;color:#c7ddff;font:600 13.5px var(--body);cursor:pointer}.ftChips button:hover{border-color:#96c1ff}.ftChips button[aria-pressed=true]{background:#a4c7ff;color:#101f35}
-.ftRow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:6px 0;border-bottom:1px dashed #2f4059}.ftRow:last-child{border:0}.ftRow span{color:#a9bad3}.ftRow b{font-weight:600;text-align:right}.ftRow.good b{color:#8de2c9}.ftRow.warn b{color:#ffda98}

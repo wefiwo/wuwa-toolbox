@@ -929,19 +929,19 @@ addEventListener('storage',e=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshen()});
 let noticeTimer;
 function notify(msg){$('notice').textContent=msg;$('notice').hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('notice').hidden=true,3000)}
-const defaultPlan={useChain:false,corals:0,usedChain:0,days:0,daily:0,extra:0,mode:'char',stars:0,ct:0,cp:0,wt:0,wp:0,guar:false,cWant:1,cHave:0,wWant:1,wHave:0};
+const defaultPlan={useChain:false,corals:0,usedChain:0,mode:'char',stars:0,ct:0,cp:0,wt:0,wp:0,guar:false,cWant:1,cHave:0,wWant:1,wHave:0};
 let plan={...defaultPlan,...store.get('plan',{})};
 let activeKey=accts.cur, profiles=store.get('profiles',{});
 function switchPlan(){
  if(activeKey===accts.cur)return;
  historyCache=null;
  $('t-msg').textContent='';$('t-name').value='';$('t-at').value='';$('customCount').value='';
- if(Object.hasOwn(accts.list,activeKey))profiles[activeKey]=planOut(plan);
+ if(Object.hasOwn(accts.list,activeKey))profiles[activeKey]={...plan};
 
  for(const k of Object.keys(profiles))if(!Object.hasOwn(accts.list,k))delete profiles[k];
  activeKey=accts.cur;
  plan={...defaultPlan,...profiles[activeKey]};delete profiles[activeKey];
- snapshot.profiles=structuredClone(profiles);snapshot.plan=planOut(plan);
+ snapshot.profiles=structuredClone(profiles);snapshot.plan={...plan};
  normalReset();$('planError').textContent='';loadPlan();
 }
 $('profile').onchange=()=>{accts.cur=$('profile').value;gacha=accts.list[accts.cur];saveGacha();openView('home')};
@@ -956,35 +956,6 @@ function loadPlan(){
  for(const k of Object.keys(defaultPlan)) if(k!=='mode'){if(k==='guar'||k==='useChain')$(k).checked=plan[k];else $(k).value=plan[k]||($(k).tagName==='SELECT'?0:'')}
  refreshPlan();
 }
-// 試算未來收入：天數 × 每天可存 ＋ 一次性收入，再和保底缺口比較；機率用和「抽卡機率」頁相同的模型
-const dayMs=864e5,dayAfter=n=>{const d=new Date(Date.now()+8*3600e3+n*dayMs);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()};
-const daysTo=t=>Math.max(0,Math.floor((Date.parse(t)-Date.now())/dayMs));
-function showFuture(p,r){
- const now=Date.now(),phase=poolPhases.filter(x=>!x.collab&&now<=Date.parse(x.to)).slice(0,2);
- $('futureDays').innerHTML=phase.map(x=>{const n=daysTo(x.to);return n?'<button type="button" data-days="'+n+'" aria-pressed="'+(p.days===n)+'">到'+x.name+'結束（'+n+' 天）</button>':''}).join('');
- $('futureDaily').querySelectorAll('[data-daily]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.daily===p.daily));
- const income=p.days*p.daily+p.extra,any=p.days||p.daily||p.extra,row=(k,v,c='')=>'<div class="ftRow '+c+'"><span>'+k+'</span><b>'+v+'</b></div>';
- $('futureTitle').textContent='試算未來收入'+(income?'　＋'+num(income)+' 星聲':'');
- if(!any){$('futureOutput').innerHTML='';return}
- let h='';
- if(income)h+=row('未來收入',(p.days&&p.daily?num(p.days)+' 天 × '+num(p.daily):'')+(p.extra?(p.days&&p.daily?' ＋ ':'')+num(p.extra)+(p.days&&p.daily?'':'（一次性）'):'')+' ＝ '+num(income)+' 星聲')+row('加上現有星聲',num(p.stars)+' ＋ '+num(income)+' ＝ '+num(p.stars+income)+'，可換 '+num(Math.floor((p.stars+income)/160))+' 抽');
- if(!r.gap)h+=row('保底','現有資源已經足夠，不用再存','good');
- else{
-  const after=Math.max(0,r.gap-income);
-  if(income)h+=after?row('離保底還差',num(Math.ceil(after/160))+' 抽（'+num(after)+' 星聲）','warn'):row('保底','存得滿，還多 '+num(income-r.gap)+' 星聲','good');
-  if(p.daily){const d=Math.ceil(Math.max(0,r.gap-p.extra)/p.daily);h+=row('照這速度存滿保底',d?num(d)+' 天後（'+dayAfter(d)+'）':'一次性收入就夠了')}
-  if(p.days&&after)h+=row('想在 '+num(p.days)+' 天內存滿','每天要存 '+num(Math.ceil(Math.max(0,r.gap-p.extra)/p.days))+' 星聲');
- }
- if(p.mode!=='both'&&income&&r.gap){
-  const c=p.mode==='char',need=c?p.cWant-p.cHave-r.exchange:p.wWant-p.wHave,cap=need*(c?160:80),m={base:.008,soft:66,inc:.04,hard:80},at=x=>Math.min(cap,Math.floor(x/160)+(c?p.ct:p.wt));
-  if(need>0){const a=at(p.stars),b=at(p.stars+income),sim=simulate(m,c?p.cp:p.wp,p.guar,need,b,p.mode);h+=row('抽到目標的機率','現在 '+fmtPct(sim.atLeast(sim.snaps[a],need))+' → 到時 '+fmtPct(sim.atLeast(sim.snaps[b],need)))}
- }
- $('futureOutput').innerHTML=h;
-}
-$('future').addEventListener('click',e=>{
- const b=e.target.closest('[data-days],[data-daily]');if(!b)return;
- const k=b.dataset.days?'days':'daily',v=+b.dataset[k];plan[k]=plan[k]===v?0:v;loadPlan();savePlan();
-});
 function refreshPlan(){
  const p=plan, c=p.mode!=='weap',w=p.mode!=='char';
  $('charFields').hidden=$('cWantLabel').hidden=$('cHaveLabel').hidden=!c;
@@ -1002,18 +973,16 @@ function refreshPlan(){
  $('shopMessage').textContent=reason;
  $('shopImpact').textContent=ex?'換 '+ex+' 鏈後，保底上限少了 '+num(before.char-r.char)+' 抽。'+(before.gap>r.gap?'還要存的星聲少了 '+num(before.gap-r.gap)+'。':'原有抽數已足夠。'):reason;
  $('mobileGap').textContent=(r.short?'保底還差 '+num(r.short)+' 抽 · '+num(r.gap)+' 星聲':r.total?'足夠保底':ex?'換完就能達標':'已達目標')+'　↓';
- showFuture(p,r);
  showHistory();
  const line=(name,need,qty)=>'<div class="flex budgetLine"><span>'+name+'最多需 '+need+' 抽</span><b>還要用星聲換 '+Math.max(0,need-qty)+' 抽</b></div>';
  $('output').innerHTML='<div class="headline">'+(!r.total?(ex?'<b>換完就能達標</b>':'<b>已達目標</b>'):r.short?'還差 <b>'+num(r.short)+'</b> 抽':'<b>足夠保底</b>')+'</div><div class="subline">'+(r.short?'再存 '+num(r.gap)+' 星聲即可確保取得目標':'達標後至少剩下 '+num(p.stars-r.net*160)+' 星聲')+'</div><div class="amount flex"><span>已備妥 <b>'+have+' / '+r.total+' 抽</b></span><b>'+pc+'%</b></div><progress max="100" value="'+pc+'" aria-label="保底資源進度"></progress>'+(c?line('角色',r.char,p.ct):'')+(w?line('武器',r.weap,p.wt):'');
 }
 $('modes').onclick=e=>{if(e.target.dataset.mode){$('planError').textContent='';plan.mode=e.target.dataset.mode;loadPlan();savePlan()}};
-const planOut=p=>{const o={...p};if(!o.extra)delete o.extra;return o};
-function savePlan(){const ok=store.set('plan',planOut(plan));if(ok)$('saved').textContent='已儲存至本機';return ok}
+function savePlan(){const ok=store.set('plan',plan);if(ok)$('saved').textContent='已儲存至本機';return ok}
 $('v-home').oninput=e=>{
  const el=e.target,k=el.id;if(!Object.hasOwn(defaultPlan,k))return;
  if(k==='useChain'&&el.checked&&plan.cWant===1)$('goals').open=true;
- const badField=['stars','cp','wp','ct','wt','days','daily','extra','corals'].map(k=>$(k)).find(x=>!x.validity.valid);if(badField){$('planError').textContent='請填入 0 到 '+badField.max+' 的整數，結果沿用上次有效數字。';return}
+ const badField=['stars','cp','wp','ct','wt','corals'].map(k=>$(k)).find(x=>!x.validity.valid);if(badField){$('planError').textContent='請填入 0 到 '+badField.max+' 的整數，結果沿用上次有效數字。';return}
  $('planError').textContent='';for(const key of Object.keys(defaultPlan))if(key!=='mode')plan[key]=['guar','useChain'].includes(key)?$(key).checked:+$(key).value;refreshPlan();savePlan()
 };
 $('v-home').addEventListener('change',e=>{if(e.target.validity&&!e.target.validity.valid){$('planError').textContent='數值超出範圍，請修正後再試。'}});
@@ -6800,7 +6769,7 @@ function validate(d){
  if(Object.hasOwn(d,'workshop')&&!validWorkshop(d.workshop,d.accts))return false;
  if(Object.hasOwn(d,'drillPrefs')&&!validDrillPrefs(d.drillPrefs))return false;
  const validPlan=p=>shape(p)&&typeof p.mode==='string'&&Object.hasOwn(modes,p.mode)&&typeof p.guar==='boolean'&&
- Object.keys(p).every(k=>Object.hasOwn(defaultPlan,k))&&Object.keys(defaultPlan).every(k=>['mode','guar'].includes(k)||(['days','daily','extra','corals','useChain','usedChain'].includes(k)&&!Object.hasOwn(p,k))||
+ Object.keys(p).every(k=>Object.hasOwn(defaultPlan,k)||['days','daily','extra'].includes(k)&&int(p[k],99999))&&Object.keys(defaultPlan).every(k=>['mode','guar'].includes(k)||(['corals','useChain','usedChain'].includes(k)&&!Object.hasOwn(p,k))||
  (k==='useChain'?typeof p[k]==='boolean':
  int(p[k],+$(k).max||($(k).options.length-1+Number(k.endsWith('Want'))))&&(!k.endsWith('Want')||p[k]>=1)));
  if(d.plan&&!validPlan(d.plan))return false;
