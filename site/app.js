@@ -5708,7 +5708,7 @@ if(officialKeys.size)rotationBook.splice(0,rotationBook.length,...rotationBook.f
 let axes=store.get('axes',{}),axisText=false,axisBase=false,axisFilter='all',cursor=0;
 const stages=['啟動','循環'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的輪切軸':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
+const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
 const cfUrl=g=>'https://www.bilibili.com/video/'+g.cf.id+'/';
 function validAxes(a){
  return a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,x])=>{
@@ -5799,12 +5799,12 @@ function drawing(g,p,icons,selected=-1,span=0,print=false){
 function diagram(g,p,step){
  const rows=p&&g.loop?g.loop:g.first;
  const [n,a,s,k]=rows[cursor];
- return '<div class="axBox"><div class="axMeta"><b>'+stages[+p]+'軸 · '+(g.custom?'自訂':g.easy?'輪切':g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略簡化版')+'</b><span>由左到右看順序，格寬不代表秒數</span></div>'+
+ return '<div class="axBox"><div class="axMeta"><b>'+stages[+p]+'軸 · '+(g.custom?'自訂':g.easy?window.WuEasy.about(g).type:g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略簡化版')+'</b><span>由左到右看順序，格寬不代表秒數</span></div>'+
  '<div class="axScroll" id="axScroll" tabindex="0" aria-label="橫向捲動，點招式看說明">'+drawing(g,p,g.members.map(iconOf),cursor,Math.max(0,Math.min(1000,($('guideShell').clientWidth||0)-58)))+'</div>'+
  (step>=0?'':'<div class="axRead"><button id="axPrev" class="plain" aria-label="上一段" '+(cursor===0?'disabled':'')+'>‹</button><div aria-live="polite"><b>'+(cursor+1)+' / '+rows.length+'　'+n+'</b>　<span>'+esc(k)+'</span><div>'+esc(a)+' <em>'+esc(s)+'</em></div></div><button id="axNext" class="plain" aria-label="'+(cursor===rows.length-1?'進入循環':'下一段')+'">'+(cursor===rows.length-1?'↻':'›')+'</button></div>')+'</div>';
 }
 function axisPanel(g,loop,step){
- const chosen=axisView(g),cf=g.cf,p=+loop,has=!!axes[guideKey(g.members)],guide=chosen.custom?'自訂軸':g.easy?'輪切':g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略練習';
+ const chosen=axisView(g),cf=g.cf,p=+loop,has=!!axes[guideKey(g.members)],guide=chosen.custom?'自訂軸':g.easy?window.WuEasy.about(g).type:g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略練習';
  const url=cf?cfUrl(g):'';
  const check=cf?.partner&&!chosen.custom?'<div class="evidence">Claude 依長風ei 原片的片尾流程圖轉錄</div>':cf&&!chosen.custom?'<div class="evidence"><span>對照'+stages[p]+'畫面</span>'+cf.time.slice(p*cf.time.length/2,(p+1)*cf.time.length/2).map(t=>guideLink(url+'?t='+t,filmTime(t),'stamp')).join('')+'</div>':'';
  const source=cf?'<div class="cfTag"><span>'+['長風ei',cf.model,cf.seconds?cf.seconds+' 秒':'',cf.kind+'軸'].filter(Boolean).join(' · ')+'</span>'+guideLink(url,'▶ 看原片','cfMovie')+'</div>':'';

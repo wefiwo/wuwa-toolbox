@@ -318,3 +318,5 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 @media(max-width:700px){.axPicks{grid-template-columns:minmax(0,1fr);gap:10px}.axPick{padding:13px 16px}.axWhy{margin-bottom:var(--s3);font-size:14.5px}}
 #v-teams #guideBody .axPicks button.axPick[aria-pressed=true]{background:#2a2417!important;color:var(--fg)!important;border:2px solid var(--accent)!important;font-weight:400}#v-teams #guideBody .axPicks button.axPick[aria-pressed=true] em{color:#cfc6b2!important}#v-teams #guideBody .axPicks button.axPick[aria-pressed=true] small{color:#ddd6c6!important}#v-teams #guideBody .axPicks button.axPick[aria-pressed=true] .stars{color:#f0c060!important}#v-teams #guideBody .axPicks button.axPick[aria-pressed=true] .stars i{color:#6b665a!important}#v-teams #guideBody .axPicks button.axPick[aria-pressed=true] b{color:var(--fg)!important}
 .nWay{white-space:nowrap;display:inline-block}.tmCard small .stars{margin-right:2px}.tmCard small .nWay{margin-left:8px}
+
+.axWhy{max-width:900px;line-height:1.75}.axWhy b{color:var(--fg);margin:0 4px 0 0}
