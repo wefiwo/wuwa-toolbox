@@ -460,3 +460,5 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 .drill:not(.typing) .cueSwap.first em{display:block;flex:1 1 100%;font-size:14.5px;font-weight:400}
 @media(pointer:coarse){.drPad .kz{display:none}}@media(max-width:940px){main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:8px!important}}
 @keyframes nudge{0%,100%{transform:none}20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}.twEmpty.nudge{animation:nudge .45s ease;box-shadow:0 0 0 3px var(--accent)}@media(prefers-reduced-motion:reduce){.twEmpty.nudge{animation:none}}
+.twWarn.soft{color:var(--muted);font-size:15px;margin:0 0 8px}
+.dpNote a{white-space:nowrap}

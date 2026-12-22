@@ -238,6 +238,8 @@ function nearHtml(){
  return '<p class="dpNote">你有的角色還差 '+n+' 位才能湊成一隊。這幾隊最接近，可以先練起來。</p><div class="dpList">'+l.map(x=>'<button type="button" class="tmCard dp near" data-dpgo="'+x.m.map(esc).join('|')+'"><span class="tmFaces">'+x.m.map(k=>face(k,50).replace('<img','<img'+(L.has(k)?'':' data-lack="1"'))).join('')+'</span><b>'+x.m.map(esc).join(' / ')+'</b><small><u>還差 '+x.miss.map(esc).join('、')+'</u><span class="dpBy">'+axTag(x.m)+'</span></small></button>').join('')+'</div>'
 }
 // 兩種標籤怎麼看，首頁和副本組隊共用
+// 自動組隊後排不到的樓層，只記在這次瀏覽；勾選有變就不再顯示
+let lack=null;const rosterKey=t=>(t.all?'*':'')+L.roster.filter(L.has).join(),shortOf=(s,t)=>!!lack&&lack.ids.has(s.id)&&lack.k===rosterKey(t)
 const LEG='<p class="twLeg"><span><i class="lo"></i>抗性較低：用這個屬性打比較痛</span><span><i class="hi"></i>抗性較高：用這個屬性打比較不痛</span><span><i class="lk"></i>加強某打法：會這種打法的隊伍傷害更高，自動組隊會幫你挑</span></p>',LEG2=LEG.replace('</p>','<span><i class="tr"></i>疲勞：每位角色一期有 10 點，上場就會扣，扣完要等下一期</span></p>')
 const axTag=m=>{const a=window.WuEasy.about(matching(m));return a.type+'軸 '+window.WuEasy.stars(a.star)}
 const dpName={tower:'深塔',waste:'海墟',matrix:'矩陣'}
@@ -317,7 +319,7 @@ function slotHtml(s,t,u,bs){
  (m?'<button type="button" class="twTeam" data-twpick="'+s.id+'" aria-label="'+esc(s.where)+'，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+
   (t.mode==='matrix'?mxHtml(m,bs):why(m,{...s,mode:t.mode}))+(t.mode==='waste'&&envLive('waste')?tokHtml(m):'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+(clash(m,s)?'<button type="button" class="btn primary twFix" data-twfix="'+s.id+'">換成不會被剋的隊伍</button>':'')+
   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+s.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+s.id+'">換一隊</button>'+'<button type="button" class="plain" data-stuck="'+s.id+'">打不過？</button>'+'<button type="button" class="plain twX" title="清掉這一隊" data-twdel="'+s.id+'" aria-label="清掉 '+esc(s.where)+'">✕</button>'+(m.length===3?window.wuRecTag(m):'')+'</div>'
- :(onlyBad(s,t)?'<p class="twWarn">你有的隊伍在這裡都會被剋，所以先空著。改練'+safeEl(s).map(esc).join('、')+'屬性的主力就能補上。</p>':'')+'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
+ :(onlyBad(s,t)?'<p class="twWarn">你有的隊伍在這裡都會被剋，所以先空著。改練'+safeEl(s).map(esc).join('、')+'屬性的主力就能補上。</p>':shortOf(s,t)?'<p class="twWarn soft">你的角色不夠排到這裡，先空著沒關係。</p>':'')+'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
 }
 // 同一個環境裡連續用同一隊的樓層合併成一張卡，字少很多；按「每層分開調」就拆開
 const numOf=s=>s.t.replace(/\D/g,'')
@@ -418,7 +420,7 @@ box.addEventListener('click',async e=>{
  else if(b.id==='twAuto'){
   const t=plan();if(!t.all&&!L.roster.some(L.has)){const e=document.querySelector('#v-tower .twEmpty');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('nudge');void e.offsetWidth;e.classList.add('nudge');e.querySelector('button').focus({preventScroll:true})}else notify('先到「我的角色」勾你有的角色');return}
   if(b.dataset.full){if(!await ask('清掉目前的隊伍，全部重新組？'))return;for(const s of allSlots(t)){delete t.slots[s.id];delete t.done[s.id]}}
-  const {pick,todo}=autoFill(t);Object.assign(t.slots,pick);put(t)
+  const {pick,todo}=autoFill(t);lack={k:rosterKey(t),ids:new Set(todo.map(s=>s.id).filter(i=>!pick[i]))};Object.assign(t.slots,pick);put(t)
   const k=Object.keys(pick).length;const un=t.mode==='tower'?' 層':' 隊';notify(!k?'剩下的角色湊不出隊伍，可以按「＋ 選隊伍」自己挑':k<todo.length?'組好 '+k+un+'，還有 '+(todo.length-k)+un+'的角色不夠':'全部組好了')
   if(k&&innerWidth<941)setTimeout(()=>{const d=document.querySelector('.twCols [data-twdone]'),card=d&&(d.closest('.twSlot,.twCard,li,article')||d.parentElement.parentElement);if(!card)return;const col=card.closest('.twCol'),el=col&&card.getBoundingClientRect().top-col.getBoundingClientRect().top<330?col:card;scrollTo({top:scrollY+el.getBoundingClientRect().top-66,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},60)  // 手機：直接帶到排好的隊伍
  }
