@@ -412,3 +412,27 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 @media(max-width:600px){.mtTop{padding:12px}.mtTop b{font-size:15.5px}}
 .pnTip{margin:-4px 0 12px;color:var(--muted);font-size:15px}
 .twLeg{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 var(--s2);color:var(--muted);font-size:15px}.twLeg span{display:inline-flex;align-items:center;gap:8px}.twLeg i{width:22px;height:14px;border-radius:4px;background:#2f5a48;border:1.5px solid #2f5a48}.twLeg i.hi{background:none;border-color:#6fae93}
+/* 手機橫放：練習時收掉上下列，左邊看提示、右邊按鍵 */
+@media(orientation:landscape) and (max-height:480px) and (max-width:1000px){
+.seaHero{padding-top:18svh!important}.seaHero .heroCopy h1{font-size:34px!important;margin:0 0 6px!important}.seaHero .heroKick{margin:0 0 4px!important}.seaHero .heroLead{margin:0 0 10px!important}
+body:has(#v-teams[data-state=drill]:not([hidden])) :is(header.dock,body>nav,nav.dock){display:none!important}
+main:has(#v-teams[data-state=drill]:not([hidden])){padding:6px max(10px,env(safe-area-inset-left)) 8px!important}
+#v-teams[data-state=drill],#v-teams[data-state=drill] #guideShell{padding-top:0!important;margin-top:0!important}
+#v-teams[data-state=drill] .drExit{margin:0 0 4px!important}#v-teams[data-state=drill] .drExit .btn{min-height:32px!important;padding:2px 12px!important}
+#v-teams[data-state=drill] .drill{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px!important;align-items:start;align-content:start;padding:8px 12px!important;margin:0!important}
+.drill>*{grid-column:1/-1;margin-block:0!important}
+.drill .drTop{grid-column:1;order:0}.drill .drTop button{min-height:34px!important;font-size:15px!important}
+.drill .drFace{width:36px!important;height:36px!important}.drill .drNow{grid-template-columns:36px minmax(0,1fr)!important;gap:10px!important}.drill .drNow :is(small,em){display:none!important}.drill .drNow h4{font-size:18px!important;margin:0!important}.drill .drNow p{font-size:14px!important;line-height:1.4!important}
+.drill:not(.typing) .drBar{grid-column:2;order:1}.drill:not(.typing) .drNow{order:2}.drill:not(.typing) .drCue{order:3;padding:8px 12px!important}.drill:not(.typing) .cueNow kbd{min-height:46px!important;padding:2px 9px!important;font-size:17px!important}.drill:not(.typing) .drNav{order:4}.drill:not(.typing) .drNext{order:5}.drill:not(.typing) .drMore{order:6}
+.drill:not(.typing) .drNow{grid-column:1}.drill:not(.typing) .drNow.brief{align-items:center}
+.drill .cueSwap{padding:5px 10px!important}.drill .cueSwap kbd{min-width:34px!important;min-height:34px!important;font-size:17px!important}
+.drill .drNav .btn{min-height:42px!important}
+.drill.typing{grid-template-rows:auto auto auto 1fr}
+.drill.typing .drNow{grid-column:1;order:1}.drill.typing .drNow p{display:none}.drill.typing .drCue{grid-column:1;order:2;padding:8px 12px!important}.drill.typing .cueNow kbd{min-height:44px!important;font-size:21px!important}
+.drill.typing .drPad{grid-column:2;grid-row:1/span 4;order:0;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}.drill.typing .drPad button{min-height:64px!important}
+.drill.typing .drMsg{grid-column:1;order:3;font-size:14px!important}.drill.typing .drStats{grid-column:1;order:4}.drill.typing :is(.drAtoms,.drZone){order:6}.drill.typing .drNav{order:7}.drill.typing .drNext{order:8}.drill.typing .drMore{order:9}
+.drill .drLap{display:none!important}
+body nav[aria-label=常用工具]{padding-block:0!important;min-height:0!important}nav[aria-label=常用工具] a.way,nav[aria-label=常用工具] button.way{flex-direction:row!important;justify-content:center!important;gap:7px!important;min-height:44px!important;padding-block:2px!important}
+body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{display:none!important}
+#nextBar{bottom:calc(50px + env(safe-area-inset-bottom))!important;padding:5px 10px!important}#nextBar .btn{min-height:40px!important;padding-block:4px!important}
+}

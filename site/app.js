@@ -6289,7 +6289,7 @@ function drillPrefsSave(p){
 }
 try{drillKeysApply()}catch{}
 function drillBase(t){
- const fixed={居合:['A'],鋸終:['A'],電鋸終結:['A'],補協奏:['A'],打滿協奏:['A'],閃反:['閃','A'],一日花:['E'],龍息:['E'],龍噴:['E'],心眼:['A'],心眼衝:['A'],心眼爭:['A'],'點或長按A':['A|Z'],'A或重擊':['A|Z'],'R或閃':['R|閃'],'E/Q':['E|Q'],'長／短按a2a3':['A|Z'],'普攻·蓄力':['Z'],'跳A滿協奏':['跳','A'],'落地再A':['A'],'再普攻':['A'],'A落地':['A'],'A下落':['A'],'下落攻擊':['A'],'回路·下落攻擊':['A'],'回路下落攻擊':['A'],'跳躍攻擊':['跳','A'],'長按電鋸a2':['Z'],'處決':['F'],'a3展翅':['A']};
+ const fixed={死告:['A'],終結:['A'],感知汲取:['E'],居合:['A'],鋸終:['A'],電鋸終結:['A'],補協奏:['A'],打滿協奏:['A'],閃反:['閃','A'],一日花:['E'],龍息:['E'],龍噴:['E'],心眼:['A'],心眼衝:['A'],心眼爭:['A'],'點或長按A':['A|Z'],'A或重擊':['A|Z'],'R或閃':['R|閃'],'E/Q':['E|Q'],'長／短按a2a3':['A|Z'],'普攻·蓄力':['Z'],'跳A滿協奏':['跳','A'],'落地再A':['A'],'再普攻':['A'],'A落地':['A'],'A下落':['A'],'下落攻擊':['A'],'回路·下落攻擊':['A'],'回路下落攻擊':['A'],'跳躍攻擊':['跳','A'],'長按電鋸a2':['Z'],'處決':['F'],'a3展翅':['A']};
  if(Object.hasOwn(fixed,t))return fixed[t];
  if(/^(\d)[×x](A|強化A)$/.test(t))return Array(+t[0]).fill('A');
  if(t==='跳E'||t==='跳閃')return ['跳',t[1]];
@@ -6316,7 +6316,7 @@ function drillAtoms(keys){
   let t=raw,opt;
   if(/^[^（(].*[（(].*[)）]$/.test(raw)){t=raw.replace(/[（(].*?[)）]/g,'');opt=depth>0}
   else{const open=(raw.match(/[（(]/g)||[]).length,close=(raw.match(/[)）]/g)||[]).length;opt=depth>0||open>0;depth=Math.max(0,depth+open-close);t=raw.replace(/[（()）]/g,'')}
-  if(!t||/^(只接變奏|直接交棒|直接切人|切人|變奏|移動|浮空|輸出|自動A|洞悉|等.+|船錨命中|[／/])$/.test(t))continue;  // 不用按鍵的說明字
+  if(!t||/^(只接變奏|直接交棒|直接切人|切人|變奏|移動|浮空|羽|下劈|輸出|自動A|洞悉|等.+|船錨命中|[／/])$/.test(t))continue;  // 不用按鍵的說明字
   t=t.replace(/^機(?=.)/,'');
   let n=1;const m=t.match(/[×x](\d+)$/);if(m){n=Math.min(99,+m[1]);t=t.slice(0,m.index)}
   const base=drillBase(t),src=raw.replace(/[（()）]/g,'');
