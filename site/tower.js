@@ -23,11 +23,13 @@ const ENV={
   L:{up:['氣動'],down:[],like:{異常效應:1},pick:['卡提希婭','夏空','西格莉卡'],note:'傷害無視敵人 25% 防禦；敵人帶異常效應時，受到的傷害再 +20%。'},
   R:{up:['冷凝'],down:[],like:{共鳴解放:1.2},pick:['珂萊塔','緋雪'],note:'變奏入場後攻擊 +20%（15 秒）；用共鳴技能後，共鳴解放傷害 +30%（5 秒）。'},
   M12:{up:['導電','湮滅'],down:['冷凝','氣動'],like:{同奏:1.5},pick:['心','鎖暝','莉莉'],note:'暴擊傷害 +25%；角色回應同奏後，自己的導電傷害 +30%（20 秒）。'},
-  M34:{up:[],down:[],like:{異常效應:2,普攻:1.5},pick:['愛彌斯','琳奈','秧秧·玄翎'],note:'敵人全屬性抗性 +15%，帶上異常效應就會解除；變奏入場後普攻最終傷害 +50%（20 秒）。'},
+  M34:{up:[],down:[],like:{異常效應:2,諧度偏移:2,普攻:1.5,虛湮:1.5},pick:['愛彌斯','琳奈','秧秧·玄翎'],note:'敵人全屬性抗性 +15%，帶上異常效應或諧度偏移就會解除。敵人受到的傷害最終 +20%，震諧傷害最終 +100%；變奏入場後普攻最終傷害 +50%（20 秒）；附加虛湮的角色最終傷害 +45%（30 秒）。'},
   // 該層敵人本身的屬性（同屬性抗性較高）。只有一個來源，換期時一起更新
   foe:{M2:['冷凝'],M3:['冷凝'],M4:['衍射']},
-  // 本期滿星玩家實際用過的隊伍
-  win:{M2:['心','鎖暝','莉莉'],M3:['愛彌斯','琳奈','莫寧'],M4:['愛彌斯','琳奈','莫寧']}},
+  // 本期 36 印記玩家（アラおじ）各層三星的隊伍與剩餘秒數
+  win:{L4:[['尤諾','鑒心','維里奈',209]],R4:[['珂萊塔','桃祈','卜靈',190]],M1:[['秧秧·玄翎','蕾貝卡','千咲',202]],M2:[['心','鎖暝','莉莉',235]],
+   M3:[['愛彌斯','琳奈','莫寧',190],['緋雪','洛瑟菈','穗穗',154]],
+   M4:[['秧秧·玄翎','蕾貝卡','千咲',209],['緋雪','洛瑟菈','穗穗',192],['愛彌斯','琳奈','莫寧',184],['心','鎖暝','莉莉',181]]}},
  waste:{from:'2026-12-21T04:00:00+08:00',to:'2027-01-18T04:00:00+08:00',
   src:[['アラおじ','https://www.araoji-game.com/entry/wuthering-waves198']],
   W:{up:[],down:['冷凝','湮滅'],pick:[],list:[['第 9 層',['氣動']],['第 10 層',['湮滅']],['第 11 層',['導電']],['第 12 層（無盡湍淵）',['冷凝','湮滅']]]},
@@ -58,7 +60,7 @@ const MODAL=['心','愛彌斯','達妮婭','穗穗'],abn=x=>tags(x).some(k=>/^(�
 const LIKES=['普攻','重擊','共鳴技能','共鳴解放','聲骸技能','異常效應','同奏','諧度偏移']
 // own＝只算主力自己靠異常效應打傷害（矩陣增幅、專怪）；深塔環境只要隊上有人能附加就有效
 const abnLead=(c,m)=>abn(c)||(c==='愛彌斯'&&m.some(abn))
-const traits=(m,own)=>{const c=lead(m),k=kinds(c);if(own?abnLead(c,m):m.some(abn))k.push('異常效應');if(tags(c).includes('同奏'))k.push('同奏');if(m.some(x=>SHIFT.includes(x)))k.push('諧度偏移');return k}
+const traits=(m,own)=>{const c=lead(m),k=kinds(c);if(own?abnLead(c,m):m.some(abn))k.push('異常效應');if(tags(c).includes('同奏'))k.push('同奏');if(m.some(x=>SHIFT.includes(x)))k.push('諧度偏移');if(!own&&tags(c).includes('虛湮'))k.push('虛湮');return k}
 const proofOf=m=>(ENV.waste.proof||[]).find(p=>p.m.every(x=>m.includes(x)))
 // 海墟信物：有實戰紀錄就沿用，否則挑吃得到的金色信物，都吃不到就用低階通用的
 function token(m){
@@ -112,21 +114,21 @@ function fit(m,s,live,bs){
  const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=10-tier(c,'輸出')*1.6
  for(const x of m)if(x!==c)v-=tier(x)*.5
  if(e){if(e.up.includes(CH[c][2]))v+=3;if(e.down.includes(CH[c][2]))v-=4;v+=m.filter(x=>e.pick.includes(x)).length*1.5}
- if(e&&e.like){const k=traits(m);for(const x in e.like)if(k.includes(x))v+=e.like[x]}
+ if(e&&e.like){const k=traits(m),w=e.like,two=k.includes('異常效應')&&k.includes('諧度偏移')&&w.異常效應&&w.諧度偏移;for(const x in w)if(k.includes(x)&&!(two&&x==='諧度偏移'))v+=w[x]} // 兩者解除的是同一個抗性，只算一次
  if(foeOf(s,live).includes(CH[c][2]))v-=3
- if(won(m,s,live))v+=3
+ const w=won(m,s,live);if(w)v+=2+(w-150)/60
  if(live&&s.mode==='waste')v+=token(m).v+(proofOf(m)?2:0)
  if(bs)v+=bossFit(m,bs)
  if(L.hasVideo(m))v+=.4;if(recOf(m))v+=.4
  return v
 }
-const won=(m,s,live)=>{const w=live&&s.mode&&obj(ENV[s.mode].win)[s.id];return !!w&&w.every(x=>m.includes(x))}
+const won=(m,s,live)=>{const w=live&&s.mode&&(obj(ENV[s.mode].win)[s.id]||[]).find(w=>w.slice(0,3).every(x=>m.includes(x)));return w?w[3]:0}
 const foeOf=(s,live)=>live&&s.mode&&obj(ENV[s.mode].foe)[s.id]||[]
 // 每一格的理由：主力是誰、屬性合不合、攻略站有沒有推薦
 function why(m,s){
  const live=envLive(s.mode),c=lead(m),x=CH[c][2],e=live&&s.env?ENV[s.mode][s.env]:null,g=[],b=[],t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
  if(e){if(e.up.includes(x))g.push(x+'在這裡抗性較低');const k=m.filter(y=>e.pick.includes(y));if(k.length)g.push('攻略站推薦'+k.map(esc).join('、'));const w=e.like?traits(m).filter(y=>e.like[y]):[];if(w.length)g.push('環境加強'+w.join('、'));if(e.down.includes(x))b.push(x+'在這裡抗性較高')}
- if(won(m,s,live))g.push('有玩家本期用這隊滿星')
+ const w3=won(m,s,live);if(w3)g.push('有玩家本期用這隊三星，剩 '+Math.floor(w3/60)+' 分 '+w3%60+' 秒')
  if(foeOf(s,live).includes(x))b.push('這層敵人是'+x+'屬性')
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
  return '<p class="twWhy">主力 '+esc(c)+(t?'（'+t[1]+'）':'')+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
