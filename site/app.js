@@ -415,7 +415,7 @@ function renderAcctBar() {
   $('t-adel').disabled = Object.keys(accts.list).length < 2;
 }
 const ZH2EN = Object.fromEntries(Object.values(WEAPONS).flat().map(([en, zh]) => [zh, en]));
-const newIcons={'安娜':'img/c/Anna.png','露希爾':'img/c/Lucielle.png','莉莉':'img/c/Lily.png','安魂':'img/w/Lullaby.png'};
+const newIcons={'安娜':'img/c/Anna.png','露希爾':'img/c/Lucielle.png','莉莉':'img/c/Lily.png','安魂':'img/w/Lullaby.png','舊齒':'img/w/21010114.webp','喵嗚':'img/w/21030086.webp','魘欲':'img/w/21050126.webp'};
 const previewNames=new Set(['舊齒','喵嗚','魘欲']);
 const previewIcon=n=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112"><rect rx="24" width="112" height="112" fill="#293955"/><text x="56" y="65" font-size="45" fill="#ffda98" text-anchor="middle">'+n[0]+'</text><text x="56" y="94" fill="#bedcff" font-size="18" text-anchor="middle">4.0</text></svg>');
 const iconOf = n => Object.hasOwn(newIcons,n)?newIcons[n]:previewNames.has(n)?previewIcon(n): Object.hasOwn(HEAD,n) ? `img/c/h${HEAD[n]}.webp` : WID[ZH2EN[n]] ? `img/w/${WID[ZH2EN[n]]}.webp` : '';

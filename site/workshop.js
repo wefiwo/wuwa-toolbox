@@ -2,7 +2,7 @@
 'use strict'
 const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代',scan:'截圖健檢'},TIP={bag:'勾你有的，或只勾你沒有的角色。組隊建議和副本自動排隊都會照這份名單。',match:'依你這個帳號的角色、鏈數和專武排出優先順序，也能看抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。',scan:'上傳截圖，看聲骸詞條和面板達標沒有。圖片只在本機辨識。'}
 const sv='https://mc.appfeng.com/',link=(p,t)=>guideLink(sv+p,t),entries=Object.entries,own=(o,k)=>!!o&&Object.hasOwn(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},clamp=(n,max=99999999)=>Math.max(0,Math.min(max,+n||0)),head=(n,sz=43)=>iconOf(n)?`<img width="${sz}" height="${sz}" src="${iconOf(n)}" loading="lazy" alt="">`:'',option=(arr,v)=>arr.map((x,i)=>{let [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`}).join(''),select=(id,l,arr,v)=>`<label>${l}<select id="${id}">${option(arr,v)}</select></label>`,btn=(k,v,t,cl='')=>`<button class="lx-btn ${cl}" data-${k}="${esc(v)}">${t}</button>`,tab=(k,t=T[k])=>btn('lab',k,t,k===page?'hot':''),chips=(list)=>list.map(x=>`<span class="lx-tag">${esc(x)}</span>`).join(''),empty=t=>`<p class="lx-empty">${t}</p>`
-let brush=null,page='bag',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',take=18,lastTeam=[],fromTeam=false
+let brush=null,brushW=false,page='bag',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',take=18,lastTeam=[],fromTeam=false
 const fields=['owned','arms','panels','items','track','levels','picked','eq','echoes','flags']
 function data(){
  const db=store.get('workshop',{});const raw=validWorkshop(db,accts)?obj(db?.[accts.cur]):{};p={...raw};for(const key of fields)p[key]=obj(p[key]);who=accts.cur
@@ -98,6 +98,8 @@ function armCard(c,bare){
  const body=(a.length?`<ol class="wpList">${a.map(armTile).join('')}</ol>`:'')+(!O[c]?`<p class="lx-line">攻略站還沒有${esc(c)}的替代武器資料，出來後再補。</p>`:'')+(say?`<p class="wpSay">${say}</p>`:'')
  return bare?body:`<div class="lx-card wpCard"><div class="lx-row">${head(c)}<h2>${esc(c)}</h2><small>${CH[c][2]} · ${type}</small>${btn('build',c,'看配裝 →')}</div>${body}</div>`
 }
+// 專武開關：圖片亮＝有。角色庫的兩種模式共用
+const sigBtn=x=>{const w=signOf(x);if(!w)return '<span class="sigNone">沒有專屬武器</span>';const k=has(x)&&hasSign(x);return `<button type="button" class="sigBtn${k?' on':''}" data-sig="${x}" aria-pressed="${k}" aria-label="${x}的專武 ${esc(w)}，${k?'有':'沒有'}" title="${esc(w)}">${head(iconOf(w)?w:{'林間的詠歎調':'林間的詠嘆調','萬物持存的註釋':'萬物持存的注釋'}[w]||w,38)||'<i>武器</i>'}<span>${esc(w)}</span>${k?'<b aria-hidden="true">✓</b>':''}</button>`}
 const armSrc=()=>`<small>首選與替代順序取自${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}；標 ※ 的四星取自 ${guideLink('https://www.prydwen.gg/wuthering-waves/','Prydwen')} 武器榜，以精煉 5 計。</small>`
 let armQ='',armMine=false,armOne=''
 function armCards(){
@@ -159,8 +161,8 @@ function bagMode(){
  const k=lack(),no=roster.filter(x=>!has(x)).length,yes=roster.length-no,paint=brush!==null,on=paint?'chain':k?'lack':'own'
  const four=roster.filter(x=>has(x)&&H[x]?.rar==='4★'),cnt=Array.from({length:7},(_,i)=>[i,roster.filter(x=>chain(x)===i).length]).filter(x=>x[1])
  return `<div class="bagMode"><div class="seg" role="group" aria-label="勾選方式">${[['own','勾我有的'],['lack','勾我沒有的'],['chain','鏈數・專武']].map(([v,t])=>`<button type="button" data-bagmode="${v}" aria-pressed="${on===v}">${t}</button>`).join('')}</div>${paint?(four.some(x=>chain(x)<6)?btn('bagfour','1','四星全部設 6 鏈'):''):k?(no?btn('bagall','1','全部當作我有'):''):(yes?btn('bagnone','1','全部取消勾選'):'')}</div>
- ${paint?`<div class="bagBrush"><span>點頭像設成</span><div class="seg" role="group" aria-label="要設定的鏈數或專武">${[0,1,2,3,4,5,6].map(i=>`<button type="button" data-brush="${i}" aria-pressed="${i===brush}">${i}<i> 鏈</i></button>`).join('')}<button type="button" data-brush="w" aria-pressed="${brush==='w'}">專武</button></div></div>
- <p class="lx-line">${brush==='w'?'點頭像標記有專武，再點一次取消。灰字的角色沒有專屬武器。':'先選鏈數，再連續點頭像。點錯了再點一次就回到 0 鏈。'}${brush==='w'?'目前 '+roster.filter(x=>has(x)&&hasSign(x)).length+' 位有專武。':yes?'目前：'+cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'。':'點到的角色會一併算成你有。'}</p>`:`<p class="lx-line">${k?`勾了 ${no} 位沒有的，其餘 <b>${yes} 位都當作你有</b>。之後新出的角色會先算沒有。`:`已勾 ${yes} 位。角色多的話，改用「勾我沒有的」比較快。`}鏈數和專武用「鏈數・專武」連續點比較快。想知道哪一鏈值得抽，看「角色配裝」。</p>`}`
+ ${paint?`<div class="bagBrush"><span>點頭像設成</span><div class="seg" role="group" aria-label="要設定的鏈數">${[0,1,2,3,4,5,6].map(i=>`<button type="button" data-brush="${i}" aria-pressed="${i===brush}">${i}<i> 鏈</i></button>`).join('')}</div><button type="button" class="brushW" data-brushw="1" aria-pressed="${brushW}">${brushW?'✓ ':'＋ '}專武</button></div>
+ <p class="lx-line">點一下頭像就設成 <b>${brush} 鏈${brushW?'＋專武':''}</b>，再點一次還原。${brushW?'':'有專武的先按「＋ 專武」，鏈數和專武會一起設好。'}也可以直接點武器圖，單獨開關。${yes?'目前：'+cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'，'+roster.filter(x=>has(x)&&hasSign(x)).length+' 位有專武。':''}</p>`:`<p class="lx-line">${k?`勾了 ${no} 位沒有的，其餘 <b>${yes} 位都當作你有</b>。之後新出的角色會先算沒有。`:`已勾 ${yes} 位。角色多的話，改用「勾我沒有的」比較快。`}有專武就點亮角色旁的武器圖；要一次設很多位，用「鏈數・專武」連續點。想知道哪一鏈值得抽，看「角色配裝」。</p>`}`
 }
 function bag(){
  return `<div class="lx-row">${select('lx-bag','顯示',['全部','已持有','未持有','武器','社群排行'],bagType)}<label>搜尋<input id="lx-bq" value="${esc(bagFilter)}" placeholder="名字、武器類型或屬性"></label>${tab('match','看能組的隊伍')}</div>
@@ -170,8 +172,8 @@ function bag(){
 function bagItems(){
  const arms=bagType==='武器',rank=bagType==='社群排行',filter=x=>x.toLowerCase().includes(bagFilter.toLowerCase().trim())
  const list=(arms?weps:roster).filter(x=>filter(arms?x+W[x].type:CH[x].join(' '))&&(bagType==='已持有'?has(x):bagType==='未持有'?!has(x):true))
- const paint=!arms&&!rank&&brush!==null,inv=!arms&&lack(),tile=x=>{let on=arms?owned(x):has(x),mark=inv?!on:on;if(paint&&brush==='w'){const w=signOf(x),k=on&&hasSign(x);return `<div class="lx-unit paint ${!on?'none':k?'on':''}"><button data-own="${x}"${w?'':' disabled'} aria-pressed="${k}" aria-label="${x}，${w?(k?'有':'沒有')+'專武 '+esc(w):'沒有專屬武器'}">${head(x,49)}<span>${x}</span><em>${w?(k?'✓ ':'')+esc(w):'—'}</em></button></div>`}if(paint)return `<div class="lx-unit paint ${!on?'none':chain(x)===brush?'on':''}"><button data-own="${x}" aria-label="${x}，${on?chain(x)+' 鏈':'沒有'}">${head(x,49)}<span>${x}</span><em>${on?chain(x)+' 鏈'+(hasSign(x)?'・專武':''):'沒有'}</em></button></div>`;return `<div class="lx-unit ${inv?(on?'':'lack'):on?'on':''}"><button aria-pressed="${mark}" data-${arms?'arm':'own'}="${x}"${inv?` aria-label="${x}，${on?'有':'沒有'}"`:''}>${head(x,49)}<span>${mark?(inv?'✕ ':'✓ '):''}${x}</span></button>
- ${arms?'':on?`<select aria-label="${x}的共鳴鏈" data-chain="${x}">${option(Array.from({length:7},(_,k)=>[k,k+' 鏈'+(hasSign(x)?'・專武':'')]),chain(x))}</select>`:btn('build',x,'怎麼配 →')}</div>`}
+ const paint=!arms&&!rank&&brush!==null,inv=!arms&&lack(),tile=x=>{let on=arms?owned(x):has(x),mark=inv?!on:on;if(paint)return `<div class="lx-unit paint ${!on?'none':chain(x)===brush&&(!brushW||!signOf(x)||hasSign(x))?'on':''}"><button data-own="${x}" aria-label="${x}，${on?chain(x)+' 鏈'+(hasSign(x)?'，有專武':''):'沒有'}">${head(x,49)}<span>${x}</span><em>${on?chain(x)+' 鏈':'沒有'}</em></button>${sigBtn(x)}</div>`;return `<div class="lx-unit ${inv?(on?'':'lack'):on?'on':''}"><button aria-pressed="${mark}" data-${arms?'arm':'own'}="${x}"${inv?` aria-label="${x}，${on?'有':'沒有'}"`:''}>${head(x,49)}<span>${mark?(inv?'✕ ':'✓ '):''}${x}</span></button>
+ ${arms?'':on?`<select aria-label="${x}的共鳴鏈" data-chain="${x}">${option(Array.from({length:7},(_,k)=>[k,k+' 鏈']),chain(x))}</select>${sigBtn(x)}`:btn('build',x,'怎麼配 →')}</div>`}
  if(rank)return `<small>${link('tierList/value','鳴潮助手社群排行')} · Prydwen 參考，依泛用性、投入與定位分組。</small>`+['輸出','混合','輔助'].map(r=>'<h2>'+r+'</h2>'+[...new Set(Object.values(D.tier).flat().map(t=>t[1]))].sort().map(l=>{let ns=list.filter(x=>D.tier[x]?.some(t=>t[0]===r&&t[1]===l));return ns.length?`<div class="lx-line"><b>${l}</b> ${ns.map(x=>btn('build',x,x,has(x)?'hot':'')).join(' ')}</div>`:''}).join('')).join('')
  return list.length?'<div class="lx-bag">'+list.map(tile).join('')+'</div>':empty('沒有符合的項目。')
 }
@@ -343,8 +345,10 @@ document.addEventListener('click',e=>{
  if(d.acct){$('data').showModal();$('t-acct').focus()}
  else if(d.lab){if(d.lab==='scan')scanMode=b.textContent.includes('面板')?'stats':'echo';if($('directory').open)$('directory').close();if(d.lab==='arms')armOne='';if(d.mf){mf=d.mf;needle='';take=18}fromTeam=location.hash==='#teams';go(d.lab)}
  else if(d.build){n=d.build;slot=0;fromTeam=location.hash==='#teams';go('build')}
- else if(d.own&&brush!==null&&b.closest('#lx-bags')){const x=d.own;if(brush==='w'){const w=signOf(x);if(!has(x)){p.owned[x]=clamp(p.eq[x],6);p.arms[w]=true}else p.arms[w]=!owned(w)}else p.owned[x]=chain(x)===brush?0:brush;save();render();root.querySelector('#lx-bags [data-own="'+CSS.escape(x)+'"]')?.focus({preventScroll:true})}
- else if(d.brush){brush=d.brush==='w'?'w':+d.brush;render();root.querySelector('[data-brush="'+brush+'"]')?.focus({preventScroll:true})}
+ else if(d.own&&brush!==null&&b.closest('#lx-bags')){const x=d.own;const w=brushW&&signOf(x),same=chain(x)===brush&&(!w||owned(w));p.owned[x]=same?0:brush;if(w)p.arms[w]=!same;save();render();root.querySelector('#lx-bags [data-own="'+CSS.escape(x)+'"]')?.focus({preventScroll:true})}
+ else if(d.sig){const x=d.sig,w=signOf(x);if(!has(x)){p.owned[x]=clamp(p.eq[x],6);p.arms[w]=true}else p.arms[w]=!owned(w);save();render();root.querySelector('#lx-bags [data-sig="'+CSS.escape(x)+'"]')?.focus({preventScroll:true})}
+ else if(d.brushw){brushW=!brushW;render();root.querySelector('[data-brushw]')?.focus({preventScroll:true})}
+ else if(d.brush){brush=+d.brush;render();root.querySelector('[data-brush="'+brush+'"]')?.focus({preventScroll:true})}
  else if(d.bagfour){for(const x of roster)if(has(x)&&H[x]?.rar==='4★')p.owned[x]=6;save();render();notify('你有的四星都設成 6 鏈了')}
  else if(d.own){const x=d.own;if(has(x)){p.eq[x]=chain(x);delete p.owned[x]}else p.owned[x]=clamp(p.eq[x],6);save();render()}
  else if(d.bagmode==='chain'){brush=1;if(bagType==='未持有')bagType='全部';render()}
