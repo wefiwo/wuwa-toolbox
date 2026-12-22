@@ -47,7 +47,6 @@ FIVE.add("Nightmare's Desire"); FIVE.add('Meow');
 const TERMS = [
   ['系統', [['Resonator','共鳴者'],['Echo','聲骸'],['Sonata Effect','合鳴效果'],['Resonance Chain','共鳴鏈'],['Forte Circuit','共鳴迴路'],['Resonance Skill','共鳴技能'],['Resonance Liberation','共鳴解放'],['Intro Skill','變奏技能'],['Outro Skill','延奏技能'],['Inherent Skill','固有技能'],['Concerto Energy','協奏能量'],['Resonance Energy','共鳴能量'],['Basic Attack','普攻'],['Heavy Attack','重擊'],['Dodge Counter','閃避反擊'],['Plunging Attack','下落攻擊'],['Main Stat','主詞條'],['Substat','副詞條'],['Tacet Field','無音區'],['Waveplate','結晶波片'],['Tower of Adversity','逆境深塔'],['Whimpering Wastes','冥歌海墟']]],
   ['數值', [['ATK','攻擊'],['HP','生命'],['DEF','防禦'],['Crit. Rate','暴擊'],['Crit. DMG','暴擊傷害'],['Energy Regen','共鳴效率'],['DMG Bonus','傷害加成'],['DMG Amplification','傷害加深'],['Healing Bonus','治療效果加成'],['STA','耐力']]],
-  ['抽卡', [['Convene','喚取'],['Astrite','星聲'],['Lunite','月相'],['Lustrous Tide','喚聲渦紋'],['Radiant Tide','浮金波紋'],['Forging Tide','鑄潮波紋'],['Pity','保底']]],
   ['屬性', Object.entries({ Glacio:'冷凝', Fusion:'熱熔', Electro:'導電', Aero:'氣動', Spectro:'衍射', Havoc:'湮滅' })],
   ['武器類型', Object.entries({ Sword:'迅刀', Broadblade:'長刃', Pistols:'佩槍', Gauntlets:'臂鎧', Rectifier:'音感儀' })],
 ];
@@ -66,12 +65,6 @@ const SUBS = [
   ['攻擊', [30,40,50,60], ''],
   ['生命', [320,360,390,430,470,510,540,580], ''],
   ['防禦', [40,50,60,70], ''],
-];
-const LINKS = [
-  ['slyraf.com','英文 · 法文','節奏榜、角色攻略、DPR 計算、配隊、聲骸分析','https://slyraf.com/en/wuthering-waves/'],
-  ['nanoka.cc','簡體中文','遊戲資料庫：角色、武器、聲骸、怪物、成就、道具','https://ww.nanoka.cc/'],
-  ['鳴潮官方網站','官方','公告、版本資訊、下載','https://wutheringwaves.kurogames.com/zh-tw/'],
-  ['巴哈姆特鳴潮哈啦板','繁體中文','台灣玩家討論、心得、攻略','https://forum.gamer.com.tw/A.php?bsn=74934'],
 ];
 
 // ================= 共用 =================
@@ -117,7 +110,6 @@ const store={
 
 
 
-const fmtPct = p => p >= 1-1e-12 ? '100%' : p >= .995 ? '>99%' : p <= 0 ? '0%' : p < 0.0001 ? '<0.01%' : (p * 100).toFixed(p < 0.01 ? 2 : p < 0.1 ? 1 : 0) + '%';
 const elVar = el => `var(${EL[el] || '--line'})`;
 function toggleChips(boxId, items, set, onChange, colorOf) {
   const box = $(boxId);
@@ -126,7 +118,7 @@ function toggleChips(boxId, items, set, onChange, colorOf) {
 }
 
 // ================= 路由 =================
-const VIEWS = ['home','workshop','characters','weapons','gacha','tracker','echo-odds','teams','tierlist','topup','packs','terms','links'];
+const VIEWS = ['home','teams','tower','workshop','characters','tierlist','terms'];
 function route() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   VIEWS.forEach(n => { $('v-' + n).hidden = n !== v; });
@@ -179,231 +171,9 @@ $('c-grid').addEventListener('click', e => {
   team.slots[i]=b.dataset.add;if(!store.set('teamDraft',team))return notify('草稿尚未保存，請先備份');b.textContent='已加入 ✓';notify('已加入 '+b.dataset.add+'，到「配隊工具」看打法');
 });
 
-// ================= 武器 =================
-const wType = new Set();
-function renderWeaps() {
-  const q = $('wq').value.trim().toLowerCase();
-  const list = Object.entries(WEAPONS).flatMap(([t, arr]) => arr.map(([en, zh]) => [en, zh, t]))
-    .filter(([en, zh, t]) => (!q || zh.includes(q) || en.toLowerCase().includes(q)) && (!wType.size || wType.has(t)) && (!$('w-five').checked || FIVE.has(en)));
-  $('w-count').textContent = `共 ${list.length} 把武器`;
-  $('w-grid').innerHTML = list.length ? list.map(([en, zh, t]) =>
-    `<div class="card pic"${FIVE.has(en) ? ' style="--el:var(--accent)"' : ''}><img class="wicon${FIVE.has(en) ? ' r5' : ''}" src="${iconOf(zh)}" alt="" loading="lazy"><div><button class="zh lx-link" data-weapon="${esc(zh)}" title="查看武器及突破材料">${esc(zh)}</button><div class="en">${esc(en)}</div><div class="meta"><span>${t}</span>${FIVE.has(en) ? '<span style="color:var(--accent)">★★★★★</span>' : ''}</div></div></div>`
-  ).join('') : '<p class="empty">找不到這把武器。</p>';
-}
-toggleChips('w-type', WP, wType, renderWeaps);
-$('wq').addEventListener('input', renderWeaps);
-$('w-five').addEventListener('change', renderWeaps);
-
-// ================= 抽卡計算 =================
-// ponytail: 精確動態規劃；最多算到 目標份數 × 硬保底 × 2 抽
-let gPool = 'char';
-function rate(n, m) { if (n >= m.hard) return 1; return Math.min(1, m.base + (n >= m.soft ? m.inc * (n - m.soft + 1) : 0)); }
-function simulate(m, pity, guar, cap, steps, pool) {
-  const H = m.hard, G = pool === 'char' ? 2 : 1, idx = (c, g, k) => (k * G + g) * H + c;
-  let cur = new Float64Array(H * G * (cap + 1));
-  cur[idx(Math.min(pity, H - 1), pool === 'char' && guar ? 1 : 0, 0)] = 1;
-  const snaps = [cur];
-  for (let s = 1; s <= steps; s++) {
-    const nxt = new Float64Array(cur.length);
-    for (let k = 0; k <= cap; k++) for (let g = 0; g < G; g++) for (let c = 0; c < H; c++) {
-      const pr = cur[idx(c, g, k)]; if (!pr) continue;
-      if (k === cap) { nxt[idx(0, 0, cap)] += pr; continue; }
-      const p = rate(c + 1, m);
-      if (c + 1 < H) nxt[idx(c + 1, g, k)] += pr * (1 - p);
-      if (pool === 'weap' || g === 1) nxt[idx(0, 0, k + 1)] += pr * p;
-      else { nxt[idx(0, 0, k + 1)] += pr * p / 2; nxt[idx(0, 1, k)] += pr * p / 2; }
-    }
-    cur = nxt; snaps.push(cur);
-  }
-  const atLeast = (snap, j) => { let s = 0; for (let k = j; k <= cap; k++) for (let g = 0; g < G; g++) for (let c = 0; c < H; c++) s += snap[idx(c, g, k)]; return s; };
-  return { snaps, atLeast };
-}
-function setPool(p) {
-  gPool=p;const w=p==='weap';
-  $('g-astrite').value=plan.stars;$('g-tides').value=w?plan.wt:plan.ct;$('g-pity').value=w?plan.wp:plan.cp;
-  $('g-guar').checked=plan.guar;$('g-own').value=plan.cHave;
-  if(whatIf[p])for(const [k,v] of Object.entries(whatIf[p])){if(k!=='g-target'){if(k==='g-guar')$(k).checked=v;else $(k).value=v}}
-  [['g-char', 'char'], ['g-weap', 'weap'], ['g-cor', 'coral']].forEach(([id, k]) => $(id).setAttribute('aria-pressed', p === k));
-  $('g-guar-f').hidden = p === 'weap'; $('g-coral-f').hidden = p === 'weap';
-  ['g-target-f', 'g-own-f', 'g-cstrat-f', 'g-used-f'].forEach(id => { $(id).hidden = p === 'coral' || (p === 'weap' && id !== 'g-target-f'); });
-  $('g-goal-f').hidden = p !== 'coral'; coralFields();
-  $('g-tides-l').textContent = p === 'weap' ? '武器抽（鑄潮波紋）' : '角色抽（浮金波紋）';
-  if (p !== 'coral') {
-    const sel = $('g-target'), prev = +sel.value || 1, max = p === 'char' ? 7 : 5;
-    sel.innerHTML = Array.from({ length: max }, (_, i) => `<option value="${i + 1}">${p === 'char' ? `共鳴鏈 ${i}（${i + 1} 隻）` : `精煉 ${i + 1}（${i + 1} 把）`}</option>`).join('');
-    sel.value=whatIf[p]?.['g-target']??(w?plan.wWant:plan.cWant);
-  }
-  calcGacha();
-}
-// ---- 角色庫存（決定重複角色給多少餘波珊瑚） ----
-const FOUR = ['丹瑾', '秧秧', '莫特斐', '燈燈', '釉瑚', '白芷', '秋水', '卜靈', '熾霞', '散華', '桃祈', '淵武'];
-const STD_LIST = ['鑒心', '凌陽', '卡卡羅', '安可', '維里奈'];
-const invFull = () => ({ four: Object.fromEntries(FOUR.map(n => [n, 6])), std: Object.fromEntries(STD_LIST.map(n => [n, 6])), up: ['丹瑾', '秧秧', '莫特斐'] });
-const invNew = () => ({ four: Object.fromEntries(FOUR.map((n, i) => [n, i < 4 ? 1 : i < 8 ? 0 : -1])), std: Object.fromEntries(STD_LIST.map((n, i) => [n, i < 2 ? 0 : -1])), up: ['丹瑾', '秧秧', '莫特斐'] });
-let inv = store.get('inv', null); if (!inv || !inv.four || !inv.std || !Array.isArray(inv.up)) inv = invFull();
-const chainSel = (grp, n) => `<select data-g="${grp}" data-n="${n}" aria-label="${n} 共鳴鏈">${[-1, 0, 1, 2, 3, 4, 5, 6].map(c => `<option value="${c}"${(inv[grp][n] ?? -1) === c ? ' selected' : ''}>${c < 0 ? '無' : c + ' 鏈'}</option>`).join('')}</select>`;
-const invItem = (grp, n) => { const ic = iconOf(n); return `<div class="it">${ic ? `<img src="${ic}" alt="">` : ''}<span>${esc(n)}</span>${grp === 'four' ? `<button type="button" class="up" data-up="${n}" aria-pressed="${inv.up.includes(n)}">UP</button>` : ''}${chainSel(grp, n)}</div>`; };
-function renderInv() {
-  $('inv-four').innerHTML = FOUR.map(n => invItem('four', n)).join('');
-  $('inv-std').innerHTML = STD_LIST.map(n => invItem('std', n)).join('');
-}
-function saveInv() { store.set('inv', inv); renderInv(); calcGacha(); }
-$('g-inv-box').addEventListener('change', e => { const s = e.target.closest('select[data-g]'); if (!s) return; inv[s.dataset.g][s.dataset.n] = +s.value; saveInv(); });
-$('g-inv-box').addEventListener('click', e => {
-  const b = e.target.closest('[data-up]'); if (!b) return;
-  const n = b.dataset.up; inv.up = inv.up.includes(n) ? inv.up.filter(x => x !== n) : [...inv.up, n].slice(-3); saveInv();
-});
-$('inv-full').onclick = () => { inv = invFull(); saveInv(); };
-$('inv-new').onclick = () => { inv = invNew(); saveInv(); };
-const nowUp=(now=Date.now())=>poolPhases.find(p=>!p.collab&&now>=Date.parse(p.from)&&now<=Date.parse(p.to))?.four.filter(n=>FOUR.includes(n))||[];
-$('inv-up').onclick=()=>{const u=nowUp();if(!u.length)return notify('目前沒有收錄到進行中的卡池');inv.up=u;saveInv();notify('四星 UP 已換成 '+u.join('、'))};
-
-// ---- 模擬（10000 次） ----
-// 四星：基礎 6%、10 抽保底；一半是當期 UP 四星角色，另一半在其他四星角色和四星武器間各半；沒抽到 UP 時，下一個四星必為 UP
-// 餘波珊瑚（依鳴潮數據實驗室整理）：五星角色每隻 15（滿鏈後 40），歪到常駐另加 30；四星角色 3（滿鏈後 8）、四星武器 3
-// 用法：抽到本體後 360 換 1 鏈（每隻限定最多 2 次），或 8 換 1 抽（無上限）
-function simCoral(m, o) {
-  let seed=173;const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);const R = 10000, reach = new Float64Array(o.steps + 1), dist = new Float64Array(8);
-  const up = inv.up.filter(n => FOUR.includes(n)), off = FOUR.filter(n => !up.includes(n));
-  const four0 = FOUR.map(n => inv.four[n] ?? -1), std0 = STD_LIST.map(n => inv.std[n] ?? -1);
-  const upI = up.map(n => FOUR.indexOf(n)), offI = off.map(n => FOUR.indexOf(n));
-  const pick = a => a[Math.floor(rnd() * a.length)];
-  const gain = (arr, i, small, big) => { const c = arr[i]; arr[i] = Math.min(6, c + 1); return c >= 6 ? big : small; };
-  let coralSum = 0, boughtSum = 0, freeSum = 0;
-  for (let r = 0; r < R; r++) {
-    let c5 = o.pity, c4 = 0, g4 = false, g = o.guar, have = o.own, used = o.used, coral = o.coral, at = -1, free = 0, credit = 0, spent = 0, snap = null;
-    const four = four0.slice(), std = std0.slice();
-    const done = () => o.goal ? coral >= o.goal : have >= o.target;
-    const spend = () => {
-      while (o.mode === 'chain' && have >= 1 && have < 7 && have < o.target && used < 2 && coral >= 360) { coral -= 360; have++; used++; }
-      if (o.mode === 'pull') while (coral >= 8) { coral -= 8; free++; credit++; }
-    };
-    const rec = paid => { if (paid <= o.pulls) snap = [have, used, coral, free]; if (at < 0 && done()) at = Math.max(0,paid); };
-    spend(); rec(0);
-    for (let n = 1; n<=10000; n++) {
-      if (credit) credit--; // 先用換來的抽數，用完才算付出一抽
-      else if (++spent > o.steps || (at >= 0 && spent > o.pulls)) break;
-      c5++; c4++;
-      if (rnd() < rate(c5, m)) {
-        c5 = 0; c4 = 0;
-        if (g || rnd() < .5) { g = false; coral += have >= 7 ? 40 : 15; if (have < 7) have++; }
-        else { g = true; coral += 30 + gain(std, Math.floor(rnd() * std.length), 15, 40); }
-      } else if (c4 >= 10 || rnd() < .06) {
-        c4 = 0;
-        if (upI.length && (g4 || rnd() < .5)) { g4 = false; coral += gain(four, pick(upI), 3, 8); }
-        else { g4 = true; if (!offI.length || rnd() < .5) coral += 3; /* 四星武器 */ else coral += gain(four, pick(offI), 3, 8); }
-      }
-      spend(); rec(spent);
-    }
-    if (at >= 0) reach[at]++;
-    dist[snap[0]]++; boughtSum += snap[1] - o.used; coralSum += snap[2]; freeSum += snap[3];
-  }
-  const curve = []; let acc = 0; for (let n = 0; n <= o.steps; n++) { acc += reach[n]; curve.push(acc / R); }
-  const atLeast = j => { let s = 0; for (let k = j; k < 8; k++) s += dist[k]; return s / R; };
-  return { curve, atLeast, bought: boughtSum / R, coral: coralSum / R, free: freeSum / R };
-}
-const NT_PER_PULL = 3290 / 50.5;
-const nt = v => 'NT$' + Math.round(v).toLocaleString();
-let whatIf={},timer;
-// 沒用珊瑚時，不顯示用不到的珊瑚欄位
-function coralFields(){
- const off=gPool==='char'&&$('g-cstrat').value==='off';
- $('g-coral').closest('.field').hidden=$('g-inv-box').hidden=off;$('g-used-f').hidden=gPool!=='char'||$('g-cstrat').value!=='chain';
-}
-$('g-cstrat').addEventListener('change',coralFields);
-function calcGacha(){
- const err=$('g-error'),bad=[...$('g-form').querySelectorAll('input[type=number]')].some(x=>!x.closest('[hidden]')&&(x.value===''||!x.validity.valid));
- const over=(+$('g-astrite').value/160|0)+ +$('g-tides').value>2000;
- const excessive=gPool==='char'&&$('g-cstrat').value==='pull'&&+$('g-coral').value>4000;
- const exchange=gPool==='char'&&$('g-cstrat').value==='pull'&&['base','inc','soft','hard'].some((k,i)=>+$('g-'+k).value!==[.8,4,66,80][i]);
- const invalid=excessive||bad||over||exchange||+$('g-pity').value>=+$('g-hard').value;
- err.textContent=excessive?'全部換抽數最多試算 4,000 個彩珊瑚，請調低數量。':exchange?'全部換抽數請使用預設機率參數（0.8%、66、4%、80）。':bad?'請檢查欄位的數字、範圍及步進。':over?'進階試算上限為 2,000 抽，請縮小預算。':invalid?'墊抽數須低於硬保底。':'';
- $('g-form').nextElementSibling.hidden=invalid;if(invalid)return;
-  const m = { base: (+$('g-base').value || 0.8) / 100, soft: +$('g-soft').value || 66, inc: (+$('g-inc').value || 0) / 100, hard: Math.max(2, +$('g-hard').value || 80) };
-  const pulls = Math.max(0, Math.floor((+$('g-astrite').value || 0) / 160) + (+$('g-tides').value || 0));
-  const pity = Math.max(0, Math.min(m.hard - 1, +$('g-pity').value || 0));
-  const target = +$('g-target').value || 1, maxC = gPool === 'weap' ? 5 : 7;
-  const coral = Math.max(0, +$('g-coral').value || 0), goal = Math.max(1, +$('g-goal').value || 360);
-  const base = { pity, guar: $('g-guar').checked, coral, pulls };
-  let curve, atNow = null, extra = '';
-  if (gPool === 'coral') {
-    curve = simCoral(m, { ...base, own: 0, used: 0, mode: 'off', target: 99, goal, steps: Math.max(pulls, Math.ceil(goal * 1.6) + 160) }).curve;
-    const lo=curve.findIndex(v=>v>=.1),hi=curve.findIndex(v=>v>=.9);
-    extra=lo>=0&&hi>=0?`這是估計值，八成的人會落在 ${lo}～${hi} 抽。`:'';
-  } else if(gPool==='weap'||$('g-cstrat').value==='off'||(target===1&&$('g-cstrat').value==='chain')){
-    const own=gPool==='weap'?plan.wHave:+$('g-own').value;
-    const sim=simulate(m,pity,base.guar,maxC,Math.max(pulls,maxC*m.hard*2),gPool);
-    curve=sim.snaps.map(s=>target<=own?1:sim.atLeast(s,target-own));
-    atNow=j=>j<=own?1:sim.atLeast(sim.snaps[pulls],j-own);
-    extra=own?'已扣掉你現有的 '+own+' '+(gPool==='weap'?'把':'隻')+'。':'';
-  } else {
-    const mc = simCoral(m, { ...base, own: +$('g-own').value, used: +$('g-used').value, mode: $('g-cstrat').value, target, goal: 0, steps: Math.max(pulls, maxC * m.hard * 2) });
-    curve = mc.curve; atNow = mc.atLeast;
-    extra = mc.free ? `${pulls} 抽之外，餘波珊瑚平均再換到 ${mc.free.toFixed(1)} 抽。` : mc.bought ? `抽完 ${pulls} 抽，平均靠餘波珊瑚多換 ${mc.bought.toFixed(2)} 鏈，剩約 ${Math.round(mc.coral)} 珊瑚。` : `抽完 ${pulls} 抽平均累積約 ${Math.round(mc.coral)} 餘波珊瑚。`;
-
-
-
-
-  }
-  if(gPool==='coral'||gPool==='char'&&$('g-cstrat').value!=='off')extra+=store.get('inv',null)===null?'你還沒設定角色庫存，現在先當成四星和常駐五星都滿鏈，帳號較新的人要抽更多；請到「目前角色庫存」改成你的。':'依你設定的角色庫存計算。';
-  const p = curve[pulls], last = curve.length - 1;
-  const firstAt = q => { const i = curve.findIndex(v => v >= q - 1e-12); return i < 0 ? null : i; };
-  const mAll = firstAt(.5), mSucc = p > 0 ? firstAt(p / 2) : null, n90 = firstAt(.9);
-  const ext = mAll == null ? null : Math.max(0, mAll - pulls);
-  $('g-p').textContent = fmtPct(p); $('g-n').textContent = pulls + ' 抽';
-  $('g-msucc').textContent = mSucc == null ? '—' : mSucc + ' 抽';
-  $('g-mall').textContent = mAll == null ? `>${last} 抽` : mAll + ' 抽';
-  $('g-extra').textContent = ext == null ? '—' : ext + ' 抽';
-  $('g-money').textContent = ext == null ? '—' : nt(ext * NT_PER_PULL);
-  $('g-90').textContent = n90 == null ? '—' : n90 + ' 抽';
-  const what = gPool === 'coral' ? `攢到 ${goal} 餘波珊瑚` : `拿到 ${target} ${gPool === 'char' ? '隻' : '把'}`;
-  $('g-verdict').textContent = (p >= .9 ? `依模型估計，${pulls} 抽大概率能${what}。` : p >= .5 ? `一半以上的機會${what}，但不保證。想要 90% 把握需要 ${n90 ?? '—'} 抽。`
-    : `機會偏低。要有一半把握${what}需要 ${mAll ?? '—'} 抽，還差 ${ext ?? '—'} 抽（約 ${ext == null ? '—' : nt(ext * NT_PER_PULL)}）。`) + (extra ? '　' + extra : '');
-  if(gPool!=='coral'&&target<=(gPool==='weap'?plan.wHave:+$('g-own').value))$('g-verdict').textContent='目前持有量已達標，無需追加抽取。';
-  drawCurve(curve, pulls, m.hard);
-  $('g-dist').hidden = !atNow;
-  if (atNow) $('g-dist').innerHTML = Array.from({ length: maxC }, (_, i) => {
-    const v = atNow(i + 1);
-    return `<div class="bar"><span>${gPool === 'char' ? '共鳴鏈 ' + i : '精煉 ' + (i + 1)}</span><div class="track"><div class="fill${i + 1 === target ? ' hit' : ''}" style="width:${(v * 100).toFixed(1)}%"></div></div><span class="pct">${fmtPct(v)}</span></div>`;
-  }).join('');
-  renderDistTable(curve, pulls);
-}
-function renderDistTable(curve, pulls) {
-  const last = curve.length - 1, at = n => curve[Math.max(0, Math.min(n, last))], prev = n => n <= 0 ? 0 : at(n - 1);
-  let lo = curve.findIndex(v => v > .0005); if (lo < 0) { $('g-tbl').innerHTML = `<tr><td colspan="5" class="empty">${last} 抽內都達不到。</td></tr>`; return; }
-  let hi = curve.findIndex(v => v >= .995); if (hi < 0) hi = last;
-  const w = hi - lo <= 20 ? 1 : Math.ceil((hi - lo) / 15 / 10) * 10;
-  lo = Math.floor(lo / w) * w;
-  const rows = []; for (let a = lo; a <= hi; a += w) { const b = a + w - 1; rows.push([a, b, at(b) - prev(a), a <= pulls ? Math.max(0, at(Math.min(b, pulls)) - prev(a)) : 0]); }
-  const top = Math.max(...rows.map(r => r[2])) || 1;
-  $('g-tbl').innerHTML = rows.map(([a, b, share, ok]) => {
-    const cost = b <= pulls ? '免補' : `${nt(Math.max(0, a - pulls) * NT_PER_PULL)} ~ ${nt((b - pulls) * NT_PER_PULL)}`;
-    return `<tr><td class="mono">${w === 1 ? a : `${a} ~ ${b}`}</td><td class="num">${cost}</td><td><div class="split"><i style="width:${ok / top * 100}%;background:var(--good)"></i><i style="width:${(share - ok) / top * 100}%;background:var(--accent)"></i></div></td><td class="num">${fmtPct(share)}</td><td class="num">${fmtPct(at(b))}</td></tr>`;
-  }).join('');
-}
-function drawCurve(curve, pulls, hard) {
-  const W = 600, H = 200, L = 40, R = 12, T = 12, B = 28;
-  const done = curve.findIndex(v => v >= .999);
-  const maxX = Math.min(curve.length - 1, Math.max(pulls, done < 0 ? curve.length - 1 : done + 10, hard));
-  const xs = x => L + x / maxX * (W - L - R), ys = y => T + (1 - y) * (H - T - B);
-  let path = ''; for (let i = 0; i <= maxX; i++) path += (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(curve[i]).toFixed(1);
-  const grid = [0, .5, 1].map(y => `<line x1="${L}" x2="${W - R}" y1="${ys(y)}" y2="${ys(y)}" stroke="var(--line)"/><text x="${L - 6}" y="${ys(y) + 4}" text-anchor="end">${y * 100}%</text>`).join('');
-  const step = maxX > 600 ? 200 : maxX > 300 ? 100 : 50;
-  let ticks = ''; for (let x = 0; x <= maxX; x += step) ticks += `<text x="${xs(x)}" y="${H - 8}" text-anchor="middle">${x}</text>`;
-  const px = Math.min(pulls, maxX), pv = curve[px];
-  $('g-chart').innerHTML = grid + ticks +
-    `<path d="${path} L${xs(maxX)} ${ys(0)} L${xs(0)} ${ys(0)} Z" fill="var(--tide)" opacity=".12"/><path d="${path}" fill="none" stroke="var(--tide)" stroke-width="2"/>` +
-    `<line x1="${xs(px)}" x2="${xs(px)}" y1="${T}" y2="${H - B}" stroke="var(--accent)" stroke-dasharray="4 3"/><circle cx="${xs(px)}" cy="${ys(pv)}" r="5" fill="var(--accent)"/>` +
-    `<text x="${Math.min(xs(px) + 8, W - 90)}" y="${Math.max(ys(pv) - 8, 22)}" style="fill:var(--fg)">你的 ${pulls} 抽</text>`;
-}
-$('g-char').onclick = () => setPool('char'); $('g-weap').onclick = () => setPool('weap'); $('g-cor').onclick = () => setPool('coral');
-$('g-form').addEventListener('input', e => { if(e.target.closest('[data-g]'))return;
- const fields=['g-astrite','g-tides','g-pity','g-guar','g-own','g-target'];whatIf[gPool]=Object.fromEntries(fields.map(k=>[k,k==='g-guar'?$(k).checked:$(k).value]));
- clearTimeout(timer);timer=setTimeout(calcGacha,180); }); $('g-form').addEventListener('submit', e => e.preventDefault());
-
-// ================= 抽卡紀錄 =================
+// ================= 遊戲帳號（規劃、角色庫、材料分開存） =================
+// 抽卡紀錄功能於 v3.14 移除；以前存的紀錄仍留在 accts.pools，不讀取也不清除，備份照樣帶著走。
 const POOLS = { 1: '角色活動', 2: '武器活動', 3: '角色常駐', 4: '武器常駐', 5: '新手', 6: '新手自選', 7: '感恩自選', 8: '角色新旅', 9: '武器新旅', 10: '角色聯動', 11: '武器聯動', 12: '角色憶旅', 13: '武器憶旅' };
-const STD5 = new Set(['鑒心', '凌陽', '卡卡羅', '安可', '維里奈']); // 常駐 5★ 角色：在角色活動池抽到代表歪了
 
 
 
@@ -428,57 +198,10 @@ if (!accts || typeof accts.list !== 'object' || !Object.keys(accts.list).length)
 if (!accts.list[accts.cur]) accts.cur = Object.keys(accts.list)[0];
 let gacha = accts.list[accts.cur];
 const newKey = () => { let i = 1; while (accts.list['a' + i]) i++; return 'a' + i; };
-function undemo() { gacha = { name: gacha.name === '範例' ? '帳號 1' : gacha.name, uid: '', pools: {} }; }
-function summary(a) {
-  let fives = [], pulls = 0, wins = 0, ff = 0;
-  for (const k of Object.keys(a.pools || {})) { const r = analyse(a.pools[k] || [], k); fives = fives.concat(r.fives); pulls += r.total; wins += r.wins; ff += r.ff; }
-  const L = luck(fives);
-  return { luck: L ? L.v : null, n5: fives.length, avg: fives.length ? fives.reduce((x, f) => x + f.pity, 0) / fives.length : null, win: ff ? wins / ff : null, pulls };
-}
-const pctTxt = v => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
-function rankRows(rows, cols) { // rows 已依運氣排序；第一名標最歐、最後一名標最非
-  const ranked = rows.filter(r => r.luck != null), n = ranked.length;
-  return rows.map((r, i) => {
-    const tag = r.luck == null ? '' : n > 1 && i === 0 ? ' <span class="pill rk-best">最歐</span>' : n > 1 && i === n - 1 ? ' <span class="pill rk-worst">最非</span>' : '';
-    return `<tr><td class="num">${r.luck == null ? '—' : i + 1}</td>${cols(r, tag)}<td class="num"><b class="${tag.includes('best') ? 'rk-best' : tag.includes('worst') ? 'rk-worst' : ''}">${pctTxt(r.luck)}</b></td><td class="num">${r.n5}</td><td class="num">${r.avg == null ? '—' : r.avg.toFixed(1)}</td><td class="num">${pctTxt(r.win)}</td>${r.pulls != null ? `<td class="num">${r.pulls}</td>` : ''}</tr>`;
-  }).join('');
-}
-const byLuck = (a, b) => (b.luck ?? -1) - (a.luck ?? -1);
-function renderCompare() {
-  $('accountComparison').hidden=Object.keys(accts.list).length<2;
-  const rows = Object.entries(accts.list).filter(([, a]) => !a.demo).map(([k, a]) => ({ k, name: a.name, ...summary(a) })).sort(byLuck);
-  $('t-cmp').innerHTML = rows.length ? rankRows(rows, (r, tag) => `<td>${esc(r.name)}${r.k === accts.cur ? ' <span class="hint">（目前）</span>' : ''}${tag}</td>`) : '<tr><td colspan="7" class="empty">匯入至少一個帳號的紀錄後就能比較。</td></tr>';
-}
 function renderAcctBar() {
   $('t-acct').innerHTML = Object.entries(accts.list).map(([k, a]) => `<option value="${k}"${k === accts.cur ? ' selected' : ''}>${esc(a.name)}${a.uid ? `（${esc(a.uid)}）` : ''}</option>`).join('');
-  $('profile').innerHTML=$('t-acct').innerHTML;
-  $('profile').hidden=Object.keys(accts.list).length<2;
   if (document.activeElement !== $('t-aname')) $('t-aname').value = gacha.name || '';
   $('t-adel').disabled = Object.keys(accts.list).length < 2;
-}
-let tPool = '1';
-
-function analyse(list, pool) {
-  let c = 0, n4 = 0, lost = false, wins = 0, ff = 0; const fives = [];
-  for (const r of list) {
-    c++; if (r.q === 4) n4++;
-    if (r.q === 5) {
-      let res = 'na';
-      if (pool === '1') { if (lost && !STD5.has(r.n)) { res = 'guar'; lost = false; } else if (STD5.has(r.n)) { res = 'lose'; lost = true; ff++; } else { res = 'win'; wins++; ff++; } }
-      fives.push({ n: r.n, pity: c, t: r.t, res }); c = 0;
-    }
-  }
-  return { total: list.length, fives, n4, pity: c, wins, ff, guarNext: lost };
-}
-// 單次出金所需抽數的分佈（官方 0.8%、80 抽保底＋社群估算軟保底）
-const SINGLE = (() => { const m = { base: .008, soft: 66, inc: .04, hard: 80 }; const f = [0]; let s = 1; for (let n = 1; n <= 80; n++) { const p = rate(n, m); f[n] = s * p; s *= 1 - p; } return f; })();
-function luck(fives) { // 回傳：出金比你慢的玩家比例
-  const k = Math.min(fives.length, 80); if (!k) return null;
-  const used = fives.slice(-k), total = used.reduce((s, f) => s + f.pity, 0);
-  let dist = new Float64Array([1]);
-  for (let i = 0; i < k; i++) { const nd = new Float64Array(dist.length + 80); for (let s = 0; s < dist.length; s++) { const p = dist[s]; if (p) for (let n = 1; n <= 80; n++) nd[s + n] += p * SINGLE[n]; } dist = nd; }
-  let above = 0, eq = 0; dist.forEach((p, s) => { if (s > total) above += p; else if (s === total) eq += p; });
-  return { v: above + eq / 2, k, total };
 }
 const ZH2EN = Object.fromEntries(Object.values(WEAPONS).flat().map(([en, zh]) => [zh, en]));
 const newIcons={'安娜':'img/c/Anna.png','露希爾':'img/c/Lucielle.png','莉莉':'img/c/Lily.png','安魂':'img/w/Lullaby.png'};
@@ -486,45 +209,13 @@ const previewNames=new Set(['舊齒','喵嗚','魘欲']);
 const previewIcon=n=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112"><rect rx="24" width="112" height="112" fill="#293955"/><text x="56" y="65" font-size="45" fill="#ffda98" text-anchor="middle">'+n[0]+'</text><text x="56" y="94" fill="#bedcff" font-size="18" text-anchor="middle">4.0</text></svg>');
 const iconOf = n => Object.hasOwn(newIcons,n)?newIcons[n]:previewNames.has(n)?previewIcon(n): Object.hasOwn(HEAD,n) ? `img/c/h${HEAD[n]}.webp` : WID[ZH2EN[n]] ? `img/w/${WID[ZH2EN[n]]}.webp` : '';
 
-let undoPull=null;
-function renderTracker() {
-  if(+tPool>4&&!gacha.pools[tPool]?.length)tPool='1';
-  if(+tPool<=4){$('t-pool').value=tPool;syncPoolOptions()}
-  $('t-form').hidden=+tPool>4;$('t-poolname').textContent=+tPool>4?'這個卡池只能用匯入的方式記錄':'記到「'+(POOLS[tPool]?.zh||POOLS[tPool]?.name||POOLS[tPool]||'')+'」，要換卡池請按上面的分頁';
-  $('pullMsg').textContent='';
-  $('undoPull').hidden=!canUndo();
-  $('addPity').hidden=!['1','2'].includes(tPool);
-  $('remaining').textContent='已墊 '+analyse(gacha.pools[tPool]||[],tPool).pity+' / 80';
-  renderAcctBar(); renderCompare();
-  const pools = gacha.pools || {};
-  const keys = Object.keys(POOLS).filter(k => k <= 4 || (pools[k] || []).length);
-  $('t-tabs').innerHTML = keys.map(k => `<button type="button" data-pool="${k}" aria-pressed="${k === tPool}">${POOLS[k]} <span class="hint">${(pools[k] || []).length}</span></button>`).join('');
-  const a = analyse(pools[tPool] || [], tPool);
-  const sum = a.fives.reduce((s, f) => s + f.pity, 0);
-  const avg = a.fives.length ? (sum / a.fives.length).toFixed(1) : '—';
-  $('t-demo').hidden = !gacha.demo;
-  $('t-stats').innerHTML = [
-    ['總抽數', a.total], ['5★', a.fives.length], ['4★', a.n4], ['目前已墊', a.pity + ' 抽'], ['平均出金', avg],
-    ...(tPool === '1' ? [['小保底勝率', a.ff ? Math.round(a.wins / a.ff * 100) + '%' : '—'], ['下一個 5★', a.guarNext ? '大保底' : '小保底']] : []),
-    ['等於星聲', (a.total * 160).toLocaleString()],
-  ].map(([k, v]) => `<div class="stat"><span>${k}</span><b>${v}</b></div>`).join('');
-  $('t-pitybar').style.width = Math.min(100, a.pity / 80 * 100) + '%';
-  const L = luck(a.fives);
-  $('t-luck').textContent=L?'出金速度大約贏過 '+Math.round(L.v*100)+'% 的人（最近 '+L.k+' 次五星，依機率模型估計，不是全服排名）':'記下第一筆五星後，這裡會顯示出金速度。';$('applyHistory').disabled=!['1','2'].includes(tPool)||!a.total;
-  $('t-five').innerHTML = a.fives.length ? [...a.fives].reverse().map(f => {
-    const col = f.pity < 50 ? 'var(--good)' : f.pity < 70 ? 'var(--warn)' : 'var(--bad)', ic = iconOf(f.n);
-    const tag = f.res === 'lose' ? ' <span class="pill" style="color:var(--bad)">歪</span>' : f.res === 'guar' ? ' <span class="pill" style="color:var(--muted)">大保底</span>' : f.res === 'win' ? ' <span class="pill" style="color:var(--good)">沒歪</span>' : '';
-    return `<div class="five">${ic ? `<img src="${ic}" alt="" loading="lazy">` : '<span></span>'}<div class="nm">${esc(f.n)}${tag}<div class="hint mono">${esc(f.t || '')}</div></div><div class="pbar"><div style="width:${f.pity / 80 * 100}%;background:${col}"></div></div><b class="mono" style="color:${col};text-align:right">${f.pity}</b></div>`;
-  }).join('') : '<p class="empty">這個卡池還沒有 5★ 紀錄。</p>';
-  $('t-json').value = gacha.demo ? '' : JSON.stringify(gacha);
-}
 function saveGacha() {
  if(snapshot.workshop) snapshot.workshop=Object.fromEntries(Object.entries(snapshot.workshop).filter(([k])=>Object.hasOwn(accts.list,k)))
  queueMicrotask(()=>window.wuChanged?.());
  accts.list[accts.cur]=gacha;switchPlan();
- const ok=store.set('accts',accts);historyCache=null;renderTracker();
+ const ok=store.set('accts',accts);renderAcctBar();
  const ws=store.get('workshop',null);if(ok&&ws&&typeof ws==='object'&&Object.keys(ws).some(k=>!Object.hasOwn(accts.list,k)))store.set('workshop',Object.fromEntries(Object.entries(ws).filter(([k])=>Object.hasOwn(accts.list,k))));
- if(!ok)$('pullMsg').textContent='變更暫存於此頁，尚未寫入本機。請先備份。';
+ if(!ok)notify('變更暫存於此頁，尚未寫入本機。請先備份。');
  return ok;
 }
 $('t-acct').onchange=()=>{accts.cur=$('t-acct').value;gacha=accts.list[accts.cur];saveGacha()};
@@ -546,49 +237,6 @@ $('t-adel').onclick = () => {
 
 
 
-$('t-tabs').onclick = e => { const b = e.target.closest('[data-pool]'); if (b) { tPool = b.dataset.pool; renderTracker(); } };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function syncPoolOptions(){
- const k=$('t-pool').value;
- const list=k==='1'||k==='3'?CHARS.map(c=>c[0]).filter(n=>!FOUR.includes(n)&&!n.startsWith('漂泊者')&&(k==='1'||STD5.has(n))):Object.keys(ZH2EN).filter(n=>FIVE.has(ZH2EN[n]));
- $('t-names').innerHTML=list.map(n=>'<option value="'+esc(n)+'">').join('');
- $('t-name').placeholder='例如：'+list[0];
-}
-$('t-pool').onchange=()=>{tPool=$('t-pool').value;$('t-name').value='';renderTracker()};
-$('t-date').value = new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('t-form').oninput=()=>{$('t-msg').textContent=''};
-$('t-form').addEventListener('invalid',()=>{$('t-msg').textContent='請填寫五星名稱及 1 到 80 的整數。'},true);
-$('t-form').addEventListener('submit', e => {
-  e.preventDefault();
-  const n = $('t-name').value.trim().replace('秧秧・玄翎','秧秧·玄翎').replace('陸・赫斯','陸·赫斯'), at = Math.round(+$('t-at').value), k = $('t-pool').value;
-  if (!n) { $('t-name').focus(); return; } if (!(at >= 1 && at <= 80)) { $('t-at').focus(); return; }
-  const char=k==='1'||k==='3';
-  if(char?((k==='3'&&!STD5.has(n))||!Object.hasOwn(CH,n)||FOUR.includes(n)||n.startsWith('漂泊者')):(!Object.hasOwn(ZH2EN,n)||!FIVE.has(ZH2EN[n]))){$('t-msg').textContent='請選擇圖鑑收錄的對應卡池五星名稱。';return}
-  const list = gacha.pools[k] = gacha.pools[k] || [];
-  const cur = analyse(list, k).pity; // 這個卡池已經墊的抽數也算在內
-  if (at <= cur) { $('t-msg').textContent = `這個卡池目前已經墊了 ${cur} 抽，第 ${at} 抽出金對不上。請確認抽數。`; return; }
-  if(list.length+at-cur>50000){$('t-msg').textContent='單池上限 50,000 筆。';return}remember(k,list);for (let i = cur + 1; i < at; i++) list.push({ n: '（手動）', q: 3, t: '', k: '' });
-  list.push({ n, q: 5, t: $('t-date').value, k: Object.hasOwn(CH,n) ? '角色' : '武器' });
-  tPool=k;
-  if(saveGacha()){$('t-name').value='';$('t-msg').textContent='已新增 '+n+'，第 '+at+' 抽。';}
-  else $('t-msg').textContent='尚未保存，請先備份此頁。';
-});
 const copyText = (text, ta, msgEl) => {
   const fallback = () => { ta.hidden = false; ta.closest('details') && (ta.closest('details').open = true); ta.select(); msgEl.textContent = '請按 Ctrl+C 複製選取的文字。'; };
   if (!navigator.clipboard) return fallback();
@@ -596,133 +244,8 @@ const copyText = (text, ta, msgEl) => {
 };
 
 
-$('t-copy').onclick = () => copyText($('t-json').value, $('t-json'), $('t-msg'));
-let clearArmed = false;
-$('t-clear').onclick = () => {
-  if (clearArmed!==accts.cur) { clearArmed = accts.cur; $('t-clear').textContent = '再按一次確認清空'; setTimeout(() => { clearArmed = false; $('t-clear').textContent = '清空這個帳號'; }, 4000); return; }
-  gacha = { name: gacha.name, uid: gacha.uid || '', pools: {} }; clearArmed = false; $('t-clear').textContent = '清空這個帳號'; $('t-msg').textContent=saveGacha()?'已清空。':'變更尚未保存。';
-};
-
-// ================= 聲骸評分 =================
-// Game8 音骸スコア：暴擊×2 ＋ 暴擊傷害 ＋ 重視屬性%
-const echo = store.get('echo', [['暴擊', 8.1], ['暴擊傷害', 16.2], ['攻擊%', 9.4], ['攻擊', 40], ['共鳴效率', 9.2]]);
-const weightOf = n => n === '暴擊' ? 2 : n === '暴擊傷害' || n === $('e-focus').value ? 1 : 0;
-function renderEchoRows() {
-  $('e-rows').innerHTML = echo.map(([n, v], i) => {
-    const s = SUBS.find(x => x[0] === n) || SUBS[0];
-    return `<div class="subrow"><select data-i="${i}" data-k="n" aria-label="第 ${i + 1} 條副詞條">${SUBS.map(([sn]) => `<option ${sn!==n&&echo.some(x=>x[0]===sn)?"disabled":""} ${sn === n ? 'selected' : ''}>${sn}</option>`).join('')}</select>
-      <select data-i="${i}" data-k="v" aria-label="第 ${i + 1} 條數值">${s[1].map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${x}${s[2]}</option>`).join('')}</select>
-      <span class="mono hint" id="e-pt${i}"></span></div>`;
-  }).join('');
-}
-function scoreEcho() {
-  let score = 0, nv = 0, cr = 0, cd = 0;
-  echo.forEach(([n, v], i) => {
-    const pt = weightOf(n) * v; if (pt) nv++;
-    score += pt; if (n === '暴擊') cr += v; if (n === '暴擊傷害') cd += v;
-    $('e-pt' + i).textContent = pt ? '+' + pt.toFixed(1) : '0';
-  });
-  score=Math.round(score*10)/10;const g = score >= 48 ? 'SS' : score >= 42 ? 'S' : score >= 36 ? 'A' : score >= 28 ? 'B' : score >= 20 ? 'C' : 'D';
-  $('e-grade').textContent = g; $('e-grade').style.color = { SS: 'var(--accent)', S: 'var(--accent)', A: 'var(--good)', B: 'var(--tide)', C: 'var(--muted)', D: 'var(--bad)' }[g];
-  $('e-score').textContent = score.toFixed(1); $('e-cv').textContent = (cr * 2 + cd).toFixed(1); $('e-nvalid').textContent = nv + ' / 5';
-  $('e-meter').style.width = Math.min(100, score / 48 * 100) + '%';
-  store.set('echo', echo);
-}
-$('e-focus').onchange=()=>{store.set('focus',$('e-focus').value);markScore();scoreEcho()};function markScore(){store.set('scored',true);$('example').hidden=true}
-$('e-rows').onchange = e => {
-  const t = e.target, i = +t.dataset.i;
-  if (t.dataset.k === 'n') { const s = SUBS.find(x => x[0] === t.value); echo[i] = [t.value, s[1][Math.floor(s[1].length / 2)]]; renderEchoRows(); }
-  else echo[i][1] = +t.value;
-  markScore();scoreEcho();
-};
-
-// ================= 聲骸機率 =================
-// 韓國官方公布的數值檔位機率（%），順序對應 SUBS 的數值
-const TIER = {
-  flatA: [6.7961, 52.4272, 37.8641, 2.9126], flatD: [14.5631, 44.6602, 32.0388, 8.7379],
-  crit: [23.3333, 23.3333, 23.3333, 8, 8, 8, 3, 3], std: [6.7961, 7.767, 20.3883, 24.2718, 17.4757, 14.5631, 5.8252, 2.9126],
-};
-const tierP = n => (n === '攻擊' ? TIER.flatA : n === '防禦' ? TIER.flatD : n === '暴擊' || n === '暴擊傷害' ? TIER.crit : TIER.std).map(x => x / 100);
+// ================= 聲骸副詞條 =================
 const subOf = n => SUBS.find(x => x[0] === n);
-const pAtLeast = (n, v) => { const s = subOf(n), p = tierP(n); return s[1].reduce((a, x, i) => a + (x >= v - 1e-9 ? p[i] : 0), 0); };
-const C = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; };
-const valOpts = (n, sel) => { const s = subOf(n); return s[1].map(x => `<option value="${x}" ${x === sel ? 'selected' : ''}>${x}${s[2]}（${fmtPct(pAtLeast(n, x))}）</option>`).join(''); };
-const expTxt = p => p > 0 ? (1 / p < 10 ? (1 / p).toFixed(1) : Math.round(1 / p).toLocaleString()) : '—';
-
-let oSel = store.get('oSel', null);
-if (!oSel || typeof oSel !== 'object') oSel = { 暴擊: 6.3, 暴擊傷害: 12.6 };
-function renderOddsRows() {
-  $('o-rows').innerHTML = SUBS.map(([n, vals]) => {
-    const on = n in oSel, v = on ? oSel[n] : vals[0];
-    return `<tr${on ? ' class="sel"' : ''}><td><label class="check"><input type="checkbox" data-n="${n}" ${on ? 'checked' : ''}> ${n}</label></td><td><select data-v="${n}" aria-label="${n} 最低數值" ${on ? '' : 'disabled'}>${valOpts(n, v)}</select></td><td class="num">${on ? fmtPct(pAtLeast(n, v)) : '<span class="hint">—</span>'}</td></tr>`;
-  }).join('');
-}
-function calcA() {
-  const D = Object.keys(oSel), d = D.length, q = D.map(n => pAtLeast(n, oSel[n]));
-  const maxM = Math.min(5, d), sel = $('o-min'), prev = +sel.value || Math.min(2, maxM);
-  sel.innerHTML = maxM ? Array.from({ length: maxM }, (_, i) => `<option value="${i + 1}">${i + 1} 條</option>`).join('') : '<option value="0">先勾選詞條</option>';
-  sel.value = Math.min(prev, maxM) || 0;
-  const m = +sel.value, N = Math.max(1, Math.round(+$('o-n').value || 10)), total = C(13, 5);
-  const dist = new Array(6).fill(0); // 剛好命中 j 條
-  for (let mask = 0; mask < (1 << d); mask++) { // 列舉想要的詞條中有哪些被開出來
-    const idx = []; for (let i = 0; i < d; i++) if (mask >> i & 1) idx.push(i);
-    if (idx.length > 5) continue;
-    const ps = C(13 - d, 5 - idx.length) / total; if (!ps) continue;
-    let h = [1]; for (const i of idx) { const nh = new Array(h.length + 1).fill(0); h.forEach((p, j) => { nh[j] += p * (1 - q[i]); nh[j + 1] += p * q[i]; }); h = nh; }
-    h.forEach((p, j) => { dist[j] += ps * p; });
-  }
-  const P = d ? dist.slice(m).reduce((a, b) => a + b, 0) : 0;
-  $('o-p').textContent = d ? fmtPct(P) : '–';
-  $('o-exp').textContent = d ? expTxt(P) + ' 個' : '—';
-  $('o-nl').textContent = `練 ${N} 個至少中一個`;
-  $('o-nn').textContent = d ? fmtPct(1 - Math.pow(1 - P, N)) : '—';
-  $('o-dist').innerHTML = Array.from({ length: maxM + 1 }, (_, j) =>
-    `<div class="bar"><span>剛好 ${j} 條</span><div class="track"><div class="fill${d && j >= m ? ' hit' : ''}" style="width:${(dist[j] * 100).toFixed(2)}%"></div></div><span class="pct">${fmtPct(dist[j])}</span></div>`).join('');
-  store.set('oSel', oSel);
-}
-function calcB() {
-  const F = $('o-focus').value, R = [['暴擊', 2], ['暴擊傷害', 1], [F, 1]], total = C(13, 5);
-  const score = new Map(); // 分數×10 → 機率
-  for (let mask = 0; mask < 8; mask++) {
-    const inc = R.filter((_, i) => mask >> i & 1);
-    let dist = new Map([[0, C(10, 5 - inc.length) / total]]);
-    for (const [n, w] of inc) {
-      const vals = subOf(n)[1], p = tierP(n), nd = new Map();
-      dist.forEach((pp, sc) => vals.forEach((v, i) => { const k = sc + Math.round(w * v * 10); nd.set(k, (nd.get(k) || 0) + pp * p[i]); }));
-      dist = nd;
-    }
-    dist.forEach((p, k) => score.set(k, (score.get(k) || 0) + p));
-  }
-  const ge = t => { let a = 0; score.forEach((p, k) => { if (k >= t * 10) a += p; }); return a; };
-  $('o-grades').innerHTML = [['SS', 48], ['S', 42], ['A', 36], ['B', 28], ['C', 20]].map(([g, t]) => {
-    const p = ge(t); return `<tr><td><b>${g}</b></td><td class="num">${t} 分以上</td><td class="num">${fmtPct(p)}</td><td class="num">${expTxt(p)} 個</td></tr>`;
-  }).join('');
-}
-function calcC() {
-  const n = +$('o-lock').value, name = $('o-cn').value, v = +$('o-cv').value;
-  const pv = pAtLeast(name, v), P = pv / (13 - n);
-  $('o-cp').textContent = fmtPct(P); $('o-cexp').textContent = expTxt(P) + ' 次';
-  $('o-cf').textContent = `P = 1 ÷ (13 − ${n}) × ${fmtPct(pv)} = ${(P * 100).toFixed(2)}%`;
-}
-function fillCv() { const n = $('o-cn').value; $('o-cv').innerHTML = valOpts(n, subOf(n)[1][0]); }
-$('o-mode').onclick = e => {
-  const b = e.target.closest('[data-m]'); if (!b) return;
-  $('o-mode').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  ['a', 'b', 'c'].forEach(k => { $('o-' + k).hidden = k !== b.dataset.m; });
-};
-$('o-rows').onchange = e => {
-  const c = e.target.closest('[data-n]'), s = e.target.closest('[data-v]');
-  if (c) { if (c.checked) oSel[c.dataset.n] = subOf(c.dataset.n)[1][0]; else delete oSel[c.dataset.n]; renderOddsRows(); }
-  if (s) { oSel[s.dataset.v] = +s.value; renderOddsRows(); }
-  calcA();
-};
-$('o-min').onchange = calcA; $('o-n').oninput = calcA;
-$('o-focus').onchange = calcB;
-$('o-cn').innerHTML = SUBS.map(([n]) => `<option>${n}</option>`).join(''); $('o-cn').value = '暴擊'; fillCv();
-$('o-cn').onchange = () => { fillCv(); calcC(); }; $('o-cv').onchange = calcC; $('o-lock').onchange = calcC;
-$('o-official').innerHTML = SUBS.map(([n, vals, u]) => `<tr><td>${n}</td><td class="mono" style="font-size:12px">${vals.map((x, i) => `${x}${u}：${(tierP(n)[i] * 100).toFixed(2)}%`).join('　')}</td></tr>`).join('');
-
-// 頁內確認框（Artifact 會封鎖 confirm）
 function ask(msg){return new Promise(res=>{const d=$('ask');$('askMsg').textContent=msg;const done=v=>{d.onclose=null;$('askYes').onclick=$('askNo').onclick=null;if(d.open)d.close();res(v)};$('askYes').onclick=()=>done(true);$('askNo').onclick=()=>done(false);d.onclose=()=>done(false);d.showModal();$('askNo').focus()})}
 // ================= 配隊 =================
 const team = store.get('teamDraft', { slots: [null, null, null], name: '', note: '' });
@@ -805,96 +328,6 @@ function tierClick(e) {
 $('tl-tiers').onclick = tierClick; $('tl-pool').onclick = tierClick;
 $('tl-reset').onclick = () => ask("將所有角色移回角色池？").then(ok=>{if(!ok)return;tl = {}; tlPick = null; store.set('tier', tl); renderTier(); });
 
-// ================= 禮包 =================
-// 日本區價格（日圓）：base 月相、平常贈送 bonus；首次購入 = base × 2
-const PACKS = [
-  { n: '月相 60', yen: 120, base: 60, bonus: 0 },
-  { n: '月相 300', yen: 610, base: 300, bonus: 30 },
-  { n: '月相 980', yen: 1840, base: 980, bonus: 110 },
-  { n: '月相 1980', yen: 3680, base: 1980, bonus: 260 },
-  { n: '月相 3280', yen: 6100, base: 3280, bonus: 600 },
-  { n: '月相 6480', yen: 12000, base: 6480, bonus: 1600 },
-  { n: '月相觀測卡（30 天）', yen: 610, fixed: 3000, sub: '月相 300 ＋ 每天星聲 90 × 30 天' },
-];
-// 日圓→台幣：先用內建匯率（2026-11-05，open.er-api.com），載入時再試著抓即時匯率
-const FX = { twd: 0.207303, date: '2026-11-05', live: false };
-const twdOf = n => 'NT$' + Math.round(n * FX.twd).toLocaleString();
-const yen = n => '¥' + Math.round(n).toLocaleString() + `<span class="hint">（約 ${twdOf(n)}）</span>`;
-const fxNote = () => { $('p-fx').textContent = `匯率 1 日圓 = ${FX.twd.toFixed(4)} 台幣（${FX.live ? '更新，' : ''}${FX.date}，來源 ExchangeRate-API）`; };
-
-
-
-function renderPacks() {
-  fxNote();
-  const first = $('p-first').checked;
-  const amt = k => k.fixed ?? (first ? k.base * 2 : k.base + k.bonus);
-  const costs = PACKS.map(k => k.yen / (amt(k) / 160));
-  const best = Math.min(...costs);
-  $('p-body').innerHTML = PACKS.map((k, i) => {
-    const a = amt(k), hot = costs[i] === best ? ' style="color:var(--accent);font-weight:700"' : '';
-    const detail = k.sub || (first ? `${k.base} × 2（首儲）` : k.bonus ? `${k.base} ＋ 贈送 ${k.bonus}` : `${k.base}`);
-    return `<tr><td>${k.n}<div class="hint">${detail}</div></td><td class="num">${yen(k.yen)}</td><td class="num">${a.toLocaleString()}</td><td class="num">${(a / 160).toFixed(1)}</td><td class="num"${hot}>${yen(costs[i])}</td><td class="num">${yen(k.yen / a * 1000)}</td></tr>`;
-  }).join('');
-}
-$('p-first').addEventListener('change', renderPacks);
-
-// ================= 累儲規劃（3.7 月影溯尋） =================
-// 資料整理自 GAME ZH〈鳴潮 累充累儲與CP值精準演算系統〉
-const TOPUP_MS = [[30, '限定角色抽 ×1'], [88, '載具專屬外觀飾品'], [198, '限定武器抽 ×2'], [328, '角色專屬外觀飾品'], [450, '5★ 武器自選箱'], [680, '頻整器突破材料 ×3'], [980, '5★ 共鳴者自選箱'], [1600, '限定裝扮主題套組'], [2200, '雲山藏景座全套']];
-const TOPUP = [ // [分類, 名稱, 點數, 抽數, 抽數種類, NT$, ¥, 上限]
-  ['月卡', '月相觀測卡（小月卡）', 30, 18.75, '角', 170, 610, 6],
-  ['月卡', '寰宇頻道（大月卡）', 0, 9.25, '角', 330, 1220, 1],
-  ['禮匣', '玉駒浮金貨匣', 68, 7.5, '角', 330, 1220, 1],
-  ['禮匣', '玉駒鑄潮貨匣', 68, 7.5, '武', 330, 1220, 1],
-  ['禮匣', '井棧浮金貨匣', 198, 18.13, '角', 990, 3680, 1],
-  ['禮匣', '井棧戰歌珍藏', 128, 4.25, '角', 670, 2480, 1],
-  ['禮匣', '玄方支援配給', 128, 4.25, '角', 670, 2480, 1],
-  ['禮匣', '心月琳琅集', 68, 1.88, '角', 330, 1220, 1],
-  ['外觀', '限定飾品·承春', 24, 0, '', 130, 490, 1],
-  ['外觀', '限定飾品·沉琉璃', 24, 0, '', 130, 490, 1],
-  ['外觀', '遠航星車架套裝（愛彌斯機車造型）', 0, 3.75, '角', 830, 3100, 1],
-  ['外觀', '霽車架套裝（緋雪機車造型）', 0, 3.75, '角', 830, 3100, 1],
-  ['外觀', '玄夜啟明車型套裝', 0, 3.75, '角', 990, 3680, 1],
-  ['首儲雙倍', '月相 6480（首次雙倍）', 648, 81, '角', 3290, 12000, 1],
-  ['首儲雙倍', '月相 3280（首次雙倍）', 328, 41, '角', 1690, 6100, 1],
-  ['首儲雙倍', '月相 1980（首次雙倍）', 198, 24.75, '角', 990, 3680, 1],
-  ['首儲雙倍', '月相 980（首次雙倍）', 98, 12.25, '角', 490, 1840, 1],
-  ['首儲雙倍', '月相 300（首次雙倍）', 30, 3.75, '角', 170, 610, 1],
-  ['首儲雙倍', '月相 60（首次雙倍）', 6, 0.75, '角', 33, 120, 1],
-  ['一般月相', '月相 6480', 648, 50.5, '角', 3290, 12000, 99],
-  ['一般月相', '月相 3280', 328, 24.25, '角', 1690, 6100, 99],
-  ['一般月相', '月相 1980', 198, 14, '角', 990, 3680, 99],
-  ['一般月相', '月相 980', 98, 6.81, '角', 490, 1840, 99],
-  ['一般月相', '月相 300', 30, 2.06, '角', 170, 610, 99],
-  ['一般月相', '月相 60', 6, 0.38, '角', 33, 120, 99],
-];
-let uQty = store.get('topup', null); if (!Array.isArray(uQty) || uQty.length !== TOPUP.length) uQty = TOPUP.map(() => 0);
-let uRegion = 'tw';
-const uCat = new Set();
-const money = v => uRegion === 'tw' ? 'NT$' + Math.round(v).toLocaleString() : yen(v);
-function renderTopup() {
-  const pi = uRegion === 'tw' ? 5 : 6;
-  $('u-body').innerHTML = TOPUP.map((r, i) => (uCat.size && !uCat.has(r[0])) ? '' :
-    `<tr${uQty[i] ? ' class="sel"' : ''}><td>${r[1]}<div class="hint">${r[0]}${r[7] < 99 ? `・限購 ${r[7]}` : ''}</div></td><td class="num">${r[2] ? '+' + r[2] : '0'}</td><td class="num">${r[3] ? r[3] + (r[4] === '武' ? ' 武' : '') : '—'}</td><td class="num">${money(r[pi])}</td><td class="num">${r[3] ? money(r[pi] / r[3]) : '—'}</td>
-     <td><span class="qty"><button type="button" data-d="-1" data-i="${i}" aria-label="減少 ${r[1]}">−</button><span>${uQty[i]}</span><button type="button" data-d="1" data-i="${i}" aria-label="增加 ${r[1]}">＋</button></span></td></tr>`).join('');
-  let pt = 0, cp = 0, wp = 0, cost = 0;
-  TOPUP.forEach((r, i) => { const q = uQty[i]; pt += r[2] * q; if (r[4] === '武') wp += r[3] * q; else cp += r[3] * q; cost += r[pi] * q; });
-  $('u-pt').textContent = pt.toLocaleString();
-  $('u-fx').textContent = uRegion === 'jp' ? `括號內台幣按 1 日圓 = ${FX.twd.toFixed(4)} 台幣換算` : '';
-  $('u-cp').textContent = +cp.toFixed(2); $('u-wp').textContent = +wp.toFixed(2); $('u-cost').innerHTML = money(cost);
-  $('u-avg').innerHTML = cp + wp ? money(cost / (cp + wp)) : '—';
-  const next = TOPUP_MS.find(([p]) => p > pt), top = TOPUP_MS[TOPUP_MS.length - 1][0];
-  $('u-next').textContent = next ? `還差 ${next[0] - pt} 點到下一階：${next[1]}` : '已達成全部階段獎勵。';
-  $('u-bar').style.width = Math.min(100, pt / top * 100) + '%';
-  $('u-ms').innerHTML = TOPUP_MS.map(([p, t]) => `<div class="m${pt >= p ? ' on' : next && next[0] === p ? ' next' : ''}"><span class="ck">${pt >= p ? '✓' : '○'}</span><span class="mono">${p} pt</span><span>${t}</span></div>`).join('');
-  store.set('topup', uQty);
-}
-$('u-body').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; const i = +b.dataset.i; uQty[i] = Math.max(0, Math.min(TOPUP[i][7], uQty[i] + +b.dataset.d)); renderTopup(); };
-$('u-tw').onclick = () => { uRegion = 'tw'; $('u-tw').setAttribute('aria-pressed', true); $('u-jp').setAttribute('aria-pressed', false); renderTopup(); };
-$('u-jp').onclick = () => { uRegion = 'jp'; $('u-jp').setAttribute('aria-pressed', true); $('u-tw').setAttribute('aria-pressed', false); renderTopup(); };
-$('u-reset').onclick = () => ask("清空所有選購數量？").then(ok=>{if(!ok)return;uQty = TOPUP.map(() => 0); renderTopup(); });
-toggleChips('u-cats', [...new Set(TOPUP.map(r => r[0]))], uCat, renderTopup);
-
 // ================= 名詞 =================
 const ROWS = [...CHARS.map(([zh,en])=>[en,zh,'共鳴者']),...TERMS.flatMap(([cat, rows]) => rows.map(([en, zh]) => [en, zh, cat])), ...Object.entries(WEAPONS).flatMap(([t, a]) => a.map(([en, zh]) => [en, zh, '武器（' + t + '）']))];
 function renderTerms() {
@@ -904,20 +337,12 @@ function renderTerms() {
 }
 $('nq').addEventListener('input', renderTerms);
 
-// ================= 外部連結 =================
-$('l-grid').innerHTML = LINKS.map(([t, k, d, u]) => `<a class="tile" href="${u}" target="_blank" rel="noopener"><span class="kicker">${k}</span><b>${t} ↗</b><span>${d}</span></a>`).join('');
-
 // ================= 啟動 =================
 
-// Claude 提出的 worstGap，改成等價的常數時間計算，僅抵扣一次當前保底。
-function worstGap({stars,ct,cp,wt,wp,guar,cWant,cHave,wWant,wHave,mode,useChain=false,corals=0,usedChain=0}){
- const exchange=mode==='weap'||!useChain?0:Math.max(0,Math.min(2-usedChain,Math.floor(corals/360),cWant-Math.max(cHave,1)));
- const c=mode==='weap'?0:Math.max(0,cWant-cHave-exchange),w=mode==='char'?0:Math.max(0,wWant-wHave);
- const char=c?160*c-cp-(guar?80:0):0, weap=w?80*w-wp:0;
- const net=Math.max(0,char-ct)+Math.max(0,weap-wt);
- const gap=Math.max(0,net*160-stars);
- return {char,weap,net,gap,exchange,short:Math.ceil(gap/160),total:char+weap};
-}
+// 舊版的抽卡規劃、累儲、聲骸庫存等欄位：頁面已於 v5.0 移除，資料原樣留在存檔與備份裡，只做格式檢查。
+const FOUR = ['丹瑾', '秧秧', '莫特斐', '燈燈', '釉瑚', '白芷', '秋水', '卜靈', '熾霞', '散華', '桃祈', '淵武'];
+const TOPUP_CAP=[6,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,99,99,99,99,99,99];
+const PLAN_CAP={stars:9999999,ct:9999,wt:9999,cp:79,wp:79,corals:99999,cWant:7,cHave:7,wWant:5,wHave:5,usedChain:2};
 // 其他分頁存檔後，這頁若在背景、沒有未存的變更也沒在練習，就自動換成最新資料；否則提示重新整理。
 let staleTab=false;
 function freshen(){
@@ -937,77 +362,23 @@ let plan={...defaultPlan,...store.get('plan',{})};
 let activeKey=accts.cur, profiles=store.get('profiles',{});
 function switchPlan(){
  if(activeKey===accts.cur)return;
- historyCache=null;
- $('t-msg').textContent='';$('t-name').value='';$('t-at').value='';$('customCount').value='';
  if(Object.hasOwn(accts.list,activeKey))profiles[activeKey]={...plan};
 
  for(const k of Object.keys(profiles))if(!Object.hasOwn(accts.list,k))delete profiles[k];
  activeKey=accts.cur;
  plan={...defaultPlan,...profiles[activeKey]};delete profiles[activeKey];
  snapshot.profiles=structuredClone(profiles);snapshot.plan={...plan};
- normalReset();$('planError').textContent='';loadPlan();
 }
-$('profile').onchange=()=>{accts.cur=$('profile').value;gacha=accts.list[accts.cur];saveGacha();openView('home')};
-$('mobileGap').onclick=e=>{e.preventDefault();$('planResult').focus();$('planResult').scrollIntoView({block:'center'})};
-
 const num=n=>n.toLocaleString('zh-TW');
-const modes={char:'限定角色',weap:'限定武器',both:'雙池合計'};
-const pickOpts=(k,name,min,max)=>'<label id="'+k+'Label">'+name+'<select id="'+k+'">'+Array.from({length:max-min+1},(_,i)=>'<option value="'+(i+min)+'">'+(i+min===0?'還沒有':max===7?(i+min===1?'本體（0 鏈）':(i+min-1)+' 鏈'):'精煉 '+(i+min))+'</option>').join('')+'</select></label>';
-$('targets').innerHTML=pickOpts('cWant','想抽到幾鏈',1,7)+pickOpts('cHave','現在有幾鏈',0,7)+pickOpts('wWant','武器目標',1,5)+pickOpts('wHave','現在有幾把',0,5);
-$('editChain').onclick=()=>{$('goals').open=true;$('cWant').focus()};
-function loadPlan(){
- for(const k of Object.keys(defaultPlan)) if(k!=='mode'){if(k==='guar'||k==='useChain')$(k).checked=plan[k];else $(k).value=plan[k]||($(k).tagName==='SELECT'?0:'')}
- refreshPlan();
-}
-function refreshPlan(){
- const p=plan, c=p.mode!=='weap',w=p.mode!=='char';
- $('charFields').hidden=$('cWantLabel').hidden=$('cHaveLabel').hidden=!c;
- $('weaponFields').hidden=$('wWantLabel').hidden=$('wHaveLabel').hidden=!w;
- document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===p.mode));
- $('modeLabel').textContent=modes[p.mode];
- $('goalSummary').textContent='想抽到哪裡？　'+[c?'角色 '+(p.cWant-1)+' 鏈':'',w?'武器精煉 '+p.wWant:''].filter(Boolean).join('、');
- $('cash').textContent='可換 '+num(Math.floor(p.stars/160))+' 抽，餘 '+p.stars%160+' 星聲';
- const r=worstGap(p), have=r.total-r.short, pc=r.total?Math.floor(100*have/r.total):100;
- $('colorShop').hidden=!c;$('shopFields').hidden=!p.useChain;
- $('shopImpact').hidden=!c||!p.useChain;
- const before=worstGap({...p,useChain:false}),ex=r.exchange;
- const reason=p.cHave>=p.cWant?'這個角色已達標，不用換。':p.cWant===1?'目前只抽本體，不能用彩珊瑚換第一隻。':p.usedChain===2?'這隻已換過兩次，沒有剩餘次數。':!ex?'再存 '+num(360-p.corals)+' 個彩珊瑚就能換 1 鏈。':
- (p.cHave?'':'先抽到本體，再')+'用 '+num(ex*360)+' 個換 '+ex+' 鏈，剩 '+num(p.corals-ex*360)+' 個。';
- $('shopMessage').textContent=reason;
- $('shopImpact').textContent=ex?'換 '+ex+' 鏈後，保底上限少了 '+num(before.char-r.char)+' 抽。'+(before.gap>r.gap?'還要存的星聲少了 '+num(before.gap-r.gap)+'。':'原有抽數已足夠。'):reason;
- $('mobileGap').textContent=(r.short?'保底還差 '+num(r.short)+' 抽 · '+num(r.gap)+' 星聲':r.total?'足夠保底':ex?'換完就能達標':'已達目標')+'　↓';
- showHistory();
- const line=(name,need,qty)=>'<div class="flex budgetLine"><span>'+name+'最多需 '+need+' 抽</span><b>還要用星聲換 '+Math.max(0,need-qty)+' 抽</b></div>';
- $('output').innerHTML='<div class="headline">'+(!r.total?(ex?'<b>換完就能達標</b>':'<b>已達目標</b>'):r.short?'還差 <b>'+num(r.short)+'</b> 抽':'<b>足夠保底</b>')+'</div><div class="subline">'+(r.short?'再存 '+num(r.gap)+' 星聲即可確保取得目標':'達標後至少剩下 '+num(p.stars-r.net*160)+' 星聲')+'</div><div class="amount flex"><span>已備妥 <b>'+have+' / '+r.total+' 抽</b></span><b>'+pc+'%</b></div><progress max="100" value="'+pc+'" aria-label="保底資源進度"></progress>'+(c?line('角色',r.char,p.ct):'')+(w?line('武器',r.weap,p.wt):'');
-}
-$('modes').onclick=e=>{if(e.target.dataset.mode){$('planError').textContent='';plan.mode=e.target.dataset.mode;loadPlan();savePlan()}};
-function savePlan(){const ok=store.set('plan',plan);if(ok)$('saved').textContent='已儲存至本機';return ok}
-$('v-home').oninput=e=>{
- const el=e.target,k=el.id;if(!Object.hasOwn(defaultPlan,k))return;
- if(k==='useChain'&&el.checked&&plan.cWant===1)$('goals').open=true;
- const badField=['stars','cp','wp','ct','wt','corals'].map(k=>$(k)).find(x=>!x.validity.valid);if(badField){$('planError').textContent='請填入 0 到 '+badField.max+' 的整數，結果沿用上次有效數字。';return}
- $('planError').textContent='';for(const key of Object.keys(defaultPlan))if(key!=='mode')plan[key]=['guar','useChain'].includes(key)?$(key).checked:+$(key).value;refreshPlan();savePlan()
-};
-$('v-home').addEventListener('change',e=>{if(e.target.validity&&!e.target.validity.valid){$('planError').textContent='數值超出範圍，請修正後再試。'}});
-$('resetP').onclick=()=>{let old=plan;plan={...defaultPlan};loadPlan();savePlan();$('planError').textContent='';$('resetP').textContent='復原';$('resetP').onclick=()=>{plan=old;loadPlan();savePlan();normalReset()};clearTimeout(resetTimer);resetTimer=setTimeout(normalReset,6000)};
-let resetTimer;const initialReset=$('resetP').onclick;function normalReset(){clearTimeout(resetTimer);$('resetP').textContent='重設';$('resetP').onclick=initialReset}
-$('all').onclick=$('browse').onclick=()=>$('directory').showModal();
+const modes={char:1,weap:1,both:1};
+$('all').onclick=()=>$('directory').showModal();
 $('backup').onclick=()=>$('data').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(d.id!=='axExportDlg'&&e.target.closest('.close,a'))d.close()}));
 function openView(v){
- document.querySelectorAll('.dock .way').forEach(a=>a.getAttribute('href')==='#'+v||(a.id==='all'&&!['home','tracker','echo-score','teams'].includes(v))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(['home','gacha','tracker'].includes(v))showPools();
- if(v==='home'){
- showRelease();refreshPlan();
- const n=Object.values(gacha.pools).reduce((s,x)=>s+x.length,0);
- $('quick0').textContent=n?gacha.name+' · '+n+' 抽':'從遊戲匯入，看歐非和墊抽';
- $('quick1').textContent=store.get('scored',false)?'上次評分 '+$('e-score').textContent+' 分':'計算雙暴與詞條';
- $('quick2').textContent=teams.length?'已儲存 '+teams.length+' 支隊伍':'挑一隊，學怎麼打';
- $('quick3').textContent=CHARS.length+' 位共鳴者';
- }
- if(v==='gacha'){whatIf={};$('g-cstrat').value=plan.useChain?'chain':'off';$('g-coral').value=plan.corals;$('g-used').value=plan.usedChain;setPool(plan.mode==='weap'?'weap':'char')}
- if(v==='characters')renderChars();if(v==='weapons')renderWeaps();
- document.title=(v==='home'?'抽卡規劃':$('v-'+v).querySelector('h1').textContent)+'｜鳴潮工具箱';
+ document.querySelectorAll('.dock .way').forEach(a=>a.getAttribute('href')==='#'+v||(a.id==='all'&&!['home','workshop','tower','teams'].includes(v))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='home')showRelease();
+ if(v==='characters')renderChars();
+ document.title=(v==='home'?'':$('v-'+v).querySelector('h1').textContent+'｜')+'鳴潮工具箱';
 }
 function renderRoster(){
  const q=$('tm-search').value.trim().toLowerCase();
@@ -1028,54 +399,6 @@ $('roster').onclick=e=>{
   team.slots[pos]=n;slotAim=-1;if(teamFull())pickOpen=false;
  }
  saveDraft();renderTeams();if(idx<0)showMatchingGuide();
-};
-// 手動補登只增加本池紀錄。復原只對原陣列有效，匯入、清空或換帳號後不跨表操作。
-function remember(k,list){undoPull={key:accts.cur,k,list,length:list.length}}
-function canUndo(){return undoPull&&undoPull.key===accts.cur&&undoPull.k===tPool&&gacha.pools[tPool]===undoPull.list}
-$('undoPull').onclick=()=>{
- if(!canUndo())return;
- undoPull.list.length=undoPull.length;undoPull=null;
- if(saveGacha())$('pullMsg').textContent='已復原上一筆手動紀錄。若已帶入規劃，請重新帶入。';
-};
-$('addPity').onclick=e=>{
- const b=e.target.closest('button');if(!b||!['1','2'].includes(tPool))return;
- const list=gacha.pools[tPool]||[],n=Number(b.dataset.count||$('customCount').value),cur=analyse(list,tPool).pity;
- if(!Number.isInteger(n)||n<1||cur+n>79){$('pullMsg').textContent='已墊 '+cur+' 抽。未出五星最多可再記 '+Math.max(0,79-cur)+' 抽，出金請用五星表單。';return}
- if(list.length+n>50000){$('pullMsg').textContent='單池上限 50,000 筆。';return}remember(tPool,list);gacha.pools[tPool]=list;
- for(let i=0;i<n;i++)list.push({n:'（手動）',q:3,t:'',k:''});
- if(saveGacha()){$('customCount').value='';$('pullMsg').textContent='已補登 '+n+' 抽，目前已墊 '+(cur+n)+' 抽。'}
-};
-let historyCache=null;
-function readHistory(){
- if(!historyCache)historyCache=['1','2'].map(k=>{
-  const a=analyse(gacha.pools[k]||[],k),last=a.fives.at(-1);
-  const known=k==='1'&&last&&Object.hasOwn(CH,last.n)&&!FOUR.includes(last.n)&&!last.n.startsWith('漂泊者');
-  return {k,pity:a.pity,total:a.total,guar:known?STD5.has(last.n):null};
- });
- return historyCache;
-}
-function showHistory(){
- const rows=readHistory().filter(x=>x.total&&(plan.mode==='both'||(plan.mode==='char')===(x.k==='1')));
- $('historyLine').hidden=!rows.length;
- $('historyLine').innerHTML=rows.map(({k,pity,guar})=>{
-  const matched=pity===(k==='1'?plan.cp:plan.wp)&&(guar===null||plan.guar===guar);
-  const label=(k==='1'?'角色':'武器')+'已墊 '+pity+' 抽'+(k==='2'?'':guar===null?' · 保底待核對':guar?' · 大保底':' · 小保底');
-  return '<div class="flex"><a href="#tracker" data-jump="'+k+'">'+label+'</a>'+(matched?'<span>相符</span>':pity>79?'<span>請核對</span>':'<button class="plain" data-sync="'+k+'">帶入</button>')+'</div>';
- }).join('');
-}
-function importHistory(k){
- const a=readHistory().find(r=>r.k===k);
- if(!a?.total||a.pity>79)return notify('請選擇有效的限定池紀錄，墊抽上限為 79。');
- if(k==='1'){plan.cp=a.pity;if(a.guar!==null)plan.guar=a.guar}else plan.wp=a.pity;
- if(plan.mode!=='both')plan.mode=k==='1'?'char':'weap';
- normalReset();$('planError').textContent='';loadPlan();
- const ok=savePlan();location.hash='home';
- notify(!ok?'規劃尚未保存，請先備份。':'已帶入 '+a.pity+' 墊抽。'+(k==='1'&&a.guar===null?'無法判定保底，保留原勾選。':'請核對紀錄是否完整。'));
-}
-$('applyHistory').onclick=()=>importHistory(tPool);
-$('historyLine').onclick=e=>{
- const k=e.target.dataset.sync;if(k)importHistory(k);
- if(e.target.dataset.jump){tPool=e.target.dataset.jump;renderTracker()}
 };
 // 推薦按已選角色縮小範圍，不會取代原有隊員。
 function dirtyTeam(){
@@ -6268,7 +5591,7 @@ let drillPip=null,drillAuto=0,drillPaused=false,drillTimer=0,currentGuide=null,p
 function optionsFor(list){
  const key=guideKey(team.slots);
  $('guideCount').textContent='共 '+list.length+' 隊';
- $('teamList').innerHTML=list.map(g=>'<button type="button" class="tmCard" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+g.members.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+g.members.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small></button>').join('')||'<p class="empty">'+(axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
+ $('teamList').innerHTML=list.map(g=>'<button type="button" class="tmCard" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+g.members.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+g.members.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small>'+(window.wuRecTag?.(g.members)||'')+'</button>').join('')||'<p class="empty">'+(axisFilter==='own'?'角色庫裡還湊不出這裡的隊伍。先到「我的角色」勾選你有的角色。':axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
 }
 $('teamList').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)pickTeam(rotationBook[+b.dataset.pick].members)};
 function matchGuide(){axisBase=false;drawGuide(teamFull()?matching(team.slots)||null:null)}
@@ -6295,6 +5618,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  const marks=(g.chapters||[]).map(([label,s])=>guideLink(videoUrl(g)+'&t='+s+'s',label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'chapter')).join('');
  el.innerHTML='<div class="lessonTitle"><div><h3>'+g.title+'</h3></div>'+link+'</div>'+
  '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場（啟動軸）</button><button data-phase="1" aria-pressed="'+loop+'">之後重複（循環軸）</button></div><button class="'+(step>=0?'plain':'btn primary practiceGo')+'" id="practice">'+(step>=0?'結束練習':'▶ 一步一步練')+'</button></div>'+
+ (window.wuRecLine?.(g.members)||'')+
  (step>=0?drillPanel(drillOrdered(g),loop,step):'')+
  axisPanel(base,loop,step)+
  '<div class="flow">'+(loop&&!g.loop?'接回第一位，照同一套順序打。<br>':'')+order+'</div>'+
@@ -6319,7 +5643,8 @@ const recMaps=recCards.map(r=>recVariants(r).map(m=>({m,get g(){return matching(
 function filterAxes(){
  const words=$('findGuide').value.trim().split(/[\s、，,＋+/]+/u).filter(Boolean).map(guideNormalize);
  const list=rotationBook.filter(g=>{
-  if(axisFilter==='cf'&&!g.cf||axisFilter==='mine'&&!axes[guideKey(g.members)])return false;
+  if(axisFilter==='cf'&&!g.cf||axisFilter==='mine'&&!axes[guideKey(g.members)]||axisFilter==='own'&&!window.wuTeamHas?.(g.members)||axisFilter==='new'&&!window.wuTeamNew?.(g.members))return false;
+  if(axisEl&&CH[g.members[0]][2]!==axisEl)return false;
   const choices=g.members.map(n=>guideNormalize(n+' '+CH[n][1]+' '+aliasAxis(n)));
   const perm=(word,rest)=>!word||rest.some((s,i)=>s.includes(word[0])&&perm(word.slice(1),rest.filter((_,j)=>j!==i)));
   return words.every(w=>(g.cf&&guideNormalize(g.title+g.cf.model+g.cf.kind).includes(w))||choices.some(s=>s.includes(w))||w.length<=3&&perm(w,choices));
@@ -6328,7 +5653,10 @@ function filterAxes(){
  optionsFor(list.sort((a,b)=>rank(a)-rank(b)));
 }
 $('findGuide').oninput=filterAxes;
+let axisEl='';
 $('axFilter').onchange=e=>{axisFilter=e.target.value;filterAxes()};
+$('axEl').innerHTML='<option value="">主力不限屬性</option>'+Object.keys(EL).map(x=>'<option>'+x+'</option>').join('');
+$('axEl').onchange=e=>{axisEl=e.target.value;filterAxes()};
 let draftAxis,edPhase=0,edHistory=[],edFuture=[],dragRow=null,edTeam=[],focusRow=0,editOriginal='';
 function openEditor(g,preview){
  edTeam=g?g.members.slice():(preview||team.slots).slice();
@@ -6464,229 +5792,26 @@ $('suggest').onclick=e=>{if(e.target.closest('[data-member]'))$('roster').onclic
 function validPools(obj){
  return obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.entries(obj).every(([k,a])=>Object.hasOwn(POOLS,k)&&Array.isArray(a)&&a.length<=50000&&a.every(x=>x&&typeof x.n==='string'&&x.n.trim().length>0&&x.n.length<=90&&[3,4,5].includes(+x.q)&&(!x.t||typeof x.t==='string')&&(!x.k||typeof x.k==='string')))
 }
-function mergeSafe(old=[],add=[]){
- if(!old.length)return add;if(!add.length)return old;
- const same=(x,y)=>x.n===y.n&&x.t===y.t&&x.q===y.q;
- if(add.length<=old.length&&add.every((x,i)=>same(x,old[i])))return old;
- if(old.length<=add.length&&old.every((x,i)=>same(x,add[i])))return add;
- const manual=r=>r.n==='（手動）'||!(/\d:\d\d/.test(r.t||''));
- if(old.some(manual)!==add.some(manual))throw Error('此帳號含手動紀錄，請改用新帳號匯入。');
- if(old.some(r=>r.n==='（手動）')||add.some(r=>r.n==='（手動）')||!add[0].t||!old.at(-1).t)throw Error('手動與匯入紀錄無法安全合併，請另建帳號。');
- if(add[0].t>old.at(-1).t)return old.concat(add);
- for(let i=0;i<old.length;i++){
-  if(!same(old[i],add[0]))continue;
-  const len=Math.min(old.length-i,add.length);
-  if(add.slice(0,len).every((r,j)=>same(r,old[i+j])))return i+add.length<=old.length?old:old.slice(0,i).concat(add)
- }
- throw Error('紀錄時間重疊但內容不同。已保留原資料，請改用新帳號匯入。')
-}
-// 併入單一帳號紀錄：同 UID 併入原帳號，不同 UID 另建帳號；任一卡池無法安全合併就整批不寫入。
-function importPools(obj){
- if(!validPools(obj?.pools)||!Object.values(obj.pools).some(a=>a.length))throw Error('沒有有效紀錄。請貼上完整的單一帳號 JSON。');
- const uid=String(obj.uid||'').trim();if(uid&&!/^\d{1,20}$/.test(uid))throw Error('UID 格式錯誤');
- const key=(uid&&Object.keys(accts.list).find(k=>accts.list[k].uid===uid))||(uid&&uid!==gacha.uid&&(gacha.uid||Object.values(gacha.pools).some(l=>l.length))?newKey():accts.cur);
- const a=structuredClone(accts.list[key]||{name:'帳號 '+key.slice(1),pools:{}}),rows=[];
- let count=0;
- for(const [k,list] of Object.entries(obj.pools)){
-  const prev=a.pools[k]||[],clean=list.map(x=>({n:x.n.trim().replace('秧秧・玄翎','秧秧·玄翎').replace('陸・赫斯','陸·赫斯'),q:+x.q,t:x.t||'',k:x.k||''}));
-  const next=mergeSafe(prev,clean);if(next.length>50000)throw Error('合併後單池超過 50,000 筆，請另建帳號。');
-  const add=next.length-prev.length;count+=add;a.pools[k]=next;
-  if(clean.length)rows.push({k,got:clean.length,add,gap:!!prev.length&&add===clean.length&&prev.at(-1).t<clean[0].t});
- }
- if(!count)return {count,name:a.name,rows,ok:true};
- if(uid)a.uid=uid;accts.cur=key;gacha=a;tPool=Object.keys(obj.pools).find(k=>obj.pools[k].length);
- return {count,name:a.name,rows,ok:saveGacha()};
-}
-$('t-import').onclick=()=>{
- const msg=$('t-msg');try{
- const raw=$('t-paste').value.trim();if(raw.length>5000000)throw Error('檔案過大，請分池匯入。');
- const r=importPools(JSON.parse(raw));
- if(!r.count){msg.textContent='紀錄已存在，新增 0 筆。';return}
- if(r.ok){$('t-paste').value='';msg.textContent='已加入 '+r.count+' 筆至「'+r.name+'」。'}
- else msg.textContent='匯入僅暫存於此頁，請先備份，原文已保留。'
- }catch(e){msg.textContent=e instanceof SyntaxError?'JSON 格式錯誤，原資料未變更。':e.message}
-};
-// v3.7 匯入喚取紀錄：從 Client.log 或紀錄連結找出查詢編號，由瀏覽器直接向官方伺服器查詢。
-// 連結與查詢編號只留在記憶體，不寫入存檔、不記錄、不傳給其他網站。
-const GI_URL=/https:\/\/aki-gm-resources(?:-oversea)?\.aki-game\.(?:net|com)\/aki\/gacha\/index\.html#\/record\?[^\s"'<>\\]+/g;
-const GI_SERVER={5:'591d6af3a3090d8ea00d8f86cf6d7501',6:'6eb2a235b30d05efd77bedb5cf60999e',7:'86d52186155b148b5c138ceb41be9650',8:'919752ae5ea09c1ced910dd668a63ffb',9:'10cd7254d57e58ae560b15d51e34b4c8',1:'76402e5b20be2c39f095a152090afddc'};
-const GI_SITE='https://wuwa-toolbox.netlify.app/#tracker';
-const giCanFetch=()=>/(^|\.)netlify\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);
-let giTab=(u=>/Xbox/i.test(u)?'xbox':/PlayStation/i.test(u)?'ps5':/Android/i.test(u)?'android':/iPhone|iPad|Macintosh/i.test(u)?'other':'win')(navigator.userAgent),giBusy=false,giLink='';
-function giParse(text){
- const hit=String(text||'').replace(/&amp;/g,'&').match(GI_URL);if(!hit)return null;
- const url=hit.at(-1),q=new URLSearchParams(url.slice(url.indexOf('?')+1));
- return giKey({uid:q.get('player_id'),rec:q.get('record_id'),svr:q.get('svr_id'),pool:q.get('resources_id'),cn:/aki-game\.com\//.test(url)});
-}
-function giKey({uid,rec,svr,pool,cn}){
- uid=String(uid||'').trim();rec=String(rec||'').trim().toLowerCase();
- if(!/^\d{6,20}$/.test(uid)||!/^[0-9a-z]{16,64}$/.test(rec))return null;
- svr=/^[0-9a-z]{16,64}$/i.test(svr||'')?svr:GI_SERVER[uid[0]];
- return svr?{uid,rec,svr,pool:/^[0-9a-z]{1,64}$/i.test(pool||'')?pool:'',cn:cn??uid[0]==='1'}:null;
-}
-// 日誌有兩種存法：純文字，或每個位元組依奇偶做簡單混淆。逐段掃描，取檔案中最後一條連結。
-async function giScanLog(file,tick){
- const size=file.size,step=4<<20,lap=8192,dec=new TextDecoder('latin1');let plain='',mixed='';
- for(let at=0;at<size;at+=step){
-  const b=new Uint8Array(await file.slice(Math.max(0,at-lap),Math.min(size,at+step)).arrayBuffer());
-  plain=dec.decode(b).match(GI_URL)?.at(-1)||plain;
-  for(let i=0;i<b.length;i++)b[i]^=b[i]&1?0xA5:0xEF;
-  mixed=dec.decode(b).match(GI_URL)?.at(-1)||mixed;
-  tick?.(Math.min(1,(at+step)/size));
- }
- return mixed||plain;
-}
-function giRows(list){
- return list.map(x=>({n:String(x?.name||'').trim(),q:+x?.qualityLevel,t:String(x?.time||''),k:String(x?.resourceType||'')})).reverse();
-}
-async function giQuery(key,type){
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
- try{
-  const r=await fetch('https://gmserver-api.aki-game2.'+(key.cn?'com':'net')+'/gacha/record/query',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ctl.signal,headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({playerId:key.uid,cardPoolId:key.pool,cardPoolType:+type,serverId:key.svr,languageCode:'zh-Hant',recordId:key.rec})});
-  if(!r.ok)throw Error('官方伺服器回應 '+r.status+'，請稍後再試。');
-  const d=await r.json();
-  if(d?.code!==0||!Array.isArray(d.data))throw Object.assign(Error('官方伺服器不接受這個連結，可能已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。'),{refused:true});
-  return d.data;
- }catch(e){
-  if(e.name==='AbortError')throw Error('官方伺服器沒有回應，請稍後再試。');
-  if(e instanceof TypeError)throw Error('連不到官方紀錄伺服器，請檢查網路或廣告阻擋外掛後再試。');
-  throw e;
- }finally{clearTimeout(t)}
-}
-async function giFetchAll(key,tick){
- const pools={},skip=[],types=Object.keys(POOLS);
- for(let i=0;i<types.length;i++){
-  tick(i,types.length,POOLS[types[i]]);
-  // 主要四池被拒絕＝連結無效；其餘卡池單獨被拒絕時略過並告知，不影響整次匯入
-  try{const rows=giRows(await giQuery(key,types[i]));if(rows.length)pools[types[i]]=rows}
-  catch(e){if(!e.refused||+types[i]<=4)throw e;skip.push(POOLS[types[i]])}
-  await new Promise(r=>setTimeout(r,120));
- }
- return {pools,skip};
-}
-const giSay=(html,cl='')=>{const m=$('giMsg');if(m){m.className='giMsg '+cl;m.innerHTML=html}};
-async function giRun(key){
- if(giBusy)return;
- if(!key){giSay('讀不出查詢資料。請確認貼上的是遊戲喚取紀錄的完整連結。','bad');return}
- if(!giCanFetch()){giSay('Claude 公開頁不能連到官方伺服器。請到 <a href="'+GI_SITE+'" target="_blank" rel="noopener">獨立版的抽卡紀錄 ↗</a> 用同樣步驟匯入。','bad');return}
- giBusy=true;const go=$('giGo');if(go)go.disabled=true;
- try{
-  const {pools,skip}=await giFetchAll(key,(i,n,name)=>giSay('讀取中 '+(i+1)+' / '+n+'：'+esc(name)+'<span class="giBar"><i style="width:'+Math.round(i/n*100)+'%"></i></span>'));
-  if(!Object.keys(pools).length)throw Error('官方伺服器沒有回傳任何紀錄，連結多半已過期。請在遊戲裡重新打開喚取紀錄，再匯入一次。');
-  const r=importPools({uid:key.uid,pools});giLink='';renderTracker();
-  const total=r.rows.reduce((x,y)=>x+y.got,0),gap=r.rows.filter(x=>x.gap);
-  if($('giBox'))for(const id of ['giUrl','giRec','giFile'])if($(id))$(id).value='';
-  giSay((r.count?'✓ 已匯入「'+esc(r.name)+'」，新增 '+r.count+' 筆（讀到 '+total+' 筆）。':'✓ 紀錄已是最新，沒有新增（讀到 '+total+' 筆）。')+
-   '<span class="giSum">'+r.rows.map(x=>'<b>'+esc(POOLS[x.k])+'</b> '+x.got+' 抽'+(x.add&&x.add!==x.got?'（新 '+x.add+'）':'')).join('　')+'</span>'+
-   (gap.length?'<span class="giWarn">'+gap.map(x=>esc(POOLS[x.k])).join('、')+' 的新舊紀錄沒有重疊，中間可能有缺，第一個五星的抽數請自行核對。</span>':'')+
-   (skip.length?'<span class="giWarn">官方沒有提供這些卡池的紀錄：'+skip.map(esc).join('、')+'。</span>':'')+
-   (r.ok?'':'<span class="giWarn">尚未寫入本機，請先備份。</span>'),r.ok?'ok':'bad');
- }catch(e){giSay(esc(e.message)+' 原有紀錄沒有變更。','bad')}
- finally{giBusy=false;const b=$('giGo');if(b)b.disabled=false}
-}
-async function giTakeFile(file){
- if(!file||giBusy)return;giLink='';
- if(file.size>512<<20){giSay('檔案超過 512 MB，請確認選到的是 Client.log。','bad');return}
- giBusy=true;
- try{
-  giSay('正在本機搜尋紀錄連結…');
-  const url=await giScanLog(file,v=>giSay('正在本機搜尋紀錄連結… '+Math.round(v*100)+'%'));
-  if(!url||!giParse(url)){giSay('這個檔案裡沒有喚取紀錄連結。請先在遊戲裡打開喚取紀錄、等清單出現，再重新選一次檔案。','bad');return}
-  giLink=url;giSay('✓ 找到紀錄（UID '+esc(giParse(url).uid)+'）。按「匯入資料」開始讀取。','ok');
- }catch{giSay('讀不到這個檔案。請關閉遊戲後再選一次。','bad')}
- finally{giBusy=false}
-}
-const GI_TABS={win:'Windows',android:'安卓',ps5:'PS5',xbox:'Xbox',other:'iOS／Mac'};
-function giRender(){
- const box=$('giBody');if(!box)return;
- const li=(t,b='')=>'<li><b>'+t+'</b>'+(b?'<div>'+b+'</div>':'')+'</li>',path=t=>'<code class="giPath">'+esc(t)+'</code>';
- const url='<input type="text" id="giUrl" autocomplete="off" spellcheck="false" aria-label="喚取紀錄連結" placeholder="https://aki-gm-resources-oversea.aki-game.net/aki/gacha/index.html#/record?…">';
- const steps={
-  win:li('在遊戲裡打開喚取紀錄','進入喚取頁面，按「喚取記錄」，等清單顯示出來。')+
-   li('選擇 Client.log','<label class="giDrop" id="giDrop"><input type="file" id="giFile" accept=".log,.txt" aria-label="選擇 Client.log"><span><b>選擇檔案</b>，或把 Client.log 拖到這裡</span></label><details><summary>檔案在哪裡？</summary><p>在遊戲安裝資料夾裡，常見位置：</p>'+
-    path('C:\\Wuthering Waves\\Wuthering Waves Game\\Client\\Saved\\Logs\\Client.log')+path('Steam\\steamapps\\common\\Wuthering Waves\\Client\\Saved\\Logs\\Client.log')+path('Epic Games\\WutheringWavesj3oFh\\Wuthering Waves Game\\Client\\Saved\\Logs\\Client.log')+
-    '<p>找不到連結時，可改選同一個遊戲資料夾裡的：</p>'+path('Client\\Binaries\\Win64\\ThirdParty\\KrPcSdk_Global\\KRSDKRes\\KRSDKWebView\\debug.log')+'</details><details><summary>已經有連結？直接貼上</summary>'+url+'</details>'),
-  android:li('打開喚取頁面，先不要點紀錄')+li('關閉網路','開啟飛行模式，Wi-Fi 也要關。')+li('按「喚取記錄」','畫面會顯示無法載入。長按錯誤頁的文字，全選並複製。')+li('恢復網路，貼到這裡',url),
-  ps5:li('在遊戲裡打開喚取紀錄')+li('按手把的 OPTIONS，選「頁面資訊」','網址裡的 player_id 是 UID，record_id 是紀錄 ID。')+li('輸入這兩項','<div class="giPair"><input type="text" id="giUid" inputmode="numeric" autocomplete="off" aria-label="UID" placeholder="UID（9 位數字）"><input type="text" id="giRec" autocomplete="off" spellcheck="false" aria-label="紀錄 ID" placeholder="紀錄 ID（record_id）"></div>'),
-  xbox:li('在遊戲裡打開喚取紀錄')+li('選取並複製網址列的網址')+li('用主機的瀏覽器打開這個網站，貼到這裡',url),
-  other:li('用同一個帳號登入 Windows 或安卓版','iOS 和 Mac 沒有簡單的取得方式。常見教學會要求安裝憑證來攔截網路流量，有安全風險，這裡不建議。同伺服器的進度共通，在其他裝置匯入的紀錄是一樣的。')+li('如果你已經有紀錄連結，貼到這裡',url)};
- $('giTabs').innerHTML=Object.entries(GI_TABS).map(([k,t])=>'<button type="button" data-gi="'+k+'" aria-pressed="'+(k===giTab)+'">'+t+'</button>').join('');
- box.innerHTML=(giCanFetch()?'':'<p class="giHere">這個頁面在 Claude 裡執行，不能連到官方伺服器。請到 <a href="'+GI_SITE+'" target="_blank" rel="noopener">獨立版的抽卡紀錄 ↗</a> 匯入。要把紀錄帶回來，在獨立版按「複製備份」，再貼到下面的「匯入舊版或單一帳號 JSON」。</p>')+
-  '<ol class="giSteps">'+steps[giTab]+li('按「匯入資料」','<button type="button" class="btn primary" id="giGo"'+(giBusy?' disabled':'')+'>匯入資料</button><p class="giMsg" id="giMsg" role="status" aria-live="polite"></p>')+'</ol>'+
-  '<p class="hint">檔案只在你的瀏覽器裡讀取，不會上傳。查詢直接送到庫洛官方伺服器，連結不會存下來。連結等同查詢你紀錄的鑰匙，請不要傳給別人。官方只提供近期的紀錄，定期匯入才能累積完整歷史。</p>';
-}
-if($('giBox')){
- giRender();$('giBox').open=!Object.values(gacha.pools||{}).some(l=>l.length);
- $('giBox').addEventListener('click',e=>{
-  const t=e.target.closest('[data-gi]');if(t){if(giBusy)return;giTab=t.dataset.gi;giLink='';giRender();$('giTabs').querySelector('[data-gi="'+giTab+'"]')?.focus();return}
-  if(e.target.id!=='giGo')return;
-  if(giTab==='ps5'){const u=$('giUid').value,r=$('giRec').value;giRun(giParse(r)||giKey({uid:u,rec:(r.match(/record_id=([0-9a-z]+)/i)||[,r])[1]}));return}
-  const text=$('giUrl')?.value.trim()||giLink;
-  if(!text){giSay(giTab==='win'?'請先選擇 Client.log，或貼上紀錄連結。':'請先貼上紀錄連結。','bad');return}
-  giRun(giParse(text));
- });
- $('giBox').addEventListener('change',e=>{if(e.target.id==='giFile')giTakeFile(e.target.files[0])});
- for(const n of ['dragenter','dragover','dragleave','drop'])$('giBox').addEventListener(n,e=>{
-  const d=e.target.closest('#giDrop');if(!d)return;e.preventDefault();d.classList.toggle('over',n==='dragenter'||n==='dragover');
-  if(n==='drop')giTakeFile(e.dataTransfer.files[0]);
- });
-}
-// 所有活動及版本圖共用台灣時間。之後更新只需加入下一筆資料與對應版本圖。
+// 版本圖共用台灣時間。之後更新只需加入下一筆資料與對應版本圖。
 const releases=[
- {start:'2026-11-12T11:00:00+08:00',version:'3.8',name:'舊夢凋零的百合',image:'v38.jpg',post:5708,
-  event:{from:'2026-12-03T10:00:00+08:00',to:'2026-12-21T12:00:00+08:00',title:'秧秧・玄翎、緋雪｜12/21 11:59 截止（伺服器時間）',post:5850}},
+ {start:'2026-11-12T11:00:00+08:00',version:'3.8',name:'舊夢凋零的百合',image:'v38.jpg',post:5708},
  {start:'2026-12-22T11:00:00+08:00',version:'4.0',name:'歸於暮鄉的舊痂',image:'v40.jpg',post:5915}
 ];
 function showRelease(now=Date.now()){
  const row=releases.filter(x=>Date.parse(x.start)<=now).at(-1)||releases[0];
- const next=releases[releases.indexOf(row)+1],ev=row.event;
- const live=ev&&now>=Date.parse(ev.from)&&now<Date.parse(ev.to);
+ const next=releases[releases.indexOf(row)+1];
  const url='https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/';
  $('versionHero').dataset.version=row.version;
  $('versionHero').style.backgroundImage='linear-gradient(90deg,#090f22 3%,#0b142af5 24%,#10193395 42%,transparent 64%),url("'+row.image+'")';
  $('releaseName').textContent='鳴潮 '+row.version+'　'+row.name;
- $('eventLink').href=url+(live?ev.post:row.post);
- $('eventLink').textContent=live?ev.title:row.version+' 版本公告 ↗';
+ $('eventLink').href=url+row.post;
+ $('eventLink').textContent=row.version+' 版本公告 ↗';
  $('nextLink').href=next?url+next.post:'https://wutheringwaves.kurogames.com/zh-tw/main/news';
  $('nextLink').textContent=next?next.version+' 預告 ↗':'最新消息 ↗';
 }
-// 當期卡池：官方 4.0 活動日曆與第一階段喚取公告（2026-12-19～21）。新一期資料加在最後即可，畫面依時間自動切換。
-// 起訖為伺服器時間；倒數以 UTC+8（港澳台、亞洲、東南亞服）計。r＝[五星角色, 專屬五星武器, 是否新角色]
-const poolPhases=[
- {ver:'4.0',name:'第一期',from:'2026-12-22T11:00:00+08:00',to:'2027-01-14T09:59:59+08:00',r:[['安娜','魘欲',1],['愛彌斯','永遠的啟明星'],['莫寧','宙算儀軌']],four:['熾霞','莫特斐','燈燈'],arms:['Discord','Commando of Conviction','Jinzhou Keeper']},
- {ver:'4.0',name:'第二期',from:'2027-01-14T10:00:00+08:00',to:'2027-02-01T11:59:59+08:00',r:[['露希爾','喵嗚',1],['清宵','雲琅'],['達妮婭','贗作的矮星']],four:['秋水','秧秧','卜靈'],arms:['Relativistic Jet','Fusion Accretion','Marcato']},
- {ver:'4.0',name:'聯動返場',collab:1,note:'《電馭叛客：邊緣行者》聯動。官方表示這次結束後不再返場，抽卡用捕夢波紋和銘影波紋。',from:'2026-12-22T11:00:00+08:00',to:'2027-02-01T11:59:59+08:00',r:[['露西','蜃影'],['蕾貝卡','碎骨']],four:['熾霞','莫特斐','燈燈'],arms:['Discord','Commando of Conviction','Jinzhou Keeper']}
-];
-const poolLeft=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+' 天 '+h+' 小時':h?h+' 小時 '+m%60+' 分':m%60+' 分'};
-const poolDate=t=>{const d=new Date(Date.parse(t)+8*3600e3);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
-function poolGroup(p,now){
- const live=now>=Date.parse(p.from),end=Date.parse(p.to)-now;
- return '<div class="npGroup'+(p.collab?' collab':'')+'"><div class="npHead"><b>'+p.ver+' '+p.name+'</b><span class="npLeft'+(live&&end<3*864e5?' soon':'')+'">'+(live?'還剩 '+poolLeft(end):'還有 '+poolLeft(Date.parse(p.from)-now)+'開始')+'</span><small>'+(live?'':poolDate(p.from)+' ～ ')+(live?'到 ':'')+poolDate(p.to)+'</small></div>'+
- '<div class="npCards">'+p.r.map(([n,w,isNew])=>'<div class="npCard" style="--el:'+elVar(CH[n][2])+'"><button type="button" data-build="'+esc(n)+'" title="看'+esc(n)+'怎麼養"><img src="'+iconOf(n)+'" alt=""><span><b>'+esc(n)+(isNew?'<i>新</i>':'')+'</b><small>'+CH[n][2]+' · '+CH[n][3]+'</small></span></button><button type="button" class="npArm" data-weapon="'+esc(w)+'" title="看'+esc(w)+'的升級材料"><img src="'+iconOf(w)+'" alt=""><small>專武</small> '+esc(w)+'</button></div>').join('')+'</div>'+
- '<p class="npFour"><span>四星角色　'+p.four.map(esc).join('、')+'</span><span>四星武器　'+p.arms.map(e=>esc(Object.values(WEAPONS).flat().find(x=>x[0]===e)?.[1]||e)).join('、')+'</span></p>'+(p.note?'<p class="npNote">'+p.note+'</p>':'')+'</div>';
-}
-let poolsOpen=true;try{poolsOpen=sessionStorage.getItem('npOpen')!=='0'}catch{}
-$('nowPools').addEventListener('toggle',e=>{if(!e.target.classList.contains('npAll'))return;poolsOpen=e.target.open;try{sessionStorage.setItem('npOpen',poolsOpen?'1':'0')}catch{}},true);
-const openPools=()=>{const d=$('nowPools').querySelector('.npAll');if(d)d.open=true;$('nowPools').scrollIntoView({block:'start'})};
-function showPools(now=Date.now()){
- const box=$('nowPools');if(!box)return;
- if(store.get('inv',null)===null&&nowUp(now).length){inv.up=nowUp(now);renderInv()} // 沒設定過庫存時，四星 UP 直接用當期
- const live=poolPhases.filter(p=>now>=Date.parse(p.from)&&now<=Date.parse(p.to)),main=live.filter(p=>!p.collab),next=poolPhases.filter(p=>now<Date.parse(p.from)&&!p.collab).slice(0,1);
- const open=box.querySelector('.npNext')?.open,focus=box.contains(document.activeElement)&&document.activeElement.closest('summary')?.className;
- const faces=main[0]?'<span class="npMini">'+main[0].r.map(x=>'<img src="'+iconOf(x[0])+'" alt="">').join('')+'<small>'+main[0].r.map(x=>esc(x[0])).join('、')+'<br>還剩 '+poolLeft(Date.parse(main[0].to)-now)+'</small></span>':'';
- box.innerHTML='<details class="npAll"'+(poolsOpen?' open':'')+'><summary class="npTitle"><h2>當期卡池</h2>'+faces+'<span class="npTog"></span></summary>'+
- (live.length?live.map(p=>poolGroup(p,now)).join(''):'<p class="hint">目前沒有收錄到進行中的卡池，請以遊戲內喚取頁面為準。</p>')+
- (next.length?'<details class="npNext"'+(open||!main.length?' open':'')+'><summary class="npMore">下一期：'+next[0].r.map(x=>esc(x[0])).join('、')+'<small>'+poolDate(next[0].from)+' 開始</small><span class="npTog"></span></summary>'+poolGroup(next[0],now)+'</details>':'')+
- '<p class="npTip">時間是伺服器時間，倒數以港澳台、亞洲、東南亞服（UTC+8）計算；歐美服請看遊戲內倒數。<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news" target="_blank" rel="noopener">官方公告 ↗</a></p></details>';
- if(focus)box.querySelector('summary.'+focus.split(' ')[0])?.focus({preventScroll:true});
- const line=main.length?'當期限定：'+main[0].r.map(x=>x[0]).join('、')+'，還剩 '+poolLeft(Date.parse(main[0].to)-now):'';
- document.querySelectorAll('.npLine').forEach(a=>{a.hidden=!line;a.textContent=line+' →'});
-}
-document.querySelectorAll('.npLine').forEach(a=>a.onclick=()=>setTimeout(openPools,80));
+const timeLeft=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+' 天 '+h+' 小時':h?h+' 小時 '+m%60+' 分':m%60+' 分'};
 if(typeof document.addEventListener==='function'){
- document.addEventListener('visibilitychange',()=>{if(!document.hidden){showRelease();showPools()}});
- setInterval(()=>{if(!document.hidden)showPools()},60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRelease()});
  setInterval(()=>{if(!document.hidden&&!$('v-home').hidden)showRelease()},60000);
 }
 
@@ -6772,14 +5897,14 @@ function validate(d){
  const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
  const squad=t=>t&&Array.isArray(t.slots)&&t.slots.length===3&&t.slots.every(s=>s===null||Object.hasOwn(CH,s))&&typeof t.name==='string'&&typeof t.note==='string';
  const shape=x=>x&&typeof x==='object'&&!Array.isArray(x);
- if(!shape(d)||!d.echo||!d.topup||!d.oSel||Object.keys(d).some(k=>!allowed.includes(k)||d[k]==null||d[k]===false))return false;
+ if(!shape(d)||!Object.keys(d).length||Object.keys(d).some(k=>!allowed.includes(k)||d[k]==null||d[k]===false))return false;
  if(Object.hasOwn(d,"axes")&&!validAxes(d.axes))return false;
  if(Object.hasOwn(d,'workshop')&&!validWorkshop(d.workshop,d.accts))return false;
  if(Object.hasOwn(d,'drillPrefs')&&!validDrillPrefs(d.drillPrefs))return false;
  const validPlan=p=>shape(p)&&typeof p.mode==='string'&&Object.hasOwn(modes,p.mode)&&typeof p.guar==='boolean'&&
  Object.keys(p).every(k=>Object.hasOwn(defaultPlan,k)||['days','daily','extra'].includes(k)&&int(p[k],99999))&&Object.keys(defaultPlan).every(k=>['mode','guar'].includes(k)||(['corals','useChain','usedChain'].includes(k)&&!Object.hasOwn(p,k))||
  (k==='useChain'?typeof p[k]==='boolean':
- int(p[k],+$(k).max||($(k).options.length-1+Number(k.endsWith('Want'))))&&(!k.endsWith('Want')||p[k]>=1)));
+ int(p[k],PLAN_CAP[k])&&(!k.endsWith('Want')||p[k]>=1)));
  if(d.plan&&!validPlan(d.plan))return false;
  if(d.profiles&&(!shape(d.profiles)||!Object.entries(d.profiles).every(([k,p])=>Object.hasOwn(d.accts?.list||{},k)&&k!==d.accts.cur&&validPlan(p))))return false;
  if(d.accts&&(!shape(d.accts)||!shape(d.accts.list)||typeof d.accts.cur!=='string'||!Object.hasOwn(d.accts.list,d.accts.cur)||!Object.entries(d.accts.list).every(([k,a])=>/^a\d+$/.test(k)&&typeof a.name==='string'&&(!a.uid||typeof a.uid==='string'&&/^\d{1,20}$/.test(a.uid))&&validPools(a.pools)&&Object.values(a.pools).every(l=>l.every(r=>Number.isInteger(r.q))))))return false;
@@ -6788,7 +5913,7 @@ function validate(d){
  if(d.inv&&(!shape(d.inv)||!Array.isArray(d.inv.up)||!shape(d.inv.four)||!shape(d.inv.std)))return false;
  if(d.inv&&(!d.inv.up.every(n=>FOUR.includes(n))||d.inv.up.length>3||![...Object.values(d.inv.four),...Object.values(d.inv.std)].every(v=>v===-1||int(v,6))))return false;
  if(d.tier&&(!shape(d.tier)||!Object.entries(d.tier).every(([n,t])=>Object.hasOwn(CH,n)&&TIERS.some(r=>r[0]===t))))return false;
- if(d.topup&&(!Array.isArray(d.topup)||d.topup.length!==TOPUP.length||!d.topup.every((q,i)=>int(q,TOPUP[i][7]||9999))))return false;
+ if(d.topup&&(!Array.isArray(d.topup)||d.topup.length!==TOPUP_CAP.length||!d.topup.every((q,i)=>int(q,TOPUP_CAP[i]||9999))))return false;
  if(d.oSel&&(!shape(d.oSel)||!Object.entries(d.oSel).every(([n,v])=>subOf(n)?.[1].includes(v))))return false;
  return (!d.teams||Array.isArray(d.teams)&&d.teams.every(squad))&&(!d.teamDraft||squad(d.teamDraft))
 }
@@ -7101,6 +6226,7 @@ function drillInput(k){
    const t=now-drill.passStart,le=drill.lapErrs,acc=drillAcc(drill.lapHits||0,le);
    if(practiceLoop){
     const rec=!drill.best||t<drill.best;
+    if(rows.every((_,i)=>drill.marks['l'+i]||!drillStep(g,true,i).length))window.wuDrillLog?.(g.members,t,le); // 只記完整跟打的一圈
     drill.last=t;drill.best=drill.best?Math.min(drill.best,t):t;drill.hist=[{n:drill.laps+1,t,e:le,a:acc},...(drill.hist||[])].slice(0,5);
     drill.banner={kind:le?'warn':'ok',text:(le?'第 '+(drill.laps+1)+' 圈完成':'★ 第 '+(drill.laps+1)+' 圈全對')+(rec&&drill.hist.length>1?' · 新紀錄！':''),sub:drillSec(t)+' · 失誤 '+le+' · 命中 '+acc,t:now};
    }else{drill.boot=t;drill.banner={kind:le?'warn':'ok',text:le?'啟動段完成':'★ 啟動段全對',sub:drillSec(t)+' · 失誤 '+le+' · 接著進入循環',t:now}}
@@ -7192,7 +6318,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
 // v3.2 全站搜尋（/ 或 Ctrl+K）與首頁重置倒數
 (function(){
  const dlg=document.createElement('dialog');dlg.id='cmdk';dlg.setAttribute('aria-label','全站搜尋');
- dlg.innerHTML='<div class="ck-box"><div class="ck-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="ckQ" type="search" placeholder="搜尋工具、角色或隊伍，例如：抽卡、鎖暝、心鎖守" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="ckList" aria-expanded="true"><button type="button" class="btn close" id="ckClose" aria-label="關閉">×</button></div><ul id="ckList" role="listbox" aria-label="搜尋結果"></ul><p class="ck-foot">↑↓ 選擇　Enter 前往　Esc 關閉　·　任何頁面按 / 或 Ctrl+K 都能開啟</p></div>';
+ dlg.innerHTML='<div class="ck-box"><div class="ck-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><input id="ckQ" type="search" placeholder="搜尋工具、角色或隊伍，例如：深塔、鎖暝、心鎖守" aria-label="全站搜尋" autocomplete="off" role="combobox" aria-controls="ckList" aria-expanded="true"><button type="button" class="btn close" id="ckClose" aria-label="關閉">×</button></div><ul id="ckList" role="listbox" aria-label="搜尋結果"></ul><p class="ck-foot">↑↓ 選擇　Enter 前往　Esc 關閉　·　任何頁面按 / 或 Ctrl+K 都能開啟</p></div>';
  document.body.appendChild(dlg);
  const open=document.createElement('button');open.id='ckOpen';open.type='button';open.className='way';open.setAttribute('aria-label','全站搜尋（快捷鍵 /）');
  open.innerHTML='<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>搜尋</span><kbd>/</kbd>';
@@ -7201,13 +6327,11 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
  const norm=t=>(typeof guideNormalize==='function'?guideNormalize(String(t)):String(t)).toLowerCase();
  const go=(hash,after)=>{dlg.close();if(location.hash!=='#'+hash){location.hash=hash;setTimeout(after,60)}else after()};
  function build(){
-  const words={home:'保底 星聲 預算 首頁',tracker:'匯入 喚取 紀錄 Client.log 歐非 墊抽 五星',gacha:'機率 期望 彩珊瑚',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度',packs:'儲值 課金 月卡 價格',topup:'儲值 課金 累充',terms:'英文 翻譯 譯名','echo-odds':'副詞條 調諧'};
-  const tools=VIEWS.filter(v=>v!=='workshop'&&v!=='echo-score').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'工具',t:(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
-  tools.push({k:'工具',t:'匯入喚取紀錄',d:'從遊戲帶入抽卡紀錄',s:'抽卡 Client.log',run:()=>go('tracker',()=>{$('giBox').open=true;$('giBox').scrollIntoView({block:'start'})})},
-   {k:'工具',t:'當期卡池',d:'現在的限定角色、武器和剩餘時間',s:'卡池 UP 限定 復刻 下一期 倒數',run:()=>go('home',openPools)},
-   {k:'工具',t:'練軸器教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
-   {k:'工具',t:'備份與還原',d:'資料管理',s:'下載 匯出 匯入 存檔 換手機 換電腦 帳號',run:()=>{dlg.close();$('backup').click()}});
-  const lab=[...document.querySelectorAll('#labMenu [data-lab]')].map(b=>({k:'養成',t:b.querySelector('span').firstChild.textContent,d:b.querySelector('small').textContent,s:'養成 實戰 '+b.dataset.lab+' '+b.textContent,run:()=>{dlg.close();b.click()}}));
+  const words={home:'首頁 繼續練習',tower:'逆境深塔 深境區 海墟 分隊 疲勞 耐力 排隊 三隊 四隊',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度',terms:'英文 翻譯 譯名'};
+  const tools=VIEWS.filter(v=>v!=='workshop').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'工具',t:(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
+  tools.push({k:'工具',t:'練軸器教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
+   {k:'工具',t:'備份與還原',d:'資料管理',s:'下載 匯出 匯入 存檔 換手機 換電腦 帳號 切換 新增',run:()=>{dlg.close();$('backup').click()}});
+  const lab=[...document.querySelectorAll('#labMenu [data-lab]')].map(b=>({k:'角色',t:b.querySelector('span').firstChild.textContent,d:b.querySelector('small').textContent,s:'配裝 '+b.dataset.lab+' '+b.textContent,run:()=>{dlg.close();b.click()}}));
   const chars=Object.keys(CH).map(n=>({k:'角色',t:n,d:[CH[n][1],CH[n][2],CH[n][3]].filter(Boolean).join(' · '),s:n+' '+(typeof aliasAxis==='function'?aliasAxis(n):'')+' '+CH[n][1],img:iconOf(n),run:()=>go('characters',()=>{$('cq').value=n;$('cq').dispatchEvent(new Event('input'));$('cq').scrollIntoView({block:'center'})})}));
   const teams=rotationBook.filter(g=>!g.custom).map(g=>({k:'隊伍',t:g.members.join(' / '),d:g.title,s:g.members.join(' ')+' '+g.members.map(m=>m[0]).join('')+' '+g.title+' '+g.members.map(m=>typeof aliasAxis==='function'?aliasAxis(m):'').join(' '),img:iconOf(g.members[0]),run:()=>go('teams',()=>{pickTeam(g.members)})}));
   items=[...tools,...lab,...chars,...teams];
@@ -7215,7 +6339,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
  function render(){
   const q=norm($('ckQ').value.trim());
   const words=q.split(/\s+/).filter(Boolean);
-  shown=(words.length?items.map(it=>{const hay=norm(it.t+' '+(it.s||'')+' '+(it.d||''));if(!words.every(w=>hay.includes(w)))return null;const t=norm(it.t);return [it,(t.startsWith(words[0])?0:t.includes(words[0])?1:2)+({工具:0,養成:.1,角色:.2,隊伍:.3}[it.k])]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):items.filter(it=>it.k==='工具'||it.k==='養成')).slice(0,40);
+  shown=(words.length?items.map(it=>{const hay=norm(it.t+' '+(it.s||'')+' '+(it.d||''));if(!words.every(w=>hay.includes(w)))return null;const t=norm(it.t);return [it,(t.startsWith(words[0])?0:t.includes(words[0])?1:2)+({工具:0,角色:it.img?.2:.1,隊伍:.3}[it.k])]}).filter(Boolean).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):items.filter(it=>it.k==='工具'||it.k==='角色'&&!it.img)).slice(0,40);
   sel=Math.min(sel,Math.max(0,shown.length-1));
   $('ckList').innerHTML=shown.length?shown.map((it,i)=>'<li role="option" id="ck'+i+'" data-i="'+i+'" aria-selected="'+(i===sel)+'"><span class="ck-k">'+it.k+'</span>'+(it.img?'<img alt="" src="'+esc(it.img)+'">':'')+'<b>'+esc(it.t)+'</b>'+(it.d?'<small>'+esc(it.d)+'</small>':'')+'</li>').join(''):'<li class="ck-none">找不到符合的項目，試試角色名、拼音或工具名稱。</li>';
   $('ckQ').setAttribute('aria-activedescendant',shown.length?'ck'+sel:'');
@@ -7420,4 +6544,4 @@ async function drillMiniToggle(){
  }
 }
 
-renderInv();renderTracker();$('e-focus').value=store.get('focus',$('e-focus').value);$('example').hidden=store.get('scored',false);renderEchoRows();scoreEcho();renderOddsRows();calcA();calcB();calcC();renderTopup();renderPacks();renderTerms();loadPlan();route();
+renderAcctBar();renderTerms();route();
