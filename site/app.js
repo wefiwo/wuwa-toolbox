@@ -5689,7 +5689,7 @@ const heartGuide=matching(["心","鎖暝","守岸人"]);
 const officialKeys=new Set(Object.entries(window.WuOfficial||{}).flatMap(([c,o])=>o.team.length===2?o.team[0].flatMap(b=>o.team[1].map(z=>guideKey([c,b,z]))):[]));
 if(officialKeys.size){rotationBook.splice(0,rotationBook.length,...rotationBook.filter(g=>officialKeys.has(guideKey(g.members))));bookN=-1}
 // 圖解與文字使用同一份步驟。區塊寬度只供閱讀。
-let axes=store.get('axes',{}),axisText=false,axisBase=false,axisFilter='all',cursor=0;
+let axes=store.get('axes',{}),axisText=innerWidth<700,axisBase=false,axisFilter='all',cursor=0;
 const stages=['開場','重複'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
@@ -5796,7 +5796,7 @@ function axisPanel(g,loop,step){
  cursor=Math.max(0,Math.min(cursor,phase.length-1));
  const btn=(id,title,pr)=>'<button type="button" id="'+id+'" class="plain" '+(pr==null?'':'aria-pressed="'+pr+'"')+'>'+title+'</button>';
  const sub=g.easy&&!chosen.custom?'<div class="cfTag subTag"><span>'+esc(axSrc(g))+'</span>'+(g.video?guideLink(videoUrl(g),'▶ 看原片','cfMovie'):guideLink(g.ref,g.ref.includes('kurobbs')?'看文字原文':'看官方攻略','cfMovie'))+'</div>':laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
- return sub+source+check+'<div class="axTools"><div>'+btn('axDiagram','圖解軸',!axisText)+btn('axText','文字軸',axisText)+'</div><div>'+
+ return sub+source+check+'<div class="axTools"><div>'+btn('axDiagram','看圖',!axisText)+btn('axText','看文字',axisText)+'</div><div>'+
  (has&&!g.custom?btn('axBase',chosen.custom?'看原教學':'看我的軸'):'')+'</div></div>'+
  (axisText?'<div class="axCaption">'+stages[p]+'軸 · '+guide+'</div>':diagram(chosen,p,step))+
  '<details class="axMore"><summary>更多：編輯、複製、匯出圖片</summary><div>'+btn('axEdit','編輯排軸')+btn('axCopy','複製文字')+btn('axExport','匯出圖片')+'</div></details><div class="axLegend">'+legend+'</div>'+(chosen.info?'<div class="axInfo">'+chosen.info+'</div>':'')+
