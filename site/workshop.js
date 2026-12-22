@@ -44,7 +44,7 @@ for(const [k,d] of dpsBy)if(!keys.has(k)){keys.add(k);teamRows.push({m:d.m,i:-3}
 const dpsOf=m=>{const d=dpsBy.get(guideKey(m));if(!d)return null;const ok=d.v.filter(x=>!x[2]||x[2]>=7),pick=ok.length?ok.reduce((a,b)=>b[0]>a[0]?b:a):d.v.reduce((a,b)=>b[2]>a[2]?b:a),top=d.v.reduce((a,b)=>b[0]>a[0]?b:a);return {lead:d.m[0],pick,top}}
 const wan=v=>(Math.round(v*10+1e-6)/10).toFixed(1)+' 萬'
 const dpsText=m=>{const d=dpsOf(m);if(!d)return '沒有 DPS 數據，依強度榜推估名次';const [v,a,e,st]=d.pick;return `<b>${wan(v)} DPS</b>（${AXIS[a]}${e?`，好上手 ${e}・穩定 ${st}`:''}）${d.top[0]>v+.05?`　${AXIS[d.top[1]]}可到 ${wan(d.top[0])}`:''}`}
-const hasVideo=m=>!!matching(m)?.cf
+const hasVideo=m=>!!bookOf(m)?.cf
 function pickHero(){return `<div class="lx-card lx-person">${head(n,68)}<div>${select('lx-hero','共鳴者',roster,n)}<div class="lx-line">${CH[n][2]} · ${CH[n][3]}　${has(n)?chain(n)+' 鏈':'未持有'}</div></div>${btn('own',n,has(n)?'已持有 ✓':'＋ 加入角色庫',has(n)?'hot':'')}${fromTeam?'<a href="#teams">回到打法 ↑</a>':''}</div>`}
 function render(){
  if(who!==accts.cur)data()
@@ -295,13 +295,13 @@ function best_(ready){
  const by=new Map;for(const r of ready){const c=leadOf(r.m);if(!by.has(c))by.set(c,r)}
  const top=[...by.values()].slice(0,5);if(!top.length)return ''
  const plain=!roster.some(x=>chain(x)>0||hasSign(x))
- return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small class="dpsLine">${dpsText(r.m)}</small><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'看打法 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只照隊伍 DPS 排。${tab('bag','設定鏈數和專武 →')}　`:'隊伍 DPS 再加上你的鏈數和武器排序，不含聲骸和等級。'}${`DPS 取自 ${guideLink(DPS_SRC,'貓眼石攻略組 3.8 版天梯榜')}，全員 0 鏈專武、單一目標；安娜的隊伍取自他的 4.0 影片。`}</small></div>`
+ return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small class="dpsLine">${dpsText(r.m)}</small><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'去練 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只照隊伍 DPS 排。${tab('bag','設定鏈數和專武 →')}　`:'隊伍 DPS 再加上你的鏈數和武器排序，不含聲骸和等級。'}${`DPS 取自 ${guideLink(DPS_SRC,'貓眼石攻略組 3.8 版天梯榜')}，全員 0 鏈專武、單一目標；安娜的隊伍取自他的 4.0 影片。`}</small></div>`
 }
 const baseName=x=>x.startsWith('漂泊者')?'漂泊者':x
 function squad(r){
  const {m,miss}=r
  const alt=miss.length===1&&r.i>=0?recCards[r.i].slots[m.indexOf(miss[0])].filter(x=>has(x)&&recMatch(recCards[r.i],m.map(y=>y===miss[0]?x:y))):[]
- return `<div class="lx-card lx-party"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈'+(hasSign(x)?'・專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):''):'缺少'}</small></button>`).join('')}</div><small class="dpsLine">${dpsText(m)}</small>${miss.length?'':`<small class="mtWhy">${powerWhy(m)}</small>`}${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'看打法 →':'看連招 →')}</div></div>`
+ return `<div class="lx-card lx-party"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈'+(hasSign(x)?'・專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):''):'缺少'}</small></button>`).join('')}</div><small class="dpsLine">${dpsText(m)}</small>${miss.length?'':`<small class="mtWhy">${powerWhy(m)}</small>`}${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'去練 →':'看連招 →')}</div></div>`
 }
 function match(){
  return `<p>比對 ${teamRows.length} 種三人組合，已有 ${roster.filter(has).length} 位。${tab('bag','編輯角色庫')}</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','抽誰能組隊'],mf)}

@@ -812,7 +812,8 @@ const simpleKeys={
 for(const g of rotationBook) for(const r of [...g.first,...g.loop||[]]){r[3]=simpleKeys[r[1]];r[4]=/協奏滿|協奏都滿|打滿協奏/.test(r[2])&&!/不必等/.test(r[2])}
 
 const guideKey=a=>a.filter(Boolean).slice().sort().join('|');
-const matching=a=>rotationBook.find(g=>guideKey(g.members)===guideKey(a));
+const bookOf=a=>rotationBook.find(g=>guideKey(g.members)===guideKey(a));
+const matching=a=>window.WuEasy?window.WuEasy.pick(a):bookOf(a);
 const videoUrl=g=>g.video.startsWith('BV')?'https://www.bilibili.com/video/'+g.video+'/':'https://www.youtube.com/watch?v='+g.video;
 const guideNormalize=t=>t.toLowerCase().replace(/[ ・·，、＋+/]/gu,'').replaceAll('風主','漂泊者氣動');
 // 原片操作表由兩輪獨立的按鍵序列產生。僅取代內建教學，玩家資料仍優先。
@@ -5707,6 +5708,7 @@ if(officialKeys.size)rotationBook.splice(0,rotationBook.length,...rotationBook.f
 let axes=store.get('axes',{}),axisText=false,axisBase=false,axisFilter='all',cursor=0;
 const stages=['啟動','循環'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的輪切軸':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
 const cfUrl=g=>'https://www.bilibili.com/video/'+g.cf.id+'/';
 function validAxes(a){
  return a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,x])=>{
@@ -5721,7 +5723,7 @@ function customGuide(m){
  return {members:m,title:'我的自訂軸',custom:true,first:toSteps(x[0]),loop:toSteps(x[1]),tip:'這份軸跟著三位隊員保存，換位置也找得到。',chapters:[]};
 }
 function syncCustom(){
- for(const k of Object.keys(axes))if(!matching(k.split('|')))rotationBook.push(customGuide(k.split('|')));
+ for(const k of Object.keys(axes))if(!bookOf(k.split('|')))rotationBook.push(customGuide(k.split('|')));
 }
 syncCustom();
 function axisView(g){
@@ -5738,7 +5740,7 @@ function axisString(g){
  return [g.members.join(' / ')+'　'+g.title,...[g.first,g.loop||g.first].map((rows,p)=>'【'+stages[p]+'】\n'+rows.map(([n,a,s,k,v],i)=>{
   const to=(rows[i+1]||(g.loop||g.first)[0])[0];
   return (i+1)+'. '+n+'　'+k+(to===n?'':v?'　→ 變奏換'+to:'　→ 換'+to);
- }).join('\n')),...(g.info?[g.info]:[]),legend,g.custom?'自訂軸':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸',...(g.cf&&!g.custom?[g.tip,cfUrl(g),...g.cf.time.map((t,i)=>(i<g.cf.time.length/2?'啟動':'循環')+' '+filmTime(t)+' '+cfUrl(g)+'?t='+t)]:[])].join('\n\n');
+ }).join('\n')),...(g.info?[g.info]:[]),legend,axSrc(g),...(g.cf&&!g.custom?[g.tip,cfUrl(g),...g.cf.time.map((t,i)=>(i<g.cf.time.length/2?'啟動':'循環')+' '+filmTime(t)+' '+cfUrl(g)+'?t='+t)]:[])].join('\n\n');
 }
 function keyLines(k){
  const toks=k.trim().split(/\s+/),lines=[[]];let used=0;
@@ -5797,19 +5799,19 @@ function drawing(g,p,icons,selected=-1,span=0,print=false){
 function diagram(g,p,step){
  const rows=p&&g.loop?g.loop:g.first;
  const [n,a,s,k]=rows[cursor];
- return '<div class="axBox"><div class="axMeta"><b>'+stages[+p]+'軸 · '+(g.custom?'自訂':g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略簡化版')+'</b><span>由左到右看順序，格寬不代表秒數</span></div>'+
+ return '<div class="axBox"><div class="axMeta"><b>'+stages[+p]+'軸 · '+(g.custom?'自訂':g.easy?'輪切':g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略簡化版')+'</b><span>由左到右看順序，格寬不代表秒數</span></div>'+
  '<div class="axScroll" id="axScroll" tabindex="0" aria-label="橫向捲動，點招式看說明">'+drawing(g,p,g.members.map(iconOf),cursor,Math.max(0,Math.min(1000,($('guideShell').clientWidth||0)-58)))+'</div>'+
  (step>=0?'':'<div class="axRead"><button id="axPrev" class="plain" aria-label="上一段" '+(cursor===0?'disabled':'')+'>‹</button><div aria-live="polite"><b>'+(cursor+1)+' / '+rows.length+'　'+n+'</b>　<span>'+esc(k)+'</span><div>'+esc(a)+' <em>'+esc(s)+'</em></div></div><button id="axNext" class="plain" aria-label="'+(cursor===rows.length-1?'進入循環':'下一段')+'">'+(cursor===rows.length-1?'↻':'›')+'</button></div>')+'</div>';
 }
 function axisPanel(g,loop,step){
- const chosen=axisView(g),cf=g.cf,p=+loop,has=!!axes[guideKey(g.members)],guide=chosen.custom?'自訂軸':g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略練習';
+ const chosen=axisView(g),cf=g.cf,p=+loop,has=!!axes[guideKey(g.members)],guide=chosen.custom?'自訂軸':g.easy?'輪切':g.cf?'原片操作':laoerSubs.has(g)?'字幕整理':'攻略練習';
  const url=cf?cfUrl(g):'';
  const check=cf?.partner&&!chosen.custom?'<div class="evidence">Claude 依長風ei 原片的片尾流程圖轉錄</div>':cf&&!chosen.custom?'<div class="evidence"><span>對照'+stages[p]+'畫面</span>'+cf.time.slice(p*cf.time.length/2,(p+1)*cf.time.length/2).map(t=>guideLink(url+'?t='+t,filmTime(t),'stamp')).join('')+'</div>':'';
  const source=cf?'<div class="cfTag"><span>'+['長風ei',cf.model,cf.seconds?cf.seconds+' 秒':'',cf.kind+'軸'].filter(Boolean).join(' · ')+'</span>'+guideLink(url,'▶ 看原片','cfMovie')+'</div>':'';
  const phase=chosen.loop&&loop?chosen.loop:chosen.first;
  cursor=Math.max(0,Math.min(cursor,phase.length-1));
  const btn=(id,title,pr)=>'<button type="button" id="'+id+'" class="plain" '+(pr==null?'':'aria-pressed="'+pr+'"')+'>'+title+'</button>';
- const sub=laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
+ const sub=g.easy&&!chosen.custom?'<div class="cfTag subTag"><span>'+esc(axSrc(g))+'</span>'+(g.video?guideLink(videoUrl(g),'▶ 看原片','cfMovie'):guideLink(g.ref,'看官方攻略','cfMovie'))+'</div>':laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
  return sub+source+check+'<div class="axTools"><div>'+btn('axDiagram','圖解軸',!axisText)+btn('axText','文字軸',axisText)+'</div><div>'+
  (has&&!g.custom?btn('axBase',chosen.custom?'看原教學':'看我的軸'):'')+'</div></div>'+
  (axisText?'<div class="axCaption">'+stages[p]+'軸 · '+guide+'</div>':diagram(chosen,p,step))+
@@ -5840,7 +5842,7 @@ async function exportAxis(g){
   svg+=label(top,'0'+(p+1)+'　'+stages[p]+'軸',17,p?'#7bdfbf':'#93caff')+'<g transform="translate(0 '+(top+12)+')">'+drawing(g,p,images,-1,W,true)+'</g>';
   top+=geometry(g,p).height+47;
  }
- svg+=label(top-4,legend,15,'#cfcabf')+label(top+22,g.info||'區塊寬度表示操作先後，並非秒數。',15,'#efece5')+label(top+46,'鳴潮工具箱　·　'+(g.custom?'自訂軸':g.cf?'原片操作':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · 字幕整理，未核對實戰':'攻略簡化版')+(g.cf&&!g.custom?'　·　長風ei　'+g.cf.id+(g.cf.partner?'　·　片尾圖':'　·　原片 '+g.cf.time.map(filmTime).join(' / ')):''),14,'#a5a199')+'</svg>';
+ svg+=label(top-4,legend,15,'#cfcabf')+label(top+22,g.info||'區塊寬度表示操作先後，並非秒數。',15,'#efece5')+label(top+46,'鳴潮工具箱　·　'+(g.custom?'自訂軸':g.easy?axSrc(g):g.cf?'原片操作':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · 字幕整理，未核對實戰':'攻略簡化版')+(g.cf&&!g.custom?'　·　長風ei　'+g.cf.id+(g.cf.partner?'　·　片尾圖':'　·　原片 '+g.cf.time.map(filmTime).join(' / ')):''),14,'#a5a199')+'</svg>';
  const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
  const img=new Image();img.src=src;await img.decode();
  const c=document.createElement('canvas'),scale=Math.min(2,7600/W);
@@ -5867,7 +5869,7 @@ function optionsFor(list){
  const key=guideKey(team.slots);
  $('drillPicks').hidden=!!$('findGuide').value.trim();$('guideCount').textContent='共 '+list.length+' 隊';const cut=!listAll&&!$('findGuide').value.trim()&&axisFilter==='all'&&!axisEl&&list.length>24;$('teamList').classList.toggle('cut',cut);$('listMore').hidden=!cut;$('listMore').textContent='顯示全部 '+list.length+' 隊';
  let ver='',idx=0;const heads={};for(const g of list){const o=axMain(g),h=heads[o.v]||=[];if(!h.includes(o.c))h.push(o.c)}
- $('teamList').innerHTML=list.map(g=>{const o=axMain(g),h=o.v===ver?'':'<h3 class="tmVer'+(idx>=24?' rest':'')+'"><b>'+o.v+' 版</b>'+heads[o.v].map(esc).join('、')+'</h3>',order=[o.c,...g.members.filter(n=>n!==o.c)];ver=o.v;return h+'<button type="button" class="tmCard'+(idx++>=24?' rest':'')+'" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+order.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+order.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small>'+(window.wuRecTag?.(g.members)||'')+'</button>'}).join('')||'<p class="empty">'+(axisFilter==='own'?'角色庫裡還湊不出這裡的隊伍。先到「我的角色」勾選你有的角色。':axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
+ $('teamList').innerHTML=list.map(g=>{const o=axMain(g),h=o.v===ver?'':'<h3 class="tmVer'+(idx>=24?' rest':'')+'"><b>'+o.v+' 版</b>'+heads[o.v].map(esc).join('、')+'</h3>',order=[o.c,...g.members.filter(n=>n!==o.c)];ver=o.v;return h+'<button type="button" class="tmCard'+(idx++>=24?' rest':'')+'" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+order.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+order.map(esc).join(' / ')+'</b><small>'+(window.WuEasy?(E=>{const l=E.list(g.members),x=matching(g.members),z=E.about(x);return z.type+'軸 '+E.stars(z.star)+(l.length>1?'<span class="nWay">共 '+l.length+' 種打法</span>':'')+(axes[guideKey(g.members)]?'<span class="nWay">我編過</span>':'')})(window.WuEasy):esc(g.title))+'</small>'+(window.wuRecTag?.(g.members)||'')+'</button>'}).join('')||'<p class="empty">'+(axisFilter==='own'?'角色庫裡還湊不出這裡的隊伍。先到「我的角色」勾選你有的角色。':axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
 }
 $('teamList').onclick=e=>{const b=e.target.closest('[data-pick]');if(b)pickTeam(rotationBook[+b.dataset.pick].members)};
 function matchGuide(){axisBase=false;drawGuide(teamFull()?matching(team.slots)||null:null)}
@@ -5894,7 +5896,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  const link=g.video&&!base.cf?guideLink(videoUrl(g),'▶ '+(g.by||'老二')+'的原片','movie'):'';
  const marks=(g.chapters||[]).map(([label,s])=>guideLink(videoUrl(g)+'&t='+s+'s',label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'chapter')).join('');
  el.innerHTML='<div class="lessonTitle"><div><h3>'+g.title+'</h3></div>'+link+'</div>'+
- (step>=0?'':'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
+ (step>=0?'':(window.wuWays?.(base)||'')+'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
  (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+g.members.map(esc).join('・')+'</b></div>':'<h3 class="wayTitle">整套打法</h3>')+
  '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場</button><button data-phase="1" aria-pressed="'+loop+'">之後一直重複</button></div></div>'+
  (window.wuRecLine?.(g.members)||'')+
@@ -6131,7 +6133,7 @@ if(typeof document.addEventListener==='function'){
 }
 
 
-const allowed=['profiles','plan','accts','teams','teamDraft','tier','inv','echo','focus','oSel','topup','scored','axes','workshop','drillPrefs'];
+const allowed=['profiles','plan','accts','teams','teamDraft','tier','inv','echo','focus','oSel','topup','scored','axes','workshop','drillPrefs','axPick'];
 function backupObject(){
  let newest=snapshot;try{newest=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')||snapshot}catch{}
  // 目前帳號、其預算及其餘帳號預算必須來自同一份資料。
@@ -6216,6 +6218,7 @@ function validate(d){
  if(Object.hasOwn(d,"axes")&&!validAxes(d.axes))return false;
  if(Object.hasOwn(d,'workshop')&&!validWorkshop(d.workshop,d.accts))return false;
  if(Object.hasOwn(d,'drillPrefs')&&!validDrillPrefs(d.drillPrefs))return false;
+ if(Object.hasOwn(d,'axPick')&&!(d.axPick&&typeof d.axPick==='object'&&!Array.isArray(d.axPick)&&Object.entries(d.axPick).length<=400&&Object.entries(d.axPick).every(([k,v])=>k.length<60&&typeof v==='string'&&v.length<240)))return false;
  const validPlan=p=>shape(p)&&typeof p.mode==='string'&&Object.hasOwn(modes,p.mode)&&typeof p.guar==='boolean'&&
  Object.keys(p).every(k=>Object.hasOwn(defaultPlan,k)||['days','daily','extra'].includes(k)&&int(p[k],99999))&&Object.keys(defaultPlan).every(k=>['mode','guar'].includes(k)||(['corals','useChain','usedChain'].includes(k)&&!Object.hasOwn(p,k))||
  (k==='useChain'?typeof p[k]==='boolean':

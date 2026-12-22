@@ -117,10 +117,11 @@ function used(t,except='',pool=''){const u={};for(const s of allSlots(t))if(s.po
 const logs=()=>obj(L.p.log)
 const recOf=m=>{const r=logs()[guideKey(m)];return r&&Number.isFinite(r.n)&&r.n>0?r:null}
 const sec=ms=>(ms/1000).toFixed(1)+' 秒'
-const recText=r=>'練過 '+r.n+' 圈 · 全對 '+(r.clean||0)+' 圈'+(r.best?' · 最快 '+sec(r.best):'')
+const recText=r=>'練過 '+r.n+' 圈 · 全對 '+(r.clean||0)+' 圈'+(r.best&&(!r.m||(x=>!x||r.v===window.WuEasy.id(x))(matching(r.m)))?' · 最快 '+sec(r.best):'')
 window.wuDrillLog=(members,ms,errs)=>{
  const all={...logs()},k=guideKey(members),r=obj(all[k])
- all[k]={n:Math.min(99999,(+r.n||0)+1),clean:Math.min(99999,(+r.clean||0)+(errs?0:1)),best:errs?(+r.best||0):Math.round(r.best?Math.min(r.best,ms):ms),last:Date.now(),m:members.slice()}
+ const v=window.WuEasy&&currentGuide?window.WuEasy.id(currentGuide):'';if(r.v!==v)r.best=0
+ all[k]={v,n:Math.min(99999,(+r.n||0)+1),clean:Math.min(99999,(+r.clean||0)+(errs?0:1)),best:errs?(+r.best||0):Math.round(r.best?Math.min(r.best,ms):ms),last:Date.now(),m:members.slice()}
  const keys=Object.keys(all);if(keys.length>200)keys.sort((a,b)=>(all[a].last||0)-(all[b].last||0)).slice(0,keys.length-200).forEach(x=>delete all[x])
  L.p.log=all;L.save();const el=$('recLine');if(el)el.outerHTML=recLine(members)
 }
@@ -209,15 +210,14 @@ function drillPicks(mode){
  const list=[...by.values()].map(o=>{const c={};for(const s of o.s)(c[s.pool||s.where.replace(/ ?第.*$/,'')]||=[]).push(s);return {...o,where:Object.entries(c).map(([k,v])=>mode==='tower'?k+' 第 '+v.map(numOf).join('、')+' 層':mode==='waste'?k:MODES.matrix.cols.find(x=>x.pool===k)?.name||k).join('，')}})
  return dpMemo[mode]={sig,any,list}
 }
-// 這套軸是誰的：影片作者，或文字攻略的出處
-const axisBy=m=>{const g=matching(m);if(!g)return '';if(g.cf)return '長風ei';if(laoerSubs.has(g))return g.by||'打遊戲的老二';const r=g.ref||'';return r.includes('kurogames')?'庫洛官方攻略':r.includes('prydwen')?'Prydwen':r.includes('gamer.com')?'巴哈姆特攻略':g.by||'打遊戲的老二'}
+const axTag=m=>{const a=window.WuEasy.about(matching(m));return a.type+'軸 '+window.WuEasy.stars(a.star)}
 const dpName={tower:'深塔',waste:'海墟',matrix:'矩陣'}
 window.wuDrillPicks=()=>{
  const el=$('drillPicks');if(!el)return
  const {any,list}=drillPicks(dpMode),live=envLive(dpMode),show=dpAll?list:list.slice(0,6)
  el.innerHTML='<h3>'+(any?'照你的角色，這期推薦練這些':'這期推薦練這些')+'</h3>'+(any?'':'<p class="dpNote">你還沒勾角色，先用全部角色推薦。<a href="#workshop">去勾我有的角色</a></p>')+
  '<div class="seg" role="group" aria-label="哪一種副本">'+Object.keys(dpName).map(m=>'<button type="button" data-dpmode="'+m+'" aria-pressed="'+(m===dpMode)+'">'+dpName[m]+'</button>').join('')+'</div>'+
- (show.length?'<div class="dpList">'+show.map(o=>{const g=live?facts(o.m,o.s[0]).g.filter(x=>!x.startsWith('推薦')):[];return '<button type="button" class="tmCard dp" data-dpgo="'+o.m.map(esc).join('|')+'"><span class="tmFaces">'+o.m.map(x=>face(x,50)).join('')+'</span><b>'+o.m.map(esc).join(' / ')+'</b><small><u>'+esc(o.where)+'</u>'+(o.mine?'<u class="my">你組好的</u>':'')+(g.length?g.join('；'):'')+'<span class="dpBy">軸來自 '+esc(axisBy(o.m))+'</span></small>'+(window.wuRecTag(o.m)||'<em class="tmRec new">還沒練過</em>')+'</button>'}).join('')+'</div>'
+ (show.length?'<div class="dpList">'+show.map(o=>{const g=live?facts(o.m,o.s[0]).g.filter(x=>!x.startsWith('推薦')):[];return '<button type="button" class="tmCard dp" data-dpgo="'+o.m.map(esc).join('|')+'"><span class="tmFaces">'+o.m.map(x=>face(x,50)).join('')+'</span><b>'+o.m.map(esc).join(' / ')+'</b><small><u>'+esc(o.where)+'</u>'+(o.mine?'<u class="my">你組好的</u>':'')+(g.length?g.join('；'):'')+'<span class="dpBy">'+axTag(o.m)+'　軸來自 '+esc(window.WuEasy.byOf(matching(o.m)))+'</span></small>'+(window.wuRecTag(o.m)||'<em class="tmRec new">還沒練過</em>')+'</button>'}).join('')+'</div>'
  :'<p class="empty">你有的角色還湊不出有完整打法的隊伍。可以在下面的全部隊伍裡挑一隊先練，或到副本組隊看差哪幾位。</p>')+
  (list.length>show.length?'<button type="button" class="btn dpMore" data-dpall="1">再看 '+(list.length-show.length)+' 隊</button>':'')
 }
@@ -330,7 +330,7 @@ function pickList(){
   return '<p class="hint">選 1～3 位。不用選滿三位。</p><div class="roster">'+list.map(x=>{const r=capOf(t,x)-(u[base(x)]||0),on=solo.includes(x),no=!on&&(r<cur.cost||solo.some(y=>base(y)===base(x)));return '<button type="button" data-twsolo="'+esc(x)+'" aria-pressed="'+on+'"'+(no?' disabled':'')+'><img loading="lazy" src="'+iconOf(x)+'" alt="">'+esc(x)+(r<cur.cost?(t.mode==='tower'?'（沒疲勞）':'（已用掉）'):'')+'</button>'}).join('')+'</div>'+(list.length?'':'<p class="empty">沒有符合的角色。</p>')
  }
  const list=L.teamRows.map(r=>front(r.m)).filter(m=>(!own||m.every(L.has))&&(!w||q.trim().split(/\s+/).every(z=>{const k=guideNormalize(z);return m.some(x=>guideNormalize(CH[x].join(' ')+' '+aliasAxis(x)).includes(k))}))).map(m=>({m,ok:m.every(x=>(u[base(x)]||0)+cur.cost<=capOf(t,x)),v:fit(m,cur,live,bs)})).sort((a,b)=>b.ok-a.ok||b.v-a.v).slice(0,60)
- return list.map(({m,ok})=>{const {g,b}=facts(m,cur,live),bv=bs.filter(b=>bossV(m,b)>0).map(b=>b.name);return '<button type="button" class="tmCard" data-twset="'+m.map(esc).join('|')+'"'+(ok?'':' disabled')+'><span class="tmFaces">'+m.map(y=>face(y)).join('')+'</span><b>'+m.map(esc).join(' / ')+'</b><small>'+(ok?'':t.mode==='tower'?'有人疲勞不夠　':'有人已經用掉　')+(g.length?'✦ '+g.join('；')+'　':'')+(b.length?'⚠ '+b.join('；')+'　':'')+(live&&t.mode==='waste'?'信物 '+tokImg(token(m).n,22)+token(m).n+'　':'')+(bv.length?'✦ 專打 '+bv.map(esc).join('、')+'　':'')+(matching(m)?(L.hasVideo(m)?'有打法和影片':'有打法'):'只有基礎連招')+(L.has(m[0])&&m.every(L.has)?'':'　缺 '+m.filter(y=>!L.has(y)).map(esc).join('、'))+'</small>'+window.wuRecTag(m)+'</button>'}).join('')||'<p class="empty">'+(own&&!L.roster.some(L.has)?'你還沒勾選擁有的角色。可以先取消「只看我有的」。':'沒有符合的隊伍。')+'</p>'
+ return list.map(({m,ok})=>{const {g,b}=facts(m,cur,live),bv=bs.filter(b=>bossV(m,b)>0).map(b=>b.name);return '<button type="button" class="tmCard" data-twset="'+m.map(esc).join('|')+'"'+(ok?'':' disabled')+'><span class="tmFaces">'+m.map(y=>face(y)).join('')+'</span><b>'+m.map(esc).join(' / ')+'</b><small>'+(ok?'':t.mode==='tower'?'有人疲勞不夠　':'有人已經用掉　')+(g.length?'✦ '+g.join('；')+'　':'')+(b.length?'⚠ '+b.join('；')+'　':'')+(live&&t.mode==='waste'?'信物 '+tokImg(token(m).n,22)+token(m).n+'　':'')+(bv.length?'✦ 專打 '+bv.map(esc).join('、')+'　':'')+(m.length===3&&matching(m)?axTag(m):'只有基礎連招')+(L.has(m[0])&&m.every(L.has)?'':'　缺 '+m.filter(y=>!L.has(y)).map(esc).join('、'))+'</small>'+window.wuRecTag(m)+'</button>'}).join('')||'<p class="empty">'+(own&&!L.roster.some(L.has)?'你還沒勾選擁有的角色。可以先取消「只看我有的」。':'沒有符合的隊伍。')+'</p>'
 }
 function drawDlg(){
  dlg.innerHTML='<div class="flex"><h2>'+esc(cur.where)+'</h2><button type="button" class="btn" id="twX" aria-label="關閉">×</button></div><div class="seg"><button type="button" data-twtab="team" aria-pressed="'+(tab==='team')+'">現成隊伍</button><button type="button" data-twtab="solo" aria-pressed="'+(tab==='solo')+'">自己挑角色</button></div><div class="twFind"><input type="search" id="twQ" value="'+esc(q)+'" placeholder="搜尋角色，例如：心、愛彌斯" aria-label="搜尋角色"><label class="check"><input type="checkbox" id="twOwn"'+(own?' checked':'')+'> 只看我有的</label></div><div id="twList">'+pickList()+'</div>'+(tab==='solo'?'<div class="twFoot"><button type="button" class="btn primary" id="twSolo"'+(solo.length?'':' disabled')+'>放入'+(solo.length?' '+solo.map(esc).join('、'):'')+'</button></div>':'')
