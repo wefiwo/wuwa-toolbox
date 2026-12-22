@@ -351,3 +351,25 @@ body.drillMini .drNext{margin-top:8px;padding:6px 10px}body.drillMini .drNav{mar
 @keyframes drBanner{0%{opacity:.4;transform:scale(.92)}10%{opacity:1;transform:scale(1.04)}18%{transform:scale(1)}82%{opacity:1}100%{opacity:0}}
 @media(max-width:510px){.drBanner{position:fixed;top:62px;left:50%;right:auto;font-size:14px;padding:6px 14px;white-space:normal;max-width:92vw;width:max-content;text-align:center;animation-name:drBannerM}.cueYou{font-size:13px}}
 @keyframes drBannerM{0%{opacity:.4;transform:translateX(-50%) scale(.92)}10%{opacity:1;transform:translateX(-50%) scale(1.04)}18%{transform:translateX(-50%)}82%{opacity:1}100%{opacity:0;transform:translateX(-50%)}}
+/* v3.5 弱點分析、只練這段、記憶模式 */
+.drQ{color:#c7b5ff!important;border-color:#8f7be0!important;background:#1b1633!important}
+.drChip.hid kbd{color:#c7b5ff;border-color:#5d4f99;border-style:dashed;background:#15122a}
+.drChip.hid.now{border-color:#8f7be0;background:#8f7be01a;opacity:1}
+.drOnly{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 2px;padding:7px 10px;border:1px solid #6d8fd6;background:#14233d;border-radius:10px;font-size:14px}
+.drOnly>span{color:#99baff;font-weight:800}
+.drOnly small{color:#a9b8d0}
+.drOnly button{margin-left:auto}
+.drWeak{margin:8px 0 2px;padding:8px 10px;border:1px solid #3b506d;border-radius:10px;background:#0e182a;font-size:14px}
+.drWeak>b{color:#ffbf65;margin-right:8px}
+.drWeak.ok>b{color:#84e6bf}
+.drWeak ol{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
+.drWeak li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.drWeak li small{color:#a9b8d0}
+.drWeak li button,.drWeak li em{margin-left:auto;font-size:13px}
+.drWeak li em{color:#99baff;font-style:normal}
+#drBlind[aria-pressed=true]{color:#c7b5ff}
+#drOnly[aria-pressed=true]{color:#99baff}
+.drill.typing .drWeak{font-size:13px;padding:6px 8px}
+body.drillMini .drWeak,body.drillMini .drOnly{display:none}
+.drWeak li button{padding:2px 8px;min-height:0}.drWeak li{line-height:1.35}
+@media(max-width:510px){.drill .drTools{row-gap:0;column-gap:10px}.drill .drTools .plain{padding-top:3px;padding-bottom:3px;min-height:34px}}
