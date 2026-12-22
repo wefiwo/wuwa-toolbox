@@ -164,9 +164,10 @@ function matches(){
  }else if(mf==='只差一位')list=options.filter(r=>r.miss.length===1)
  else if(mf==='現在能組')list=ready
  else if(mf==='抽誰能組隊'){
-  const picks=roster.filter(x=>!has(x)&&!FOUR.includes(x)&&!STD_LIST.includes(x)&&!x.startsWith('漂泊者')).map(x=>[x,options.filter(r=>r.miss.length===1&&r.miss[0]===x)]).filter(z=>z[1].length).sort((a,b)=>b[1].length-a[1].length)
+  const nowT=Date.now(),cur=new Set(poolPhases.filter(q=>nowT>=Date.parse(q.from)&&nowT<=Date.parse(q.to)).flatMap(q=>q.r.map(y=>y[0])))
+  const picks=roster.filter(x=>!has(x)&&!FOUR.includes(x)&&!STD_LIST.includes(x)&&!x.startsWith('漂泊者')).map(x=>[x,options.filter(r=>r.miss.length===1&&r.miss[0]===x)]).filter(z=>z[1].length).sort((a,b)=>cur.has(b[0])-cur.has(a[0])||b[1].length-a[1].length)
   let gap=worstGap({...plan,mode:'char',cHave:0,cWant:1,useChain:false})
-  return `<div class="lx-card"><h2>補一位限定五星</h2>依首頁的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#home">調整資源 →</a><p>依能新增的三人組合數排序，含替代隊員。請先核對當期卡池。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2><b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div><p>${rows[0].m.join(' ＋ ')}　·　${rows.filter(r=>r.v).length} 組有影片</p><small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||empty('還沒有只差一位限定五星的隊伍。先標記手上的角色，或移除篩選條件。'))
+  return `<div class="lx-card"><h2>補一位限定五星</h2>依首頁的星聲、墊抽與保底，抽到一隻最多還差 <b>${num(gap.gap)} 星聲</b>。<a href="#home">調整資源 →</a><p>當期卡池抽得到的排前面，再依能新增的三人組合數排序，含替代隊員。</p></div>`+(picks.map(([x,rows])=>`<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2>${cur.has(x)?'<span class="lx-tag">當期</span>':''}<b>＋${rows.length} 組</b>${btn('need',x,'看隊伍')}</div><p>${rows[0].m.join(' ＋ ')}　·　${rows.filter(r=>r.v).length} 組有影片</p><small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`).join('')||empty('還沒有只差一位限定五星的隊伍。先標記手上的角色，或移除篩選條件。'))
  }
  return `<p class="lx-line">${tip}　共 ${list.length} 組</p>`+(list.length?'<div class="lx-list">'+list.slice(0,take).map(squad).join('')+'</div>':empty('還沒有符合的隊伍，請先勾選已持有角色或放寬篩選。'))+(list.length>take?btn('more','match','再看 18 組'):'')
 }
