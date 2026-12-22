@@ -496,7 +496,7 @@ function renderTeamBox(){
  $('pickTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===pickTab));
  for(const k of ['ready','custom','saved'])$('pick-'+k).hidden=k!==pickTab;
  $('savedCount').textContent=teams.length?' '+teams.length:'';
- if(open&&pickTab==='ready')filterAxes();
+ if(open&&pickTab==='ready'){filterAxes();window.wuDrillPicks?.()}
  if(open&&pickTab==='custom'){renderAdvice();renderRoster()}
  $('tm-list').innerHTML=teams.length?teams.map((t,i)=>'<div class="item"><button type="button" class="tmCard" data-load="'+i+'"><span class="tmFaces">'+t.slots.filter(Boolean).map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+esc(t.name||t.slots.filter(Boolean).join(' / '))+'</b><small>'+esc([t.name?t.slots.filter(Boolean).join(' / '):'',t.note].filter(Boolean).join('　'))+'</small></button><button class="btn danger" type="button" data-rm="'+i+'">刪除</button></div>').join(''):'<p class="empty">還沒有收藏。選好隊伍後按「收藏這隊」，之後就能從這裡直接叫出來。</p>';
 }
@@ -5865,7 +5865,7 @@ function axMain(g){
 var listAll=false;
 function optionsFor(list){
  const key=guideKey(team.slots);
- $('guideCount').textContent='共 '+list.length+' 隊';const cut=!listAll&&!$('findGuide').value.trim()&&axisFilter==='all'&&!axisEl&&list.length>24;$('teamList').classList.toggle('cut',cut);$('listMore').hidden=!cut;$('listMore').textContent='顯示全部 '+list.length+' 隊';
+ $('drillPicks').hidden=!!$('findGuide').value.trim();$('guideCount').textContent='共 '+list.length+' 隊';const cut=!listAll&&!$('findGuide').value.trim()&&axisFilter==='all'&&!axisEl&&list.length>24;$('teamList').classList.toggle('cut',cut);$('listMore').hidden=!cut;$('listMore').textContent='顯示全部 '+list.length+' 隊';
  let ver='',idx=0;const heads={};for(const g of list){const o=axMain(g),h=heads[o.v]||=[];if(!h.includes(o.c))h.push(o.c)}
  $('teamList').innerHTML=list.map(g=>{const o=axMain(g),h=o.v===ver?'':'<h3 class="tmVer'+(idx>=24?' rest':'')+'"><b>'+o.v+' 版</b>'+heads[o.v].map(esc).join('、')+'</h3>',order=[o.c,...g.members.filter(n=>n!==o.c)];ver=o.v;return h+'<button type="button" class="tmCard'+(idx++>=24?' rest':'')+'" data-pick="'+rotationBook.indexOf(g)+'" aria-pressed="'+(guideKey(g.members)===key)+'"><span class="tmFaces">'+order.map(n=>'<img src="'+iconOf(n)+'" alt="" loading="lazy">').join('')+'</span><b>'+order.map(esc).join(' / ')+'</b><small>'+(axes[guideKey(g.members)]?'★ 我編過　':'')+esc(g.cf?[g.cf.kind+'軸',g.cf.seconds?g.cf.seconds+' 秒':'','影片'].filter(Boolean).join(' · '):g.title)+'</small>'+(window.wuRecTag?.(g.members)||'')+'</button>'}).join('')||'<p class="empty">'+(axisFilter==='own'?'角色庫裡還湊不出這裡的隊伍。先到「我的角色」勾選你有的角色。':axisFilter==='mine'?'還沒有編過軸。選好一隊後，在「更多」裡按「編輯排軸」。':'找不到符合的隊伍。試試只打一位角色，或改用「自己挑三位」。')+'</p>';
 }

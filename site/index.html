@@ -340,7 +340,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <section class="view" id="v-teams" hidden>
   <div class="flow3" aria-label="使用順序"><a href="#workshop"><i>1</i>勾角色</a><a href="#tower"><i>2</i>組隊</a><a href="#teams" aria-current="step"><i>3</i>練習</a></div>
   <h1>練軸器</h1>
-  <p class="sub">「軸」就是一隊的出招順序。挑一隊，跟著畫面一步一步按，練到不用看也會。</p>
+  <p class="sub">「軸」就是一隊的出招順序。下面照你有的角色推薦好了，點一隊就能開始練。</p>
 
   <div class="panel" id="pickPanel">
     <div class="stepHead"><h2 class="pickT">先挑一隊</h2><h2 class="readyT" id="readyT">你選的隊伍</h2><div class="btns"><button type="button" class="btn" id="pickToggle" aria-expanded="false" aria-controls="pickBody" hidden>換一隊</button><button type="button" class="plain" id="tm-fav" hidden>收藏這隊</button><button type="button" class="plain" id="tm-edit" hidden>取名字</button><button type="button" class="plain" id="tm-reset" hidden>清空</button></div></div>
@@ -349,6 +349,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
     <div id="pickBody">
       <div class="seg" id="pickTabs" role="group" aria-label="選隊伍的方式"><button type="button" data-tab="ready">現成隊伍</button><button type="button" data-tab="custom">自己挑三位</button><button type="button" data-tab="saved">我的收藏<span id="savedCount"></span></button></div>
       <div id="pick-ready">
+        <div id="drillPicks"></div><h3 class="allT">全部隊伍</h3>
         <div class="pickBar"><input id="findGuide" type="search" placeholder="找角色，例如 心、緋雪、心鎖守" aria-label="找隊伍" autocomplete="off"><label class="check ownL"><input type="checkbox" id="ownOnly"> 只看我有的角色</label><span id="guideCount" class="hint"></span></div><details class="fold pickFold"><summary>更多篩選</summary><div class="pickBar"><select id="axFilter" aria-label="打法來源"><option value="all">全部打法</option><option value="cf">有長風ei 影片</option><option value="own">我現在能組的</option><option value="new">還沒練過的</option><option value="mine">我編過的</option></select><select id="axEl" aria-label="主力屬性"></select></div></details>
         <div id="teamList"></div><button type="button" class="btn" id="listMore" hidden></button>
         <div class="lab" id="pickLinks"></div>
@@ -391,7 +392,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="tablebox"><table><thead><tr><th>英文</th><th>繁體中文</th><th>分類</th></tr></thead><tbody id="n-body"></tbody></table></div>
 </section>
 
-<section class="view lab" id="v-workshop" hidden><div class="flow3" aria-label="使用順序"><a href="#workshop" aria-current="step"><i>1</i>勾角色</a><a href="#tower"><i>2</i>組隊</a><a href="#teams"><i>3</i>練習</a></div><div class="crumb" hidden><a href="#home">首頁</a> › <a href="#workshop" data-lab="bag">我的角色</a> › <span id="labCrumb"></span></div><div class="lx-row"><h1 id="labTitle">我的角色</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div><div id="nextBar" class="nextBar" hidden></div></section><footer><p>工具 v8.2 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄。副本環境以遊戲內為準。</p>
+<section class="view lab" id="v-workshop" hidden><div class="flow3" aria-label="使用順序"><a href="#workshop" aria-current="step"><i>1</i>勾角色</a><a href="#tower"><i>2</i>組隊</a><a href="#teams"><i>3</i>練習</a></div><div class="crumb" hidden><a href="#home">首頁</a> › <a href="#workshop" data-lab="bag">我的角色</a> › <span id="labCrumb"></span></div><div class="lx-row"><h1 id="labTitle">我的角色</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div><div id="nextBar" class="nextBar" hidden></div></section><footer><p>工具 v8.3 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄。副本環境以遊戲內為準。</p>
   <p>非官方粉絲工具，與庫洛遊戲無關。遊戲名稱與角色名稱的權利屬於 Kuro Games。</p>
   <p>角色頭像與武器圖示取自 nanoka.cc 整理的遊戲素材。</p>
   <p>角色與武器譯名來源：巴哈姆特鳴潮哈啦板〈鳴潮共鳴者及武器中英日韓名字對比（3.7 版本）〉，4.0 新增譯名依官方中英文公告。</p>
