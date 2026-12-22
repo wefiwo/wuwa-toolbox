@@ -5689,6 +5689,14 @@ const heartGuide=matching(["心","鎖暝","守岸人"]);
 const officialKeys=new Set(Object.entries(window.WuOfficial||{}).flatMap(([c,o])=>o.team.length===2?o.team[0].flatMap(b=>o.team[1].map(z=>guideKey([c,b,z]))):[]));
 if(officialKeys.size){rotationBook.splice(0,rotationBook.length,...rotationBook.filter(g=>officialKeys.has(guideKey(g.members))));bookN=-1}
 // 圖解與文字使用同一份步驟。區塊寬度只供閱讀。
+// 練習中按手機或瀏覽器的「返回」＝離開練習，不會跳去別頁
+let drillHist=false;
+function drillBack(on){
+ if(on===drillHist||$('v-teams').hidden)return;
+ drillHist=on;
+ try{if(on){if(!history.state?.drill)history.pushState({drill:1},'')}else if(history.state?.drill)history.back()}catch{}
+}
+addEventListener('popstate',()=>{if(!drillHist||history.state?.drill||location.hash!=='#teams')return;drillHist=false;drawGuide(currentGuide,practiceLoop,-1);scrollTo(0,0)});
 let axes=store.get('axes',{}),axisText=innerWidth<700,axisBase=false,axisFilter='all',cursor=0;
 const stages=['開場','重複'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -5874,7 +5882,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  if(!keep)cursor=Math.max(0,step);
  if(step!==stepIndex||loop!==practiceLoop||currentGuide!==g){drill.pos=0;drill.msg=''}
  currentGuide=g;practiceLoop=loop;stepIndex=step;
- const el=$('guideBody');$('v-teams').classList.toggle('custom',pickTab==='custom');$('v-teams').dataset.state=step>=0&&g?'drill':g||teamFull()?'ready':'pick';
+ const el=$('guideBody');$('v-teams').classList.toggle('custom',pickTab==='custom');$('v-teams').dataset.state=step>=0&&g?'drill':g||teamFull()?'ready':'pick';drillBack(step>=0&&!!g);
  if(!g){el.innerHTML=noGuide();drillSchedule(-1);return}
  const base=g;g=axisView(g);const rows=loop&&g.loop?g.loop:g.first,order=rows.map(x=>x[0]).join(' → ');
  const link=g.video&&!base.cf?guideLink(videoUrl(g),'▶ '+(g.by||'老二')+'的原片','movie'):'';
