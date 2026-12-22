@@ -118,6 +118,7 @@ function toggleChips(boxId, items, set, onChange, colorOf) {
 // ================= 路由 =================
 const VIEWS = ['home','teams','tower','workshop','plan','characters','tierlist'];
 function route() {
+  document.documentElement.classList.remove('notHome'); // 開頁時先藏首頁，免得閃一下
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
   VIEWS.forEach(n => { $('v-' + n).hidden = n !== v; });
   openView(v);
@@ -6138,7 +6139,7 @@ function backupObject(){
 }
 $('exportAll').onclick=()=>{
  const blob=new Blob([JSON.stringify(backupObject())],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='WuWa-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ a.href=URL.createObjectURL(blob);a.download='WuWa-'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 };
 // 舊版雲端：只在使用者按下時讀取本人資料，或撤下本人排行榜文件。不自動同步或上傳。
 let lgBackup=null,lgDb=null,lgId=null;
@@ -6179,7 +6180,7 @@ $('lgLoad').onclick=async()=>{
 $('lgExport').onclick=()=>{
  if(!lgBackup)return;
  const blob=new Blob([JSON.stringify(lgBackup)],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='WuWa-舊雲端-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ a.href=URL.createObjectURL(blob);a.download='WuWa-舊雲端-'+new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 };
 $('lgUnpub').onclick=async()=>{
  if(!lgDb||!lgId)return;
@@ -6231,13 +6232,13 @@ function validate(d){
 $('upload').onchange=async e=>{
  pending=null;$('restore').hidden=true;
  try{const f=e.target.files[0];if(!f||f.size>8000000)throw Error();const obj=JSON.parse(await f.text());if(obj.version!==2||!validate(obj.data))throw Error();pending=obj.data;checkedState=localStorage.getItem(SAVE_KEY);
- $('loadMsg').textContent='已檢查 '+f.name+'。確認後將取代'+(window.WUWA_PROFILE&&window.WUWA_PROFILE.kind==='account'?'你的帳號資料':'訪客資料')+'並重新載入，建議先下載備份。';$('restore').hidden=false;$('restore').scrollIntoView({block:'center'})
+ $('loadMsg').textContent='已讀到 '+f.name+'。按下面的按鈕，就會換成這份資料；'+(window.WUWA_PROFILE&&window.WUWA_PROFILE.kind==='account'?'你帳號裡':'這台')+'現在的資料會被蓋掉。';$('restore').hidden=false;$('restore').scrollIntoView({block:'center'})
  }catch{$('loadMsg').textContent='備份格式或版本不符，原資料未變更。'}
 };
 function checkBackup(text,name){
  pending=null;$('restore').hidden=true;
  try{if(!text||text.length>8000000)throw Error();const obj=JSON.parse(text);if(obj.version!==2||!validate(obj.data))throw Error();pending=obj.data;checkedState=localStorage.getItem(SAVE_KEY);
- $('loadMsg').textContent='已檢查 '+name+'。確認後將取代'+(window.WUWA_PROFILE&&window.WUWA_PROFILE.kind==='account'?'你的帳號資料':'訪客資料')+'並重新載入，建議先複製或下載目前的備份。';$('restore').hidden=false;$('restore').scrollIntoView({block:'center'})
+ $('loadMsg').textContent='已讀到 '+name+'。按下面的按鈕，就會換成這份資料；'+(window.WUWA_PROFILE&&window.WUWA_PROFILE.kind==='account'?'你帳號裡':'這台')+'現在的資料會被蓋掉。';$('restore').hidden=false;$('restore').scrollIntoView({block:'center'})
  }catch{$('loadMsg').textContent='備份格式或版本不符，原資料未變更。'}
 }
 $('backup').addEventListener('click',()=>{$('backupText').value=JSON.stringify(backupObject())});
