@@ -395,3 +395,15 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 .tmCard b,.mtBest strong{word-break:keep-all;overflow-wrap:anywhere}.dgPhone~.dgSub,.dgPhone~.dgSteps,.dgPhone~small,.dgPhone~p:not(.dgPhone){display:none}
 @media(min-width:941px){#v-workshop .flow3{margin-bottom:10px}#v-workshop #labTitle{font-size:38px;margin:0}#v-workshop #labSub{margin-bottom:0}#v-workshop #labNav{margin-top:14px;margin-bottom:14px;padding-top:6px}}
 @media(min-width:1180px){#lab:has(>.bagVer){display:flex;flex-wrap:wrap;align-items:end;gap:0 24px}#lab:has(>.bagVer)>*{flex:1 1 100%;min-width:0}#lab:has(>.bagVer)>.bagVer{flex:1 1 520px;margin:0}#lab:has(>.bagVer)>.bagVer>span{display:none}#lab:has(>.bagVer)>.bagAll{flex:0 0 auto}#lab:has(>.bagVer)>.bagAll label{flex-basis:120px!important}#lab:has(>.bagVer)>.bagFold{margin-top:14px}#lab:has(>.bagVer)>.bagTip{margin:10px 0 14px}}
+.axPick small span{display:inline-block;white-space:nowrap}.axPick small{display:flex!important;flex-wrap:wrap;gap:2px 16px}
+.tmFaces img[data-lack]{filter:grayscale(1) brightness(.55)}.near u{color:#ffcf8a!important}
+.cueNow kbd small{display:block;font:500 13px/1.3 var(--sans,inherit);font-family:inherit;color:#cfc6b2;letter-spacing:0;margin-top:2px}.cueNow kbd:has(small){display:inline-grid;justify-items:center;align-content:center;line-height:1.15}
+@media(max-width:940px){.drill .drNote{display:none!important}.drill:not(.typing) .drNow em{display:none}}
+.drCue .cueNow kbd small{font-size:13px!important;font-weight:500!important;line-height:1.3}
+@media(max-width:940px){.drill:not(.typing) .cueArr{display:none}.drill:not(.typing) .cueNow{gap:8px!important}.drill:not(.typing) .cueNow kbd{min-width:50px!important;min-height:54px!important;padding:4px 10px!important;font-size:19px!important}.drill:not(.typing) .cueLbl{flex:1 1 100%}.drill:not(.typing) .drCue{padding:12px!important;gap:10px}.drill:not(.typing) .drNow{margin:8px 0!important}.drill:not(.typing) .cueSwap em{display:none}}
+@media(max-width:940px) and (max-height:790px){.drill:not(.typing) .drDots{display:none}#v-teams[data-state=drill] .drExit{margin-top:0}main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:8px!important}}
+@media(min-width:941px){.drill:not(.typing) .cueLbl{flex:1 1 100%}}
+.drNow.brief :is(p,em){display:none}.drill:not(.typing) .drNow.brief h4{margin:0}
+@media(max-width:940px){.drill:not(.typing) .drNow.brief{grid-template-columns:52px minmax(0,1fr)!important}.drill:not(.typing) .drNow.brief .drFace{width:52px!important;height:52px!important}}
+.drCue .cueNow kbd small{font-family:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif!important}
+@media(min-width:941px) and (max-height:900px){main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:14px!important}#v-teams[data-state=drill]{padding-top:0!important;margin-top:0!important}#v-teams[data-state=drill] .drExit{margin-top:0}.drill .drBar{align-items:center;margin-top:10px!important}.drill .drBar .drDots{flex:0 1 auto;margin:0 0 0 14px}.drill .drNow{margin:10px 0!important}}

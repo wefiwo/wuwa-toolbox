@@ -212,6 +212,13 @@ function drillPicks(mode){
  const list=[...by.values()].map(o=>{const c={};for(const s of o.s)(c[s.pool||s.where.replace(/ ?第.*$/,'')]||=[]).push(s);return {...o,where:Object.entries(c).map(([k,v])=>mode==='tower'?k+' 第 '+v.map(numOf).join('、')+' 層':mode==='waste'?k:MODES.matrix.cols.find(x=>x.pool===k)?.name||k).join('，')}})
  return dpMemo[mode]={sig,any,list}
 }
+// 還湊不出隊伍時：找只差一位（沒有就差兩位）的隊伍，讓人先練、也知道缺誰
+function nearHtml(){
+ const c=L.axRows().map(r=>({m:r.m,miss:r.m.filter(n=>!L.has(n))})),n=Math.min(...c.map(x=>x.miss.length)),seen=new Set
+ const l=c.filter(x=>x.miss.length===n&&!seen.has(guideKey(x.m))&&seen.add(guideKey(x.m))).slice(0,3)
+ if(!l.length)return '<p class="empty">從下面的全部隊伍挑一隊就能練。</p>'
+ return '<p class="dpNote">你有的角色還差 '+n+' 位才能湊成一隊。這幾隊最接近，可以先練起來。</p><div class="dpList">'+l.map(x=>'<button type="button" class="tmCard dp near" data-dpgo="'+x.m.map(esc).join('|')+'"><span class="tmFaces">'+x.m.map(k=>face(k,50).replace('<img','<img'+(L.has(k)?'':' data-lack="1"'))).join('')+'</span><b>'+x.m.map(esc).join(' / ')+'</b><small><u>還差 '+x.miss.map(esc).join('、')+'</u><span class="dpBy">'+axTag(x.m)+'</span></small></button>').join('')+'</div>'
+}
 const axTag=m=>{const a=window.WuEasy.about(matching(m));return a.type+'軸 '+window.WuEasy.stars(a.star)}
 const dpName={tower:'深塔',waste:'海墟',matrix:'矩陣'}
 window.wuDrillPicks=()=>{
@@ -220,7 +227,7 @@ window.wuDrillPicks=()=>{
  el.innerHTML='<h3>'+(any?'照你的角色，這期推薦練這些':'這期推薦練這些')+'</h3>'+(any?'':'<p class="dpNote">你還沒勾角色，先用全部角色推薦。<a href="#workshop">去勾我有的角色</a></p>')+
  '<div class="seg" role="group" aria-label="哪一種副本">'+Object.keys(dpName).map(m=>'<button type="button" data-dpmode="'+m+'" aria-pressed="'+(m===dpMode)+'">'+dpName[m]+'</button>').join('')+'</div>'+
  (show.length?'<div class="dpList">'+show.map(o=>{const g=live?facts(o.m,o.s[0]).g.filter(x=>!x.startsWith('推薦')):[];return '<button type="button" class="tmCard dp" data-dpgo="'+o.m.map(esc).join('|')+'"><span class="tmFaces">'+o.m.map(x=>face(x,50)).join('')+'</span><b>'+o.m.map(esc).join(' / ')+'</b><small><u>'+esc(o.where)+'</u>'+(o.mine?'<u class="my">你組好的</u>':'')+(g.length?g.join('；'):'')+'<span class="dpBy">'+axTag(o.m)+'　軸來自 '+esc(window.WuEasy.byOf(matching(o.m)))+'</span></small>'+(window.wuRecTag(o.m)||'<em class="tmRec new">還沒練過</em>')+'</button>'}).join('')+'</div>'
- :'<p class="empty">你有的角色還湊不出有完整打法的隊伍。可以在下面的全部隊伍裡挑一隊先練，或到副本組隊看差哪幾位。</p>')+
+ :nearHtml())+
  (list.length>show.length?'<button type="button" class="btn dpMore" data-dpall="1">再看 '+(list.length-show.length)+' 隊</button>':'')
 }
 document.addEventListener('click',e=>{
