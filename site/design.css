@@ -399,3 +399,12 @@ body.drillMini .drWeak,body.drillMini .drOnly{display:none}
 @media(max-width:510px){.pfKeys{grid-template-columns:1fr}.pfOrder{grid-template-columns:1fr}.drOrder button{margin-left:0}}
 body.drillMini .drOrder{display:none}
 #drPrefDlg{max-height:90vh;overflow:auto}.pfKey small{width:auto;margin-left:auto;text-align:right}
+/* v3.6 配隊頁練軸器教學 */
+.howtoMore{margin:10px 0 14px;border:1px solid #3b506d;border-radius:12px;background:#0e182a;padding:0 14px}
+.howtoMore>summary{cursor:pointer;padding:11px 0;font-weight:700;color:#ffda98;list-style-position:inside}
+.howtoMore[open]>summary{border-bottom:1px solid #2a3b55;margin-bottom:8px}
+.hmGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 16px}
+.hmGrid section{background:#111c2f;border:1px solid #2a3b55;border-radius:10px;padding:10px 12px}
+.hmGrid h3{margin:0 0 6px;font-size:15px;color:#99baff}
+.hmGrid ol,.hmGrid ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.6;color:#d6e0ef}
+.howtoMore>small{display:block;color:#93a7c4;font-size:12px;margin:8px 0 12px}
