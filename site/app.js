@@ -271,18 +271,18 @@ function simCoral(m, o) {
   const gain = (arr, i, small, big) => { const c = arr[i]; arr[i] = Math.min(6, c + 1); return c >= 6 ? big : small; };
   let coralSum = 0, boughtSum = 0, freeSum = 0;
   for (let r = 0; r < R; r++) {
-    let c5 = o.pity, c4 = 0, g4 = false, g = o.guar, have = o.own, used = o.used, coral = o.coral, at = -1, free = 0, snap = null;
+    let c5 = o.pity, c4 = 0, g4 = false, g = o.guar, have = o.own, used = o.used, coral = o.coral, at = -1, free = 0, credit = 0, spent = 0, snap = null;
     const four = four0.slice(), std = std0.slice();
     const done = () => o.goal ? coral >= o.goal : have >= o.target;
     const spend = () => {
       while (o.mode === 'chain' && have >= 1 && have < 7 && have < o.target && used < 2 && coral >= 360) { coral -= 360; have++; used++; }
-      if (o.mode === 'pull') while (coral >= 8) { coral -= 8; free++; }
+      if (o.mode === 'pull') while (coral >= 8) { coral -= 8; free++; credit++; }
     };
     const rec = paid => { if (paid <= o.pulls) snap = [have, used, coral, free]; if (at < 0 && done()) at = Math.max(0,paid); };
     spend(); rec(0);
     for (let n = 1; n<=10000; n++) {
-      const paid = n - free;
-      if (paid > o.steps || (at >= 0 && paid > o.pulls)) break;
+      if (credit) credit--; // 先用換來的抽數，用完才算付出一抽
+      else if (++spent > o.steps || (at >= 0 && spent > o.pulls)) break;
       c5++; c4++;
       if (rnd() < rate(c5, m)) {
         c5 = 0; c4 = 0;
@@ -293,7 +293,7 @@ function simCoral(m, o) {
         if (upI.length && (g4 || rnd() < .5)) { g4 = false; coral += gain(four, pick(upI), 3, 8); }
         else { g4 = true; if (!offI.length || rnd() < .5) coral += 3; /* 四星武器 */ else coral += gain(four, pick(offI), 3, 8); }
       }
-      spend(); rec(n - free);
+      spend(); rec(spent);
     }
     if (at >= 0) reach[at]++;
     dist[snap[0]]++; boughtSum += snap[1] - o.used; coralSum += snap[2]; freeSum += snap[3];
@@ -328,6 +328,8 @@ function calcGacha(){
   let curve, atNow = null, extra = '';
   if (gPool === 'coral') {
     curve = simCoral(m, { ...base, own: 0, used: 0, mode: 'off', target: 99, goal, steps: Math.max(pulls, Math.ceil(goal * 1.6) + 160) }).curve;
+    const lo=curve.findIndex(v=>v>=.1),hi=curve.findIndex(v=>v>=.9);
+    extra=lo>=0&&hi>=0?`這是估計值，八成的人會落在 ${lo}～${hi} 抽。`:'';
   } else if(gPool==='weap'||$('g-cstrat').value==='off'||(target===1&&$('g-cstrat').value==='chain')){
     const own=gPool==='weap'?plan.wHave:+$('g-own').value;
     const sim=simulate(m,pity,base.guar,maxC,Math.max(pulls,maxC*m.hard*2),gPool);
@@ -343,6 +345,7 @@ function calcGacha(){
 
 
   }
+  if(gPool==='coral'||gPool==='char'&&$('g-cstrat').value!=='off')extra+=store.get('inv',null)===null?'你還沒設定角色庫存，現在先當成四星和常駐五星都滿鏈，帳號較新的人要抽更多；請到「目前角色庫存」改成你的。':'依你設定的角色庫存計算。';
   const p = curve[pulls], last = curve.length - 1;
   const firstAt = q => { const i = curve.findIndex(v => v >= q - 1e-12); return i < 0 ? null : i; };
   const mAll = firstAt(.5), mSucc = p > 0 ? firstAt(p / 2) : null, n90 = firstAt(.9);
