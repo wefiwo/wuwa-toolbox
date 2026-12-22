@@ -369,3 +369,16 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 @media(max-width:940px){body:has(.nextBar:not([hidden])) #notice{bottom:calc(158px + env(safe-area-inset-bottom))}}
 @media(max-width:600px){.nextBar{gap:10px;padding:8px 8px 8px 12px}.nbBack small,.nbBack .btn span,.nextBar .btn.primary span{display:none}.nbBack .btn{padding:8px 12px}.needRow{grid-template-columns:auto minmax(0,1fr)}.needRow small,.needRow em{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.heroArt,.eq i,.justBack{animation:none}.eq i{transform:scaleY(.6)}}
+
+/* v9.6 第一次練的三件事 */
+.basics{margin:0 0 var(--s4)}.bsList{list-style:none;padding:0;margin:var(--s2) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);counter-reset:b}.bsList>li{background:var(--card);border-radius:16px;padding:18px;counter-increment:b}.bsList>li>b{display:block;font-size:18px;font-weight:600;margin-bottom:12px}.bsList>li>b::before{content:counter(b);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#15120b;font-size:15px;margin-right:10px}.bsList p{margin:10px 0 0;font-size:15.5px;line-height:1.7;color:var(--muted)}.bsList p b{color:var(--fg)}
+.bsKeys{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 14px}.bsKeys li{display:flex;align-items:center;gap:8px;font-size:15.5px}.bsKeys kbd{padding:4px 9px;border-radius:8px;background:#26262b;border:1.5px solid #ffffff47;border-bottom-width:3px;font-size:15px;color:var(--fg);white-space:nowrap}
+.bsRing{width:100%;max-width:280px;height:auto;display:block}.bsRing circle{fill:none;stroke:#ffffff26;stroke-width:5}.bsRing .go{stroke:var(--accent);stroke-dasharray:100;stroke-dashoffset:0;animation:bsFill 3.2s ease-in-out infinite}.bsRing path{fill:var(--accent)}.bsRing rect{fill:#efece5}.bsRing text{font-size:14px;fill:var(--muted)}@keyframes bsFill{0%{stroke-dashoffset:100}70%,100%{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){.bsRing .go{animation:none}}
+@media(max-width:940px){.bsList{grid-template-columns:minmax(0,1fr)}}
+.bsFlow{display:flex;align-items:center;gap:12px}.bsFlow span{display:grid;gap:2px;padding:10px 14px;border-radius:12px;border:1.5px solid #ffffff33;font-size:16px;font-weight:600}.bsFlow small{font-size:14px;font-weight:400;color:var(--muted)}.bsFlow .lp{border-color:var(--accent);color:var(--accent)}.bsFlow i{font-style:normal;color:var(--muted);font-size:20px}
+.twMore{flex:1 1 100%;margin:0;font-size:16px;color:var(--muted)}.twMore .plain{display:inline-flex;margin-left:4px}
+.twAct{gap:8px!important}.twAct .btn.primary{flex:1 1 84px;padding-inline:8px;max-width:180px}.twAct .plain{padding:8px 10px}.twAct .twX{width:44px;padding:0;text-align:center;color:var(--muted)}
+.twMore{padding:0 4px;margin:calc(var(--s2)*-.4) 0 var(--s2)}.stuckBtn+.wayTitle{margin-top:var(--s5)}
+.twAct .btn.primary{min-width:0!important}.twSlot .twAct{flex-wrap:wrap}
+@media(max-width:700px){.twSlot .twHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}.twSlot .twHead>small{order:2;flex:1 1 100%}}
+.twSlot.many .twAct .btn.primary{flex:1 1 100%;max-width:none}.twSlot.many .twAct .plain{flex:1 1 auto}

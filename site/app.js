@@ -5692,7 +5692,7 @@ if(officialKeys.size)rotationBook.splice(0,rotationBook.length,...rotationBook.f
 let axes=store.get('axes',{}),axisText=false,axisBase=false,axisFilter='all',cursor=0;
 const stages=['啟動','循環'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
+const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
 const cfUrl=g=>'https://www.bilibili.com/video/'+g.cf.id+'/';
 function validAxes(a){
  return a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,x])=>{
@@ -5795,7 +5795,7 @@ function axisPanel(g,loop,step){
  const phase=chosen.loop&&loop?chosen.loop:chosen.first;
  cursor=Math.max(0,Math.min(cursor,phase.length-1));
  const btn=(id,title,pr)=>'<button type="button" id="'+id+'" class="plain" '+(pr==null?'':'aria-pressed="'+pr+'"')+'>'+title+'</button>';
- const sub=g.easy&&!chosen.custom?'<div class="cfTag subTag"><span>'+esc(axSrc(g))+'</span>'+(g.video?guideLink(videoUrl(g),'▶ 看原片','cfMovie'):guideLink(g.ref,'看官方攻略','cfMovie'))+'</div>':laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
+ const sub=g.easy&&!chosen.custom?'<div class="cfTag subTag"><span>'+esc(axSrc(g))+'</span>'+(g.video?guideLink(videoUrl(g),'▶ 看原片','cfMovie'):guideLink(g.ref,g.ref.includes('kurobbs')?'看文字原文':'看官方攻略','cfMovie'))+'</div>':laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
  return sub+source+check+'<div class="axTools"><div>'+btn('axDiagram','圖解軸',!axisText)+btn('axText','文字軸',axisText)+'</div><div>'+
  (has&&!g.custom?btn('axBase',chosen.custom?'看原教學':'看我的軸'):'')+'</div></div>'+
  (axisText?'<div class="axCaption">'+stages[p]+'軸 · '+guide+'</div>':diagram(chosen,p,step))+
@@ -5880,7 +5880,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  const link=g.video&&!base.cf?guideLink(videoUrl(g),'▶ '+(g.by||'老二')+'的原片','movie'):'';
  const marks=(g.chapters||[]).map(([label,s])=>guideLink(videoUrl(g)+'&t='+s+'s',label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'chapter')).join('');
  el.innerHTML='<div class="lessonTitle"><div><h3>'+g.title+'</h3></div>'+link+'</div>'+
- (step>=0?'':(window.wuWays?.(base)||'')+'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
+ (step>=0?'':(window.wuWays?.(base)||'')+(window.wuBasics?.()||'')+'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
  (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+g.members.map(esc).join('・')+'</b></div>':'<button type="button" class="stuckBtn" data-stuck=""><b>打不過？</b><span>角色很強卻過不了，照順序找出原因</span></button><h3 class="wayTitle">整套打法</h3>')+
  '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場</button><button data-phase="1" aria-pressed="'+loop+'">之後一直重複</button></div></div>'+
  (window.wuRecLine?.(g.members)||'')+
@@ -6432,7 +6432,7 @@ function drillCue(g,loop,step,type){
  }
  let sw;
  if(nx.row[0]===row[0])sw='<div class="cueSwap same"><span>接著</span><b>'+esc(row[0])+'</b> 同一位繼續</div>';
- else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+'"><span>'+(row[4]?'變奏換人':'一般換人')+'</span><kbd>'+drillSlotCap(slot)+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>先等協奏滿再按</em>':'<em>直接切</em>')+'</div>'}
+ else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+'"><span>'+(row[4]?'圓圈集滿再按':'做完馬上按')+'</span><kbd>'+drillSlotCap(slot)+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>血條左邊的圓圈滿了再換人</em>':'<em>直接換人，不用等</em>')+'</div>'}
  const fx=type&&drillFxOn(),bad=fx&&!fx.ok&&!fx.soft;
  const lbl=bad?'<span class="cueLbl bad" data-def="現在按">✗ 按錯</span>':fx&&fx.ok?'<span class="cueLbl ok" data-def="現在按">✓ 對了</span>':'<span class="cueLbl" data-def="現在按">現在按</span>';
  const you=bad?'<span class="cueYou">你按了 <kbd>'+esc(drillKeyName(fx.k))+'</kbd></span>':'';
@@ -6457,14 +6457,14 @@ function drillPanel(g,loop,step){
   body='<div class="drAtoms" aria-label="這一段要按的鍵">'+(atoms.length?atoms.map((a,i)=>{const st=i<drill.pos?(skip.includes(i)?'skip':'done'):i===drill.pos?'now'+(fx&&!fx.ok&&!fx.soft?' fxBad':''):'';return blind&&i>=drill.pos&&drill.reveal!==seg+':'+i?'<span class="drChip hid '+st+'"><kbd>？</kbd><small>'+(i===drill.pos?'憑記憶':'')+'</small></span>':drillChip(a,st)}).join(''):'<span class="hint">這一段沒有按鍵，按 → 繼續。</span>')+'</div>'+
   '<div class="drPad" role="group" aria-label="螢幕按鍵">'+['A','Z','E','R','Q','閃','跳','F'].map(k=>'<button type="button" data-drkey="'+k+'"'+activeKey(k)+'><kbd>'+drillCap[k]+'</kbd><small>'+drillName[k]+(k==='Z'?' '+drillKeyLabel(drillKeys().Z):'')+'</small></button>').join('')+
   g.members.map((m,i)=>'<button type="button" class="slot" data-drkey="S'+(i+1)+'"'+activeKey("S"+(i+1))+'><kbd>'+drillSlotCap(i+1)+'</kbd><small>'+esc(m)+'</small></button>').join('')+'</div>'+
-  '<div class="drStats"><span class="drStreak'+((drill.streak||0)>=5?' hot':'')+'">連續正確 <b>'+(drill.streak||0)+'</b>'+(drill.bestStreak?'（最高 '+drill.bestStreak+'）':'')+'</span><span>命中率 <b>'+drillAcc(drill.hits||0,drill.errs)+'</b></span><span>失誤 <b>'+drill.lapErrs+'</b>（累計 '+drill.errs+'）</span><span>啟動 <b>'+drillSec(drill.boot)+'</b></span><span>上一圈 <b>'+drillSec(drill.last)+'</b></span><span>最佳 <b>'+drillSec(drill.best)+'</b></span></div>'+
+  '<div class="drStats"><span class="drStreak'+((drill.streak||0)>=5?' hot':'')+'">連續正確 <b>'+(drill.streak||0)+'</b>'+(drill.bestStreak?'（最高 '+drill.bestStreak+'）':'')+'</span><span>命中率 <b>'+drillAcc(drill.hits||0,drill.errs)+'</b></span><span>失誤 <b>'+drill.lapErrs+'</b>（累計 '+drill.errs+'）</span>'+[['開場',drill.boot],['上一圈',drill.last],['最快',drill.best]].map(([n,v])=>v?'<span>'+n+' <b>'+drillSec(v)+'</b></span>':'').join('')+'</div>'+
   drillWeak(g)+((drill.hist||[]).length?'<ol class="drHist" aria-label="最近幾圈">'+drill.hist.map(h=>'<li><b>第 '+h.n+' 圈</b> '+drillSec(h.t)+' · 失誤 '+h.e+' · 命中 '+h.a+'</li>').join('')+'</ol>':'')+
   '<p class="drMsg" aria-live="assertive">'+esc(drill.msg)+'</p>'+
   '<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊　右鍵＝閃避</b><small>手機直接點上面的按鍵。</small></div>';
  }
  return '<section class="drill'+(type?' typing':'')+'" id="drill" aria-label="練習模式">'+
  '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看著學</button><button type="button" data-drmode="type" aria-pressed="'+type+'">動手練</button></div><span class="drLap">'+(loop?'重複第 '+(drill.laps+1)+' 圈':'開場')+'</span></div>'+'<div class="drBar"><b>第 '+(step+1)+' 步</b><span>共 '+rows.length+' 步</span>'+dots+'</div>'+(type&&drill.only?'<div class="drOnly" role="status"><span>只練這段</span><b>'+esc(drillSegName(g,drill.only))+'</b><small>已練 '+drill.onlyReps+' 次 · 連續全對 '+drill.onlyRun+' 次'+(drill.onlyRun>=3?' ✓ 可以回整套':'')+'</small><button type="button" class="plain" id="drOnlyEnd">回整套 ›</button></div>':'')+
- '<div class="drNow" aria-live="polite">'+banner+'<img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>現在是</small><h4>'+esc(n)+'</h4><p>'+(blind?'記憶模式：先回想這段怎麼打，按錯才會顯示該按的鍵。':esc(act))+'</p><em>'+esc(swap)+'</em><small class="drNote">軸譜 '+(blind?'？':esc(keys))+'</small></div></div>'+drillCue(g,loop,step,type)+
+ '<div class="drNow" aria-live="polite">'+banner+'<img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>現在是</small><h4>'+esc(n)+'</h4><p>'+(blind?'記憶模式：先回想這段怎麼打，按錯才會顯示該按的鍵。':esc(act))+'</p><em>'+esc(swap)+'</em><small class="drNote">按鍵 '+(blind?'？':esc(keys))+'</small></div></div>'+drillCue(g,loop,step,type)+
  body+
  '<div class="drNext"><span>接著</span><img alt="" src="'+iconOf(nx.row[0])+'"><b>'+esc(nx.row[0])+'</b><small>'+esc(nextTxt)+(nx.wrap?'　↻ '+(loop?'下一圈':'進入循環'):'')+'</small></div>'+
  '<div class="drNav"><button type="button" class="btn" id="drPrev" '+(!loop&&step===0?'disabled':'')+'>‹ 上一步</button><button type="button" class="btn primary" id="drGo">'+(nx.wrap?(loop?'下一圈 ↻':'進入循環 ↻'):'下一步 ›')+'</button></div>'+
@@ -6718,7 +6718,7 @@ function drillGame(){
   '<p class="dgHelp">電腦版練習提示不會代打。可選動作會略過，特殊動作完成後按 F 確認。建議使用無邊框視窗。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://wuwa-toolbox.netlify.app/WuWaTrainer-v34.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
   '<li><b>完整解壓縮</b>，打開資料夾裡的 <kbd>WuWaTrainer.exe</kbd><small>只需下載一次。已開啟可直接從第 3 步開始。</small></li>'+
   '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button><button type="button" class="btn" data-dg="manual">手動複製</button></span></li>'+
-  '<li><b>在桌面版按「匯入網站軸」</b>，確認隊名和 1、2、3 的角色順序。</li><li><b>切回遊戲</b>開始練。一般換人可直接切，變奏請先等協奏滿。</li></ol>'+
+  '<li><b>在桌面版按「匯入網站軸」</b>，確認隊名和 1、2、3 的角色順序。</li><li><b>切回遊戲</b>開始練。寫「馬上按」的直接換人，寫「圓圈集滿」的先等血條左邊的圓圈滿。</li></ol>'+
   '<p class="dgMsg" role="status" aria-live="polite"></p>'+
   '<div class="dgManual" hidden><small>全選下方內容並複製（Ctrl+A、Ctrl+C），回到桌面版按「匯入網站軸」。</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
   document.body.appendChild(dlg);

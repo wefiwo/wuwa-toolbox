@@ -104,13 +104,50 @@ const V2=[
 ['清宵/達妮婭/守岸人','真的停課了','BV1i48v6iEWa','進階',[['守岸人','E Q',1],['清宵','3A',1],['達妮婭','E Q 閃 R 2A',1],['清宵','3A',1],['達妮婭','4A 2E R2'],['清宵','2E 處決 重擊 R Q']],[['守岸人','3A',1],['達妮婭','E',1],['清宵','2A',1],['守岸人','A 重擊 E Q R'],['清宵','E',1],['達妮婭','Q 閃 R 4A',1],['清宵','強E',1],['達妮婭','2A 2E R2'],['清宵','重擊 處決 重擊 R Q']],'清宵在守岸人和達妮婭的空檔先上來墊回路，最後一次進場就能直接重擊。'],
 ['景燃/尤諾/守岸人','雨zz水','BV1hRYa6hEtg','進階',[['尤諾','E Q',1],['守岸人','R 3A E',1],['尤諾','E R 跳',1],['守岸人','2A 重擊 跳 A',1],['尤諾','2A E',1],['守岸人','2A 重擊 Q'],['尤諾','E 重擊'],['景燃','R 重擊 3A 重擊 E A Q 處決 重擊 E A 重擊 2A']],[['守岸人','3A E',1],['尤諾','E',1],['景燃','2A',1],['守岸人','A 重擊 R A'],['尤諾','E Q 閃 R 跳',1],['守岸人','2A',1],['景燃','2A',1],['尤諾','2A E',1],['景燃','A',1],['守岸人','2A 重擊 Q',1],['尤諾','E 重擊'],['景燃','重擊 R 處決 3A 閃 重擊 3A 閃 重擊 E A 重擊 E A 閃 重擊 3A']],'景燃最後那段要用閃避壓縮時間，不然隊友的加成會斷。輪椅軸熟了再來。'],
 ['珂萊塔/燈燈/維里奈','量子凝聚','BV1Ycjsz2Ee5','進階',[['珂萊塔','重擊 2E',1],['燈燈','R',1],['維里奈','3A E Q R 跳 2A'],['珂萊塔','重擊 R 5A 2E']],[['燈燈','E',1],['珂萊塔','A Q',1],['維里奈','3A E R 跳 2A Q'],['燈燈','E R 4A',1],['珂萊塔','2E',1],['燈燈','E Q'],['珂萊塔','重擊 R 5A 2E']],'第二圈的大招還沒好，多打幾下普攻補時間就行。燈燈沒有專屬武器時，也要多點兩下普攻。'],
-['鑒心/緋雪/維里奈','七月末cc','BV17nRUBvENX','進階',[['鑒心','E R Q',1],['緋雪','2A',1],['維里奈','E R',1],['鑒心','2A',1],['維里奈','跳 2A Q'],['緋雪','重擊 R 3A 閃 3A',1],['鑒心','2A E A'],['緋雪','2E 閃 A 居合 A 居合 重擊 居合 跳 R2 E 處決 A']],[['鑒心','R Q',1],['維里奈','3A',1],['鑒心','2A',1],['維里奈','跳 3A Q'],['鑒心','3A E'],['緋雪','3A 閃 3A 重擊 2A 閃 A 居合 2E 重擊 閃 A 居合 A 居合 重擊 居合 跳 R E 處決 A']],'鑒心和維里奈輪流墊協奏。難在緋雪要連續打居合，先用逐招練習把那段練熟。']]
+['鑒心/緋雪/維里奈','七月末cc','BV17nRUBvENX','進階',[['鑒心','E R Q',1],['緋雪','2A',1],['維里奈','E R',1],['鑒心','2A',1],['維里奈','跳 2A Q'],['緋雪','重擊 R 3A 閃 3A',1],['鑒心','2A E A'],['緋雪','2E 閃 A 居合 A 居合 重擊 居合 跳 R2 E 處決 A']],[['鑒心','R Q',1],['維里奈','3A',1],['鑒心','2A',1],['維里奈','跳 3A Q'],['鑒心','3A E'],['緋雪','3A 閃 3A 重擊 2A 閃 A 居合 2E 重擊 閃 A 居合 A 居合 重擊 居合 跳 R E 處決 A']],'鑒心和維里奈輪流墊協奏。難在緋雪要連續打居合，先用逐招練習把那段練熟。'],
+['漂泊者·湮滅/散華/維里奈','金鈴子攻略組','BV1DwrUYcEg5','進階',[['漂泊者·湮滅','R E Q',1],['散華','重擊 E R',1],['維里奈','3A E Q R 跳 3A'],['漂泊者·湮滅','直接交棒',1],['散華','2A Q'],['漂泊者·湮滅','重擊 E 連A R Q']],[['維里奈','直接交棒',1],['散華','重擊 E R',1],['漂泊者·湮滅','A Q',1],['維里奈','3A E Q 跳 3A'],['漂泊者·湮滅','直接交棒',1],['散華','2A Q'],['漂泊者·湮滅','E 重擊 E 連A R Q']],'漂泊者共鳴效率要 130% 以上，維里奈 160% 以上。散華要五鏈，或帶會回協奏的武器，不然協奏打不滿。維里奈大招好了就放，可以少打三下普攻。'],
+['漂泊者·湮滅/散華/守岸人','金鈴子攻略組','BV1DwrUYcEg5','進階',[['漂泊者·湮滅','R E',1],['散華','Q',1],['守岸人','3A E Q',1],['散華','重擊 E R',1],['漂泊者·湮滅','Q',1],['守岸人','3A 重擊 閃 3A 重擊 R'],['漂泊者·湮滅','直接交棒',1],['散華','2A'],['漂泊者·湮滅','重擊 E 連A R Q']],[['散華','重擊 E R',1],['漂泊者·湮滅','重擊 A',1],['守岸人','E Q',1],['漂泊者·湮滅','A E',1],['散華','A Q'],['漂泊者·湮滅','重擊 E 連A R Q'],['守岸人','直接交棒',1],['散華','重擊 E R',1],['漂泊者·湮滅','E',1],['守岸人','E R'],['漂泊者·湮滅','直接交棒',1],['散華','2A'],['漂泊者·湮滅','重擊 E 連A R Q']],'一輪分前後兩段，前段由散華交棒，後段守岸人和散華各交棒一次。先把輪切軸練熟再來。']]
+// 庫街區鳴潮 WIKI（官方社群、玩家共同編輯）的隊伍軸：[隊員, 頁面編號, 類型, 開場, 循環, 提醒]，2026-12-22 整理
+const V3=[
+['清宵/琳奈/莫寧','1534547471934705664','輪切',0,[['莫寧','3A 重擊 E 3A 重擊 R Q'],['琳奈','E R Q 重擊 跳×3 A E'],['清宵','E 2A E 跳 E 處決 重擊 4A 重擊 R Q']],'琳奈放完聲骸按一下重擊，等她自動打出攻擊再連按三次跳。清宵的處決要敵人出現提示才能按，沒有就跳過。'],
+['清宵/琳奈/守岸人','1534547471934705664','輪切',0,[['守岸人','4A 重擊 E Q 4A 重擊 R'],['琳奈','E R Q 重擊 跳×3 A E'],['清宵','E 2A E 跳 E 處決 重擊 4A 重擊 R Q']],'琳奈放完聲骸按一下重擊，等她自動打出攻擊再連按三次跳。清宵的處決要敵人出現提示才能按，沒有就跳過。'],
+['清宵/尤諾/守岸人','1534547471934705664','輪切',0,[['守岸人','4A 重擊 E Q 4A 重擊 R'],['尤諾','E R 跳 2E 3A 重擊 Q'],['清宵','E 2A E 跳 E 處決 重擊 4A 重擊 R Q']],'每個人打滿再換，不用提早換人。清宵的處決要敵人出現提示才能按，沒有就跳過。'],
+['緋雪/琳奈/莫寧','1491818061868638208','輪切',0,[['莫寧','E 3A 閃 重擊 E 3A 重擊 R Q'],['琳奈','E 重擊 跳×3 A R A E Q'],['緋雪','A 重擊 E R 處決 3A E 3A E 居合×3 重擊 R Q']],'緋雪短按閃避會擺出架勢，再按普攻就是居合。處決要敵人出現提示才能按，沒有就跳過。'],
+['秋水/散華/守岸人','1348310747574304768','輪切',0,[['守岸人','4A 重擊 4A 重擊 E Q R'],['散華','E R 重擊 Q'],['秋水','A R E 跳 連A 閃 3A 跳 連A']],'秋水大招後會出現一道門，放技能、跳起來一直點普攻。落地後閃避穿過霧氣再打一次。'],
+['漂泊者·湮滅/散華/守岸人','1346636115141988352','輪切',[['漂泊者·湮滅','E',1],['守岸人','4A 重擊 4A 重擊 E Q R'],['散華','E R 重擊 Q'],['漂泊者·湮滅','E 重擊 E R 連A']],[['守岸人','4A 重擊 4A 重擊 E Q R'],['散華','E R 重擊 Q'],['漂泊者·湮滅','E 重擊 E R 連A']],'漂泊者重擊會變身，變身後放技能和大招，再一直點普攻到結束。開場先放一次技能墊能量。'],
+['長離/布蘭特/守岸人','1345395094353739776','輪椅',0,[['守岸人','4A 重擊 4A 重擊 E Q R'],['長離','A',1],['布蘭特','R 5A 2E 強E Q'],['長離','A E A E A 重擊 R 重擊 Q']],'守岸人打完先換長離點一下普攻，馬上換布蘭特開大。布蘭特轉圈打滿協奏再換長離。'],
+['熾霞/長離/布蘭特','1342892280365531136','輪椅',[['熾霞','E',1],['長離','E',1],['布蘭特','R 5A 2E 強E',1],['長離','A',1],['熾霞','E',1],['布蘭特','Q'],['長離','A E A E A 重擊 R 重擊 Q'],['熾霞','長按E A R 長按E A Q']],[['長離','A E',1],['布蘭特','R 5A 2E 強E',1],['長離','A',1],['熾霞','E',1],['布蘭特','Q'],['長離','A E A 重擊 R 重擊 Q'],['熾霞','長按E A R 長按E A Q']],'布蘭特開始轉圈就能換人。熾霞按住技能打掉 30 發子彈，再點一下普攻。'],
+['長離/安可/布蘭特','1345395094353739776','輪椅',[['安可','E',1],['長離','E',1],['布蘭特','R 5A 2E 強E',1],['長離','A E A',1],['安可','Q',1],['布蘭特','Q'],['長離','A E A 重擊 R 重擊 Q'],['安可','R 4A E 4A 閃 4A E 重擊']],[['長離','A E',1],['布蘭特','R 5A 2E 強E',1],['長離','A',1],['安可','Q',1],['布蘭特','Q'],['長離','A E A 重擊 R 重擊 Q'],['安可','R 4A E 4A 閃 4A E 重擊']],'布蘭特開始轉圈就能換人。安可的聲骸打出第二下，手抬起來就換。'],
+['熾霞/長離/維里奈','1340371300443308032','進階',[['長離','E',1],['熾霞','E',1],['維里奈','3A E Q R',1],['長離','Q A',1],['熾霞','E',1],['維里奈','跳 3A'],['長離','A E',1],['熾霞','Q',1],['長離','A E A 重擊 R 重擊'],['熾霞','長按E A R 長按E A']],[['長離','A E',1],['熾霞','E',1],['維里奈','3A E Q R',1],['長離','Q A',1],['維里奈','跳 3A'],['長離','A E',1],['熾霞','Q',1],['長離','A E A 重擊 R 重擊'],['熾霞','長按E A R 長按E A']],'長離按下技能要立刻換人，慢一點她會飛到空中。熾霞按住技能打掉 30 發子彈，再點一下普攻。'],
+['珂萊塔/桃祈/守岸人','1349906897342210048','輪椅',[['珂萊塔','2E',1],['桃祈','E R',1],['守岸人','4A 重擊',1],['桃祈','3A',1],['守岸人','4A 重擊 E Q R'],['桃祈','E Q'],['珂萊塔','2E 重擊 R 5A 2E Q']],[['守岸人','直接交棒',1],['桃祈','E R',1],['守岸人','4A 重擊',1],['桃祈','3A',1],['守岸人','4A 重擊 E Q R'],['桃祈','E Q'],['珂萊塔','2E 重擊 R 5A 2E Q']],'桃祈和守岸人輪流墊協奏，最後桃祈再把加成交給珂萊塔。珂萊塔共鳴效率要 120%，不然大招會接不上。'],
+['珂萊塔/秧秧/守岸人','1329032071722590208','輪椅',[['珂萊塔','2E',1],['守岸人','4A 重擊',1],['秧秧','3A E 重擊 A R Q',1],['守岸人','4A 重擊 E Q R'],['秧秧','跳 A'],['珂萊塔','2E 重擊 R 5A 2E']],[['秧秧','E 重擊 A R',1],['守岸人','4A 重擊',1],['秧秧','Q',1],['守岸人','4A 重擊 E Q R'],['秧秧','跳 A'],['珂萊塔','2E 重擊 R 5A 2E']],'守岸人重擊開始轉圈就換秧秧。秧秧最後跳起來打一下，協奏就滿了。'],
+['凌陽/折枝/維里奈','1329115985770602496','輪椅',0,[['折枝','3A',1],['維里奈','3A E Q R 跳 3A'],['凌陽','Q',1],['折枝','E 重擊 2E R E Q'],['凌陽','R 重擊 A E A E A E A E A E 3A']],'折枝普攻打到第三下、手抬起來就換。凌陽大招後普攻和技能輪流按五次。'],
+['燈燈/吟霖/守岸人','1340487339691307008','輪椅',0,[['吟霖','2E',1],['守岸人','4A 重擊 Q 4A 重擊 R E'],['吟霖','重擊 R 強化重擊',1],['燈燈','A 重擊',1],['吟霖','重擊 Q'],['燈燈','強E R 4A 強E 強E']],'燈燈中途上來重擊坐一下，是為了觸發聲骸套裝。吟霖換人前協奏要滿。'],
+['燈燈/吟霖/維里奈','1340487339691307008','輪椅',0,[['吟霖','2E',1],['維里奈','3A E Q R 跳 3A'],['吟霖','重擊 R 強化重擊',1],['燈燈','A 重擊',1],['吟霖','重擊 Q'],['燈燈','強E R 4A 強E 強E']],'燈燈中途上來重擊坐一下，是為了觸發聲骸套裝。吟霖換人前協奏要滿。'],
+['釉瑚/吟霖/守岸人','1340487339691307008','進階',[['吟霖','E R E',1],['釉瑚','E A R A',1],['守岸人','3A 跳 A 重擊 E 2A',1],['吟霖','E 重擊 Q',1],['守岸人','2A 重擊 R',1],['釉瑚','A Q'],['吟霖','強化重擊',1],['釉瑚','E A 重擊',1]],[['吟霖','E R E'],['守岸人','3A E 2A',1],['釉瑚','E A R A',1],['吟霖','E Q',1],['守岸人','2A 重擊 R',1],['釉瑚','A Q'],['吟霖','強化重擊',1],['釉瑚','E A 重擊',1]],'釉瑚的大招會跟著隊友打 28 秒，換人也不會消失。換人次數多，先用逐招練習背順序。'],
+['今汐/淵武/維里奈','1331088925953253376','輪椅',0,[['淵武','A E',1],['維里奈','3A E Q R 跳 A'],['今汐','E Q R 2A E 2A E']],'原攻略是今汐和維里奈互相交棒，淵武有空就上來點一下普攻放技能。今汐的大招能放就放，不要卡在兩下普攻中間。'],
+['弗洛洛/坎特蕾拉/今汐','1331088925953253376','輪椅',0,[['坎特蕾拉','E',1],['弗洛洛','2E Q',1],['坎特蕾拉','重擊 E 2A',1],['弗洛洛','A 閃 4A 閃 A 重擊 R'],['坎特蕾拉','E 重擊 E R A E Q'],['今汐','Q E 3A E A R E A 閃']],'坎特蕾拉和弗洛洛先互相換兩次墊能量。今汐最後閃避一下，協奏剛好滿。'],
+['心/鎖暝/守岸人','1546618120826560512','輪切',0,[['守岸人','4A 重擊 E Q 4A 重擊 R'],['鎖暝','E 2A R'],['心','E 4A 重擊 R'],['鎖暝','2E Q'],['心','4A 重擊 R Q 重擊']],'鎖暝和心各上場兩次。鎖暝開大後、心第一次開大後，換人都會自動接變奏，不用等協奏滿。'],
+['弗洛洛/坎特蕾拉/洛可可','1395196368880480256','輪切',[['弗洛洛','Q',1],['坎特蕾拉','E Q',1],['弗洛洛','2A 閃 A E 3A 閃 A 重擊 R',1],['洛可可','A E 3A R Q'],['坎特蕾拉','R 重擊 E 3A E R']],[['弗洛洛','2E 3A E Q 2A 閃 A 重擊 R'],['洛可可','A E 3A R Q'],['坎特蕾拉','E A 重擊 E 3A E R']],'原攻略是打海墟用的。弗洛洛開大後就換人，她的召喚物會留在場上繼續打。其他人打滿再換。'],
+['今汐/折枝/維里奈','1329115985770602496','輪椅',[['折枝','E R',1],['維里奈','3A E Q R',1],['折枝','3A',1],['維里奈','跳 A'],['今汐','E Q R 2A E 2A E']],[['折枝','E A 3E Q'],['今汐','E 閃 2A E 2A E'],['折枝','E R',1],['維里奈','3A E Q R 跳 A'],['今汐','E 閃 2A E 2A E']],'今汐一輪噴兩次。她最後一下技能打完，換人就會自動接變奏。大招能放就放，不要卡在兩下普攻中間。']
+]
 const K=m=>guideKey(m)
 // 按鍵 → 白話
 const say=t=>{const x=t.match(/^(.*?)×(\d+)$/),n=x?x[2]:'',b=x?x[1]:t,W={E:'技能',強E:'強化技能',長按E:'長按技能',R:'大招',R2:'第二段大招',強R:'強化大招',長按R:'長按大招',Q:'聲骸',閃:'閃避',跳:'跳躍',下落A:'下落攻擊',連A:'一直點普攻',長按A:'按住普攻',強化A:'強化普攻',A:'普攻',處決:'處決',居合:'居合',重擊:'重擊',強化重擊:'強化重擊',長按重擊:'按住重擊'},m=b.match(/^(\d+)A$/);return (m?'普攻 '+m[1]+' 下':W[b]||b)+(n?' '+n+' 次':'')}
 const rows=(list,after)=>list.map(([n,k,d],i)=>{const nx=(list[i+1]||after[0])[0];return [n,k.split(' ').map(say).join(' → ')+'。',(d?'直接換':'協奏滿了，變奏換')+nx+'。',k,!d]})
 const vids=new Map();for(const [m,by,video,f,l,tip] of V){const members=m.split('/'),loop=rows(l,l),g={members,title:'輪切軸',by,video,ref:'',first:f?rows(f,l):loop,loop,tip,chapters:[],easy:'video'};const k=K(members);vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
 for(const [m,by,video,kind,f,l,tip] of V2){const members=m.split('/'),loop=rows(l,l),k=K(members),g={members,title:kind+'軸',kind,by,video,ref:'',first:f?rows(f,l):loop,loop,tip,chapters:[],easy:'video'};vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
+
+for(const [m,item,kind,f,l,tip] of V3){const members=m.split('/'),loop=rows(l,l),k=K(members),g={members,title:kind+'軸',kind,by:'庫街區 WIKI',video:'',ref:'https://wiki.kurobbs.com/mc/item/'+item,first:f?rows(f,l):loop,loop,tip,chapters:[],easy:'wiki'};vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
+// 守岸人和維里奈可以互換（庫街區 WIKI 的軸就是兩人並列）：這一隊沒有自己的軸時，拿另一位補師的軸，只換掉補師那一段
+const HEAL={守岸人:['維里奈','4A 重擊 4A 重擊 E Q R'],維里奈:['守岸人','3A E Q R 跳 3A']}
+function swapHeal(m){
+ const h=m.find(x=>HEAL[x]);if(!h||m.includes(HEAL[h][0]))return []
+ const [o,k]=[HEAL[h][0],HEAL[h][1]],src=[...(vids.get(K(m.map(x=>x===h?o:x)))||[])]
+ return src.filter(g=>about(g).type!=='進階'&&g.loop.filter(r=>r[0]===o).length===1&&g.loop.find(r=>r[0]===o)[4]).map(g=>{
+  const raw=l=>l.map(r=>r[0]===o?[h,k]:[r[0],r[3],r[4]?0:1]),lp=raw(g.loop),one=g.first!==g.loop&&g.first.filter(r=>r[0]===o).length===1&&g.first.find(r=>r[0]===o)[4],loop=rows(lp,lp)
+  return {...g,members:g.members.map(x=>x===o?h:x),first:one?rows(raw(g.first),lp):loop,loop,swap:[o,h],easy:'swap',tip:'原本這套用'+o+'補血，這裡把'+o+'那一段換成'+h+'的標準連招，其他人照打。'+g.tip.split('。').filter(s=>s&&!s.includes(o)).map(s=>s+'。').join('')}})
+}
 
 // ---- 官方單人連招 → 按鍵 ----
 const TK=[[/^(變奏|延奏|響應同奏)/,()=>''],[/^(普攻|常態攻擊)$/,n=>n>9?'連A':n>1?n+'A':'A'],[/^強化(普通攻擊|普攻)$/,n=>'強化A'+(n>1?'×'+n:'')],[/^(長按-?普攻(蓄力)?|普攻蓄力)$/,()=>'長按A'],[/^長按-?重擊$/,()=>'長按重擊'],[/^重[擊撃]$/,n=>'重擊'+(n>1?'×'+n:'')],[/^強化重擊$/,n=>'強化重擊'+(n>1?'×'+n:'')],[/^共鳴技能$/,n=>'E'+(n>1?'×'+n:'')],[/^強化共鳴技能$/,()=>'強E'],[/^長按-?(強化)?共鳴技能$/,()=>'長按E'],[/^共鳴解放$/,n=>'R'+(n>1?'×'+n:'')],[/^強化共鳴解放$/,()=>'強R'],[/^長按-?共鳴解放$/,()=>'長按R'],[/^聲骸技能$/,()=>'Q'],[/^閃避/,()=>'閃'],[/^跳躍$/,n=>'跳'+(n>1?'×'+n:'')],[/^下落攻擊$/,()=>'下落A']]
@@ -145,6 +182,7 @@ function list(m){
  if(!m||m.filter(Boolean).length!==3)return []
  const k=K(m);if(lists.has(k))return lists.get(k)
  const books=rotationBook.filter(g=>K(g.members)===k&&!g.easy),v=vids.get(k)||[],all=[...v,...books]
+ if(!all.some(g=>!g.custom))all.push(...swapHeal(m))
  if(!all.some(g=>!g.custom&&about(g).type==='輪切')){const g=gen(m);if(g)all.push(g)}
  all.sort((a,b)=>about(a).rank-about(b).rank||about(a).star-about(b).star)
  if(window.WuLab)lists.set(k,all);return all
@@ -156,14 +194,18 @@ function choose(g){const p={...picks()},k=K(g.members);if(list(g.members)[0]===g
 const stars=n=>'<span class="stars" role="img" aria-label="難度 '+n+' 顆星，滿分 5 顆">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'
 const WORD=['','最簡單','簡單','普通','較難','很難']
 window.WuEasy={list,pick,choose,about,byOf,stars,id,WORD,refresh(){lists.clear()},vids,gen}
+// 第一次練之前要知道的三件事（練過一圈以後預設收起來）
+const KEYS=[['左鍵','普攻'],['按住左鍵','重擊'],['E','技能'],['R','大招'],['Q','聲骸'],['Shift','閃避'],['1 2 3','換人']]
+window.wuBasics=()=>'<details class="fold basics"'+(Object.keys(window.WuLab?.p?.log||{}).length||innerWidth<700?'':' open')+'><summary>第一次練？先看這三件事</summary><ol class="bsList"><li><b>按哪個鍵</b><ul class="bsKeys">'+KEYS.map(([k,n])=>'<li><kbd>'+k+'</kbd>'+n+'</li>').join('')+'</ul><p>這是電腦的預設按鍵。用手機玩，就點畫面右下角同名的按鈕。</p></li><li><b>什麼時候換人</b><svg class="bsRing" viewBox="0 0 260 64" role="img" aria-label="血條左邊的圓圈集滿，就換下一位"><circle cx="34" cy="32" r="22"/><circle class="go" cx="34" cy="32" r="22" pathLength="100" transform="rotate(-90 34 32)"/><path d="M34 21l9 11-9 11-9-11z"/><rect x="66" y="27" width="184" height="10" rx="5"/><text x="66" y="56">血條</text></svg><p>血條左邊的圓圈叫<b>協奏</b>，打中敵人就會變滿。滿了再換人，下一位會自動放一招進場，還會拿到加成。</p></li><li><b>照什麼順序</b><div class="bsFlow"><span>開場<small>打一次</small></span><i>→</i><span class="lp">之後一直重複<small>打到敵人倒下</small></span></div><p>每一段都由左到右照著按。按錯了沒關係，從下一個人接著打就好。</p></li></ol></details>'
 // 選打法的卡片
 window.wuWays=g=>{const l=list(g.members);if(!l.length)return ''
- return '<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次換人都等協奏滿')+'　·　'+esc(byOf(x))+(x.video||x.cf?'　·　有影片':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
+ return '<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次換人都等協奏滿')+'　·　'+esc(byOf(x))+(x.swap?'　·　補師換成'+x.swap[1]:x.video||x.cf?'　·　有影片':x.easy==='wiki'?'　·　文字攻略':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-axpick]');if(!b||!currentGuide)return;const g=list(currentGuide.members)[+b.dataset.axpick];if(!g)return;choose(g);axisBase=true;drawGuide(g);document.querySelector('.axPicks [data-axpick="'+b.dataset.axpick+'"]')?.focus({preventScroll:true})})
 })()
 // 官方攻略站推薦、又有影片軸的隊伍也列進清單（只有官方連招能接的不列，免得清單太長）
 {const have=new Set(rotationBook.map(g=>guideKey(g.members))),base=x=>x.startsWith('漂泊者')?'漂泊者':x
- for(const [c,o] of Object.entries(window.WuOfficial||{}))if(CH[c]&&o.team.length===2)for(const b of o.team[0])for(const z of o.team[1]){const m=[c,b,z],k=guideKey(m);if(have.has(k)||m.some(x=>!CH[x])||new Set(m.map(base)).size<3)continue;const g=window.WuEasy.list(m).find(x=>x.video);if(!g)continue;have.add(k);rotationBook.push(g)}
+ for(const [c,o] of Object.entries(window.WuOfficial||{}))if(CH[c]&&o.team.length===2)for(const b of o.team[0])for(const z of o.team[1]){const m=[c,b,z],k=guideKey(m);if(have.has(k)||m.some(x=>!CH[x])||new Set(m.map(base)).size<3)continue;const g=window.WuEasy.list(m).find(x=>x.easy!=='gen'&&x.easy!=='swap');if(!g)continue;have.add(k);rotationBook.push(g)}
+ const L=window.WuLab,seen=new Set(L.teamRows.map(r=>guideKey(r.m)));for(const [k,v] of window.WuEasy.vids)if(!seen.has(k)){seen.add(k);L.teamRows.push({m:v[0].members,i:-4})}  // 有整理好的軸就列進配隊建議
  window.WuEasy.refresh()}
 // 打法庫載入後，把已經開著的練軸器畫面換成新版清單
 if(location.hash==='#teams'){renderTeams()}

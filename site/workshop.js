@@ -325,7 +325,7 @@ function best_(ready){
 const hasAxis=m=>m.length===3&&(window.WuEasy?.list(m)||[]).some(g=>g.easy!=='gen')
 const axRows=()=>teamRows.map((r,id)=>({...r,id})).filter(r=>hasAxis(r.m))
 // 這位角色最適合的隊伍：不管你有沒有，照隊伍 DPS 挑；能當主力的只看他當主力的隊
-const bestFor=(x,l=axRows())=>{const a=l.filter(r=>r.m.includes(x)),b=(D.tier[x]||[]).some(q=>q[0]==='輸出')?a.filter(r=>leadOf(r.m)===x):[];const v=m=>base(m)-(dpsOf(m)?0:.4);return (b.length?b:a).reduce((o,r)=>!o||v(r.m)>v(o.m)?r:o,null)}  // 有實測的優先於推估的
+const bestFor=(x,l=axRows())=>{const a=l.filter(r=>r.m.includes(x)),b=(D.tier[x]||[]).some(q=>q[0]==='輸出')?a.filter(r=>leadOf(r.m)===x):[];const v=m=>base(m)-(dpsOf(m)?0:50);return (b.length?b:a).reduce((o,r)=>!o||v(r.m)>v(o.m)?r:o,null)}  // 有實測的優先於推估的
 // 官方同一格有好幾位時，搭起來比較強的排前面
 const mateOrder=(x,g)=>{const v=y=>Math.max(-99,...teamRows.filter(r=>r.m.includes(x)&&r.m.includes(y)).map(r=>base(r.m)));return g.slice().sort((a,b)=>v(b)-v(a))}
 const lineUp=m=>[leadOf(m),...m.filter(y=>y!==leadOf(m))]
