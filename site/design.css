@@ -526,3 +526,20 @@ td{overflow-wrap:break-word}td.num,th.num{white-space:nowrap}
 #labMenu .way{background:var(--surface);cursor:pointer;font-family:inherit}#labMenu button.way:hover{border-color:var(--pick)}
 .drTop{align-items:flex-start}.drTop .drLap{padding-top:10px}.drTools{flex:1 1 300px;padding-top:4px}
 .acctBox{margin-top:14px}
+/* v3.9 當期卡池 */
+#nowPools{margin:16px 0;padding:18px 22px;scroll-margin-top:84px}
+.npTitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}.npTitle h2{margin:0;font-size:20px}.npTitle a{font-size:14px}
+.npGroup+.npGroup{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.npHead{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:9px}.npHead b{font-size:15px}.npHead small{color:var(--muted);font-size:13px}
+.npLeft{color:#ffda98;font-weight:700;font-size:15px}.npLeft.soon{color:#ff9f9f}
+.npCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.npCard{border:1px solid var(--line);border-left:3px solid var(--el);border-radius:12px;background:var(--raise);overflow:hidden;min-width:0}
+.npCard button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;background:none;color:var(--fg);text-align:left;font:inherit;cursor:pointer}.npCard button:hover{background:#ffffff0d}
+.npCard button>img{width:58px;height:58px;flex:none;border-radius:50%;border:2px solid var(--el);object-fit:cover}
+.npCard span{min-width:0}.npCard span b{display:block;font-size:17px;line-height:1.35}.npCard span small{color:var(--muted);font-size:13px}
+.npCard i{margin-left:7px;padding:1px 7px;border-radius:6px;background:#ffda98;color:#2a1d05;font:700 12px/1.5 var(--body);vertical-align:2px}
+.npCard .npArm{gap:8px;padding:7px 12px;border-top:1px solid var(--line);font-size:14px}.npCard .npArm>img{width:30px;height:30px;border:0;border-radius:7px}.npArm small{flex:none;color:var(--muted);font-size:12px}
+.npFour{display:flex;flex-wrap:wrap;gap:3px 22px;margin:9px 0 0;color:#c3d0e4;font-size:13.5px}.npNote,.npTip{margin:7px 0 0;color:var(--muted);font-size:13px}
+.npNext{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 14px}.npNext summary{cursor:pointer;padding:11px 0;color:#9fcaff;font-weight:600}.npNext summary small{margin-left:10px;color:var(--muted);font-weight:400}.npNext[open]{padding-bottom:14px}
+.npLine{display:inline-block;margin:0 0 14px;padding:7px 14px;border:1px solid #706349;border-radius:10px;background:#1b2234;color:#ffda98;font-size:14px;text-decoration:none}.npLine[hidden]{display:none}
+@media(max-width:640px){#nowPools{padding:15px 12px}.npCards{grid-template-columns:1fr;gap:8px}.npCard{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.npCard button{padding:9px 10px}.npCard button>img{width:48px;height:48px}.npCard .npArm{border-top:0;border-left:1px solid var(--line);flex-wrap:wrap;gap:2px 7px;font-size:13px}.npCard .npArm small{display:none}.npFour{flex-direction:column}.npNext{padding:0 10px}.npNext summary small{display:block;margin:2px 0 0}}

@@ -996,6 +996,7 @@ $('backup').onclick=()=>$('data').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(d.id!=='axExportDlg'&&e.target.closest('.close,a'))d.close()}));
 function openView(v){
  document.querySelectorAll('.dock .way').forEach(a=>a.getAttribute('href')==='#'+v||(a.id==='all'&&!['home','tracker','echo-score','teams'].includes(v))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(['home','gacha','tracker'].includes(v))showPools();
  if(v==='home'){
  showRelease();refreshPlan();
  const n=Object.values(gacha.pools).reduce((s,x)=>s+x.length,0);
@@ -6650,8 +6651,36 @@ function showRelease(now=Date.now()){
  $('nextLink').href=next?url+next.post:'https://wutheringwaves.kurogames.com/zh-tw/main/news';
  $('nextLink').textContent=next?next.version+' 預告 ↗':'最新消息 ↗';
 }
+// 當期卡池：官方 4.0 活動日曆與第一階段喚取公告（2026-12-19～21）。新一期資料加在最後即可，畫面依時間自動切換。
+// 起訖為伺服器時間；倒數以 UTC+8（港澳台、亞洲、東南亞服）計。r＝[五星角色, 專屬五星武器, 是否新角色]
+const poolPhases=[
+ {ver:'4.0',name:'第一期',from:'2026-12-22T11:00:00+08:00',to:'2027-01-14T09:59:59+08:00',r:[['安娜','魘欲',1],['愛彌斯','永遠的啟明星'],['莫寧','宙算儀軌']],four:['熾霞','莫特斐','燈燈'],arms:['Discord','Commando of Conviction','Jinzhou Keeper']},
+ {ver:'4.0',name:'第二期',from:'2027-01-14T10:00:00+08:00',to:'2027-02-01T11:59:59+08:00',r:[['露希爾','喵嗚',1],['清宵','雲琅'],['達妮婭','贗作的矮星']],four:['秋水','秧秧','卜靈'],arms:['Relativistic Jet','Fusion Accretion','Marcato']},
+ {ver:'4.0',name:'聯動返場',collab:1,note:'《電馭叛客：邊緣行者》聯動。官方表示這次結束後不再返場，抽卡用捕夢波紋和銘影波紋。',from:'2026-12-22T11:00:00+08:00',to:'2027-02-01T11:59:59+08:00',r:[['露西','蜃影'],['蕾貝卡','碎骨']],four:['熾霞','莫特斐','燈燈'],arms:['Discord','Commando of Conviction','Jinzhou Keeper']}
+];
+const poolLeft=ms=>{const m=Math.max(0,Math.floor(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+' 天 '+h+' 小時':h?h+' 小時 '+m%60+' 分':m%60+' 分'};
+const poolDate=t=>{const d=new Date(Date.parse(t)+8*3600e3);return d.getUTCFullYear()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+function poolGroup(p,now){
+ const live=now>=Date.parse(p.from),end=Date.parse(p.to)-now;
+ return '<div class="npGroup'+(p.collab?' collab':'')+'"><div class="npHead"><b>'+p.ver+' '+p.name+'</b><span class="npLeft'+(live&&end<3*864e5?' soon':'')+'">'+(live?'還剩 '+poolLeft(end):'還有 '+poolLeft(Date.parse(p.from)-now)+'開始')+'</span><small>'+(live?'':poolDate(p.from)+' ～ ')+(live?'到 ':'')+poolDate(p.to)+'</small></div>'+
+ '<div class="npCards">'+p.r.map(([n,w,isNew])=>'<div class="npCard" style="--el:'+elVar(CH[n][2])+'"><button type="button" data-build="'+esc(n)+'" title="看'+esc(n)+'怎麼養"><img src="'+iconOf(n)+'" alt=""><span><b>'+esc(n)+(isNew?'<i>新</i>':'')+'</b><small>'+CH[n][2]+' · '+CH[n][3]+'</small></span></button><button type="button" class="npArm" data-weapon="'+esc(w)+'" title="看'+esc(w)+'的升級材料"><img src="'+iconOf(w)+'" alt=""><small>專武</small> '+esc(w)+'</button></div>').join('')+'</div>'+
+ '<p class="npFour"><span>四星角色　'+p.four.map(esc).join('、')+'</span><span>四星武器　'+p.arms.map(e=>esc(Object.values(WEAPONS).flat().find(x=>x[0]===e)?.[1]||e)).join('、')+'</span></p>'+(p.note?'<p class="npNote">'+p.note+'</p>':'')+'</div>';
+}
+function showPools(now=Date.now()){
+ const box=$('nowPools');if(!box)return;
+ const live=poolPhases.filter(p=>now>=Date.parse(p.from)&&now<=Date.parse(p.to)),main=live.filter(p=>!p.collab),next=poolPhases.filter(p=>now<Date.parse(p.from)&&!p.collab).slice(0,1);
+ const open=box.querySelector('details')?.open;
+ box.innerHTML='<div class="npTitle"><h2>當期卡池</h2><a href="https://wutheringwaves.kurogames.com/zh-tw/main/news" target="_blank" rel="noopener">官方公告 ↗</a></div>'+
+ (live.length?live.map(p=>poolGroup(p,now)).join(''):'<p class="hint">目前沒有收錄到進行中的卡池，請以遊戲內喚取頁面為準。</p>')+
+ (next.length?'<details class="npNext"'+(open||!main.length?' open':'')+'><summary>下一期：'+next[0].r.map(x=>esc(x[0])).join('、')+'<small>'+poolDate(next[0].from)+' 開始</small></summary>'+poolGroup(next[0],now)+'</details>':'')+
+ '<p class="npTip">時間是伺服器時間，倒數以港澳台、亞洲、東南亞服（UTC+8）計算；歐美服請看遊戲內倒數。</p>';
+ const line=main.length?'當期限定：'+main[0].r.map(x=>x[0]).join('、')+'，還剩 '+poolLeft(Date.parse(main[0].to)-now):'';
+ document.querySelectorAll('.npLine').forEach(a=>{a.hidden=!line;a.textContent=line+' →'});
+}
+document.querySelectorAll('.npLine').forEach(a=>a.onclick=()=>setTimeout(()=>$('nowPools').scrollIntoView({block:'start'}),80));
 if(typeof document.addEventListener==='function'){
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRelease()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){showRelease();showPools()}});
+ setInterval(()=>{if(!document.hidden)showPools()},60000);
  setInterval(()=>{if(!document.hidden&&!$('v-home').hidden)showRelease()},60000);
 }
 
@@ -7169,6 +7198,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#teams'){document.body.cl
   const words={home:'保底 星聲 預算 首頁',tracker:'匯入 喚取 紀錄 Client.log 歐非 墊抽 五星',gacha:'機率 期望 彩珊瑚',teams:'練軸器 排軸 輸出軸 跟打 循環 打法',tierlist:'排行 強度',packs:'儲值 課金 月卡 價格',topup:'儲值 課金 累充',terms:'英文 翻譯 譯名','echo-odds':'副詞條 調諧'};
   const tools=VIEWS.filter(v=>v!=='workshop'&&v!=='echo-score').map(v=>{const h=$('v-'+v).querySelector('h1');return {k:'工具',t:(h?h.textContent:v).replace(/[↗]/g,'').trim(),s:v+' '+(words[v]||''),run:()=>go(v,()=>{})}});
   tools.push({k:'工具',t:'匯入喚取紀錄',d:'從遊戲帶入抽卡紀錄',s:'抽卡 Client.log',run:()=>go('tracker',()=>{$('giBox').open=true;$('giBox').scrollIntoView({block:'start'})})},
+   {k:'工具',t:'當期卡池',d:'現在的限定角色、武器和剩餘時間',s:'卡池 UP 限定 復刻 下一期 倒數',run:()=>go('home',()=>$('nowPools').scrollIntoView({block:'start'}))},
    {k:'工具',t:'練軸器教學',d:'網頁跟打、自訂按鍵、Windows 版下載',s:'按鍵 角色順序 遊戲內練 WuWaTrainer 說明',run:()=>go('teams',()=>{const d=document.querySelector('.howtoMore');d.open=true;d.scrollIntoView({block:'start'})})},
    {k:'工具',t:'備份與還原',d:'資料管理',s:'下載 匯出 匯入 存檔 換手機 換電腦 帳號',run:()=>{dlg.close();$('backup').click()}});
   const lab=[...document.querySelectorAll('#labMenu [data-lab]')].map(b=>({k:'養成',t:b.querySelector('span').firstChild.textContent,d:b.querySelector('small').textContent,s:'養成 實戰 '+b.dataset.lab+' '+b.textContent,run:()=>{dlg.close();b.click()}}));

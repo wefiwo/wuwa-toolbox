@@ -256,6 +256,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
 <div class="kline"><i></i><span id="releaseName">鳴潮</span></div>
 <h1>抽卡規劃</h1><p>手上的星聲跟抽數，夠不夠抽到目標？</p>
 <div class="news"><a id="eventLink" target="_blank" rel="noopener"></a><a id="nextLink" class="nextVersion" target="_blank" rel="noopener"></a></div></div>
+<section id="nowPools" class="panel" aria-label="當期卡池"></section>
 <a id="mobileGap" href="#home" role="button"></a><div class="plan">
 <div class="panel inputs"><div class="flex"><h2><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>我的資源</h2><select id="profile" aria-label="切換規劃帳號"></select><button type="button" class="plain" id="resetP">重設</button></div>
 <div class="seg" id="modes" role="group" aria-label="目標卡池"><button data-mode="char">限定角色</button><button data-mode="weap">限定武器</button><button data-mode="both">角色＋武器</button></div>
@@ -377,6 +378,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="crumb"><a href="#home">首頁</a> › 抽卡機率</div>
   <h1>抽卡機率</h1>
 <p class="sub">填手上的資源和目標，看抽到的機率有多少。<a href="#home">回到保底規劃</a></p>
+<a class="npLine" href="#home" hidden></a>
 <details class="note" style="margin:-6px 0 14px"><summary>怎麼算的？</summary><p>每個卡池分開算，每次都當作把全部星聲用在這一池，結果不能相加。資源會從首頁帶入，在這裡修改不影響首頁。機率會估計抽卡途中拿到的彩珊瑚；沒用珊瑚時採機率模型計算，用珊瑚兌換時以固定亂數模擬 10,000 次。</p></details>
   <div class="row2">
     <form class="panel" id="g-form" autocomplete="off"><div id="g-error" role="alert" style="color:var(--bad)"></div>
@@ -433,6 +435,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="crumb"><a href="#home">首頁</a> › 抽卡紀錄</div>
   <h1>抽卡紀錄</h1>
 <p class="sub">匯入遊戲的喚取紀錄，看墊了幾抽、平均幾抽出金。也可以自己手動記。</p>
+<a class="npLine" href="#home" hidden></a>
   <div class="banner" id="t-demo">目前顯示的是範例資料。照下面「匯入喚取紀錄」的步驟匯入後就會換成你自己的。</div>
   <div class="acctbar">
     <label for="t-acct">遊戲帳號</label><select id="t-acct"></select>
@@ -710,7 +713,7 @@ footer p { margin: 4px 0; max-width: 80ch; }
   <div class="tiles" id="l-grid"></div>
 </section>
 
-<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 養成與配隊</div><div class="lx-row"><h1 id="labTitle">養成與配隊</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v3.8 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄，三把新武器的圖示待補，活動與商店以遊戲內為準。</p>
+<section class="view lab" id="v-workshop" hidden><div class="crumb"><a href="#home">首頁</a> › 養成與配隊</div><div class="lx-row"><h1 id="labTitle">養成與配隊</h1><span id="labUser"></span></div><p class="sub" id="labSub"></p><div id="labNav"></div><div id="lab"></div></section><footer><p>工具 v3.9 獨立版　2026/12/22 更新 · <a href="https://wutheringwaves.kurogames.com/zh-tw/main/" rel="noopener" target="_blank">鳴潮官方公告</a> · 角色養成資料取自 <a href="https://wuwaguide.kurogames.com/zh-Hant/" target="_blank" rel="noopener">庫洛官方攻略站</a> · 版本圖取自 <a href="https://wutheringwaves.wiki.gg/wiki/Version/Gallery" target="_blank" rel="noopener">鳴潮 Wiki</a> · 4.0 新角色與武器依<a href="https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5915" target="_blank" rel="noopener">官方公告</a>收錄，三把新武器的圖示待補，活動與商店以遊戲內為準。</p>
   <p>非官方粉絲工具，與庫洛遊戲無關。遊戲名稱與角色名稱的權利屬於 Kuro Games。</p>
   <p>角色頭像與武器圖示取自 nanoka.cc 整理的遊戲素材。聲骸機率依據韓國官方公布的機率表。</p>
   <p>角色與武器譯名來源：巴哈姆特鳴潮哈啦板〈鳴潮共鳴者及武器中英日韓名字對比（3.7 版本）〉，4.0 新增譯名依官方中英文公告。</p>
