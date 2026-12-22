@@ -329,6 +329,17 @@ function powerWhy(m){
 }
 // 每位主力只取最好的一隊，前五名就是這個帳號最值得練的隊伍
 // 一支攻略列的隊都湊不出來時：先給用現有角色搭得起來的，不要一打開全是「缺 1 位」
+// 自己亂挑的隊伍：沒有補師、或好幾位都是主力時提醒一下，並給一支更合適的
+window.wuTeamHint=m=>{
+ if(m.length!==3||!m.every(x=>CH[x])||teamRows.some(r=>guideKey(r.m)===guideKey(m)))return ''
+ const tg=x=>D.heroes[x]?.tags||[],role=(x,k)=>(D.tier[x]||[]).some(q=>q[0]===k),main=m.filter(x=>role(x,'輸出')&&!role(x,'混合')),bad=[]
+ if(!m.some(x=>tg(x).includes('生存治療')))bad.push('沒有會補血的角色，容易倒下')
+ if(!m.some(x=>role(x,'輸出')||tg(x).includes('主力輸出')))bad.push('三位都是輔助型，沒有人負責打傷害')
+ if(main.length>1)bad.push(main.map(esc).join('、')+'都是主力，會互搶上場時間')
+ if(!bad.length)return ''
+ const c=leadOf(m),l=axRows(),mine=has(c)?bestFor(c,l.filter(r=>r.m.every(has))):null,b=mine||bestFor(c,l)
+ return `<div class="tmHint"><p><b>這隊不太好打</b>：${bad.join('；')}。</p>${b&&guideKey(b.m)!==guideKey(m)?`<div class="mtTop"><small>${mine?'用你有的角色，可以改成':'主力 '+esc(c)+' 最推薦的隊'}</small><span class="mtFaces">${b.m.map(y=>head(y,40)).join('')}</span><b>${b.m.map(esc).join(' / ')}</b><button class="lx-btn" type="button" data-own3="${b.m.map(esc).join('|')}">換成這隊</button></div>`:''}</div>`
+}
 // 抽誰能組隊：這期抽得到的一定先列，抽不到的另外分一段，免得以為現在就能抽
 function pullList(picks,cur,ax){
  const by=new Map(picks),card=(x,now)=>{const rows=by.get(x);return `<div class="lx-card"><div class="lx-row">${head(x)}<h2>${x}</h2>${now?'<span class="lx-tag now">這期抽得到</span>':''}${soloOf(x)?'<span class="lx-tag">你已有專武</span>':''}${rows?`<b>＋${rows.length} 組</b>`:''}${btn('need',x,'看隊伍')}</div>${needRows(x,ax,rows?.[0].m)}<small>參考武器　${O[x]?.weapons.slice(0,3).map(a=>a[0]+(owned(a[0])?' ✓':'')).join('、')||'待補'}</small></div>`}
@@ -437,7 +448,7 @@ document.addEventListener('click',e=>{
  else if(d.arm){mark((owned(d.arm)?'取消 ':'有 ')+d.arm);p.arms[d.arm]=!owned(d.arm);const o=roster.find(x=>signOf(x)===d.arm);if(o&&!has(o)&&owned(d.arm))p.solo[o]=true;else if(o)delete p.solo[o];if(b.closest('#lx-bags')){later();redraw(d.arm,'[data-arm]');return}save();if(location.hash==='#workshop')render();else{$('labCrew').dataset.seq='';crew(true)}}
  else if(d.find||d.need){mf='全部';needle=d.find||d.need;take=18;go('match')}
  else if(d.more){take+=18;narrow('lx-matches',matches())}
- else if(d.own3){routeTeam={m:d.own3.split('|')};location.hash='teams'}
+ else if(d.own3){const m=d.own3.split('|');if(location.hash==='#teams')pickTeam(m);else{routeTeam={m};location.hash='teams'}}
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
 })
 addEventListener('hashchange',enter)

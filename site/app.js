@@ -636,7 +636,8 @@ function openView(v){
 }
 function renderRoster(){
  const q=$('tm-search').value.trim().toLowerCase();
- $('roster').innerHTML=CHARS.filter(a=>a.join(' ').toLowerCase().includes(q)).map(([n])=>'<button data-member="'+n+'" aria-pressed="'+team.slots.includes(n)+'"><img loading="lazy" src="'+iconOf(n)+'" alt="">'+n+'</button>').join('')||'查無角色';
+ const own=n=>+!!window.WuLab?.has(n),any=CHARS.some(a=>own(a[0]));  // 有勾角色就把自己有的排前面
+ $('roster').innerHTML=CHARS.filter(a=>a.join(' ').toLowerCase().includes(q)).sort((a,b)=>own(b[0])-own(a[0])).map(([n])=>'<button data-member="'+n+'" aria-pressed="'+team.slots.includes(n)+'"'+(any&&!own(n)?' class="notOwn"':'')+'><img loading="lazy" src="'+iconOf(n)+'" alt="">'+n+'</button>').join('')||'查無角色';
 }
 $('tm-search').oninput=renderRoster;
 $('roster').onclick=e=>{

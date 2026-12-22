@@ -447,3 +447,10 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 #c-grid .card .zh:is(:active,:hover,:focus){transform:none!important;scale:none!important;translate:none!important;position:static!important;filter:none!important}#c-grid .card:active{background:#26262b}
 .twOwn{display:block;color:var(--muted);font-size:.92em;margin-top:4px}
 .pullH{font-size:20px;margin:var(--s4) 0 6px;color:var(--fg)}.lx-tag.now{background:#2c6b52!important;color:#eafff5!important;font-weight:600}
+/* 手機動手練：提示框固定高度，按對按錯都不會讓下面的按鍵移位 */
+@media(max-width:940px){.drill.typing .cueNow{min-height:86px;align-content:flex-start}.drill.typing .cuePips{flex:1 1 100%}.drill.typing .fxBad .cuePips{display:none}.drill.typing .cueYou{flex:1 1 100%;font-size:14px;line-height:26px;height:26px;overflow:hidden}.drill.typing .cueYou kbd{font-size:14px!important;min-width:0!important;min-height:0!important;padding:1px 8px!important;border-width:1px!important;border-radius:6px!important;line-height:1.4}}
+@media(orientation:landscape) and (max-height:600px) and (max-width:1000px){.drill.typing .cueNow{min-height:80px}}
+@media(min-width:600px) and (max-width:940px) and (orientation:portrait){.drill.typing{display:flex!important;flex-direction:column}.drill.typing .drPad{order:1}.drill.typing :is(.drStats,.drWeak,.drHist){order:2}.drill.typing .drMsg{order:3}.drill.typing .drAtoms{order:4}.drill.typing .drZone{order:5}.drill.typing .drNext{order:6}.drill.typing .drNav{order:7}.drill.typing .drMore{order:8}.drill.typing .drNow :is(p,em){display:none}.drill.typing .cueNow{min-height:108px}}
+#roster .notOwn{opacity:.55}#roster .notOwn[aria-pressed=true]{opacity:1}
+.tmHint{margin:0 0 var(--s3);padding:14px 16px;border:1px solid #d9a24a88;border-radius:16px;background:#241c10}.tmHint>p{margin:0 0 10px;font-size:16px;line-height:1.65}.tmHint>p b{color:#ffcf8a}.tmHint .mtTop{margin:0;background:#0f0f1166}
+@media(max-width:600px){.tmHint .mtTop{grid-template-columns:auto minmax(0,1fr)}.tmHint .mtTop .lx-btn{grid-column:1/-1;margin-top:8px;min-height:46px}}
