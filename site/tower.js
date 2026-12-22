@@ -124,10 +124,11 @@ window.wuDrillLog=(members,ms,errs)=>{
  const keys=Object.keys(all);if(keys.length>200)keys.sort((a,b)=>(all[a].last||0)-(all[b].last||0)).slice(0,keys.length-200).forEach(x=>delete all[x])
  L.p.log=all;L.save();const el=$('recLine');if(el)el.outerHTML=recLine(members)
 }
-const recLine=m=>{const r=recOf(m);return '<p class="recLine" id="recLine">'+(r?''+recText(r)+(r.clean>=3?'　<b>熟練</b>':''):'還沒有練習紀錄。用「按鍵跟打」完整打完一圈循環就會記下來。')+'</p>'}
+const recLine=m=>{const r=recOf(m);return '<p class="recLine" id="recLine">'+(r?''+recText(r)+(r.clean>=3?'　<b>熟練</b>':''):'還沒有練習紀錄。選「動手練」完整打完一圈就會記下來。')+'</p>'}
 window.wuRecLine=recLine
 window.wuRecTag=m=>{const r=recOf(m);return r?'<em class="tmRec'+(r.clean>=3?' ok':'')+'">'+(r.clean>=3?'熟練':'練過 '+r.n+' 圈')+'</em>':''}
 window.wuTeamHas=m=>m.every(L.has)
+const split=new Set;let setOpen=false
 window.wuTeamNew=m=>!recOf(m)
 
 // ---- 自動排隊：先填滿、再看屬性與隊伍 DPS（沒有數據的依社群評級推估），每位角色不超過 10 點疲勞 ----
@@ -208,7 +209,7 @@ const el=(x,c)=>'<span class="twEl '+c+'" style="--el:'+elVar(x)+'">'+x+(c==='up
 function envHtml(m,k){
  const e=k&&ENV[m][k];if(!e||!envLive(m))return ''
  if(e.list)return '<div class="twEnv">'+e.list.map(([a,x])=>'<div><b>'+a+'</b>'+x.map(y=>'<span class="twEl down" style="--el:'+elVar(y)+'">'+y+'抗性較高</span>').join('')+'</div>').join('')+'</div>'
- return '<div class="twEnv"><div>'+e.up.map(x=>el(x,'up')).join('')+e.down.map(x=>el(x,'down')).join('')+'</div><p>'+e.note+'</p><small>推薦'+e.pick.map(esc).join('、')+'</small></div>'
+ return '<div class="twEnv"><div>'+e.up.map(x=>el(x,'up')).join('')+e.down.map(x=>el(x,'down')).join('')+(e.up.length?'':Object.keys(e.like||{}).map(x=>'<span class="twEl like">加強'+x+'</span>').join(''))+'</div><details class="fold twRule"><summary>這裡的規則</summary><p>'+e.note+'</p><small>推薦'+e.pick.map(esc).join('、')+'</small></details></div>'
 }
 // 同一個環境有好幾種過法：每種加成各挑一隊，不夠三隊再補不同主力的
 const WAYS=x=>'加強'+x
@@ -223,7 +224,7 @@ const waysOpen=new Set
 function waysHtml(t,g){
  if(!envLive('tower'))return ''
  const fl=g.slots.filter(s=>!s.low),list=waysOf(g.env,!t.all);if(list.length<2)return ''
- return '<details class="twWays" data-ways="'+g.env+'"'+(waysOpen.has(g.env)?' open':'')+'><summary>這裡有 '+list.length+' 隊都適合，點開換打法</summary><ul>'+list.map(({m})=>{const why=facts(m,{mode:'tower',env:g.env,id:''}).g.filter(y=>!y.startsWith('推薦')),d=L.dpsOf(m),x=CH[lead(m)][2];return '<li><small>'+(why.length?why.join('；'):'這裡沒有特別加強，靠本身輸出高')+'</small><div class="twWay"><span class="tmFaces">'+m.map(y=>face(y,34)).join('')+'</span><b>'+m.map(esc).join(' / ')+(d?'<em>'+L.wan(d.pick[0])+' DPS</em>':'')+'</b></div><div class="twPut">'+fl.map(s=>{const on=t.slots[s.id]?.join()===m.join(),bad=foeOf({...s,mode:'tower'},true).includes(x);return '<button type="button" data-twway="'+s.id+'" data-m="'+m.map(esc).join('|')+'" aria-pressed="'+on+'"'+(bad?' class="no" title="'+x+'在這層抗性較高"':'')+'>'+(on?'✓ ':'放')+s.t.replace(/ /g,'')+(bad?'（'+x+'抗性較高）':'')+'</button>'}).join('')+'</div></li>'}).join('')+'</ul></details>'
+ return '<details class="twWays" data-ways="'+g.env+'"'+(waysOpen.has(g.env)?' open':'')+'><summary>這裡有 '+list.length+' 隊都適合，看其他選擇</summary><ul>'+list.map(({m})=>{const why=facts(m,{mode:'tower',env:g.env,id:''}).g.filter(y=>!y.startsWith('推薦')),d=L.dpsOf(m),x=CH[lead(m)][2];return '<li><small>'+(why.length?why.join('；'):'這裡沒有特別加強，靠本身輸出高')+'</small><div class="twWay"><span class="tmFaces">'+m.map(y=>face(y,34)).join('')+'</span><b>'+m.map(esc).join(' / ')+(d?'<em>'+L.wan(d.pick[0])+' DPS</em>':'')+'</b></div><div class="twPut">'+fl.map(s=>{const on=t.slots[s.id]?.join()===m.join(),bad=foeOf({...s,mode:'tower'},true).includes(x);return '<button type="button" data-twway="'+s.id+'" data-m="'+m.map(esc).join('|')+'" aria-pressed="'+on+'"'+(bad?' class="no" title="'+x+'在這層抗性較高"':'')+'>'+(on?'✓ ':'放')+s.t.replace(/ /g,'')+(bad?'（'+x+'抗性較高）':'')+'</button>'}).join('')+'</div></li>'}).join('')+'</ul></details>'
 }
 const tokHtml=m=>tokens(m).map((k,i)=>'<div class="twTok'+(k.gold?' gold':' purple')+'">'+tokImg(k.n)+'<p><b>'+(i?'備選':'首選')+'信物　'+k.n+'</b>'+esc(k.why)+'</p></div>').join('')
 const tokList=(k,c)=>'<ul class="'+c+'">'+k.map(k=>'<li>'+tokImg(k.n,52)+'<div><b>'+k.n+'</b><span>'+k.eff+'</span><small>適合：'+k.fit+'</small></div></li>').join('')+'</ul>'
@@ -254,17 +255,29 @@ function slotHtml(s,t,u,bs){
   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+s.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+s.id+'">換一隊</button><button type="button" class="plain" data-twdel="'+s.id+'" aria-label="清掉 '+esc(s.where)+'">清掉</button>'+(m.length===3?window.wuRecTag(m):'')+'</div>'
  :'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
 }
+// 同一個環境裡連續用同一隊的樓層合併成一張卡，字少很多；按「每層分開調」就拆開
+const numOf=s=>s.t.replace(/\D/g,'')
+function groupHtml(list,t,u,bs){
+ const out=[];for(const s of list){const m=t.slots[s.id],k=m&&!split.has(s.env)?guideKey(m):'',last=out[out.length-1];if(k&&last&&last.k===k)last.s.push(s);else out.push({k,s:[s]})}
+ return out.map(({s})=>{
+  if(s.length<2)return slotHtml(s[0],t,u,bs)
+  const top=s.find(x=>!x.low)||s[0],m=t.slots[top.id],g=m.length===3?matching(m):null,over=m.filter(x=>u[base(x)]>capOf(t,x)),foes=s.map(x=>[x,foeOf(x,envLive('tower'))]).filter(x=>x[1].length)
+  return '<div class="twSlot on many'+(over.length?' bad':'')+(s.every(x=>t.done[x.id])?' done':'')+'"><div class="twHead"><b>第 '+s.map(numOf).join('、')+' 層</b><small>都用這一隊</small></div><button type="button" class="twTeam" data-twpick="'+top.id+'" aria-label="'+esc(top.where)+'，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+why(m,{...top,mode:t.mode})+(foes.length?'<p class="twFoe">'+foes.map(([x,f])=>'第 '+numOf(x)+' 層敵人是'+f.join('、')).join('，')+'</p>':'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+' 疲勞超過 10 點，這裡要換人</p>':'')+
+   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+top.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twsplit="'+top.env+'">每層分開調</button>'+(m.length===3?window.wuRecTag(m):'')+'</div><div class="twDones"><span>打完了</span>'+s.map(x=>'<label class="twDone"><input type="checkbox" data-twdone="'+x.id+'"'+(t.done[x.id]?' checked':'')+'> '+numOf(x)+' 層</label>').join('')+'</div></div>'
+ }).join('')
+}
 function draw(){
  if($('v-tower').hidden){home();return}
  const t=plan();mine=!t.all
  const M=MODES[t.mode],ss=shown(t),n=ss.filter(s=>t.slots[s.id]).length,d=ss.filter(s=>t.done[s.id]).length,mx=t.mode==='matrix',live=envLive(t.mode),full=mx?ss.filter(s=>!s.grow).every(s=>t.slots[s.id])&&!!t.slots.X1:n===ss.length,owned=L.roster.filter(L.has).length,help=n&&n<ss.length?helpers(t):[],bs=mx?bosses(t):[]
  const bars=(M.cols[0].pool?M.cols:[{name:t.mode==='tower'?'疲勞剩多少':'已用到的角色',pool:''}]).map(c=>{const u=used(t,'',c.pool),li=Object.entries(u).sort((a,b)=>b[1]-a[1]).map(([x,v])=>{const f=Object.values(t.slots).flat().find(y=>base(y)===x)||x,k=capOf(t,f);return '<li class="'+(v>k?'bad':v===k?'full':'')+'">'+face(f,30)+'<span>'+esc(x)+'</span>'+(mx?'<button type="button" class="plain" data-twcap="'+esc(x)+'" data-v="'+(k===2?1:2)+'" title="改成可上場 '+(k===2?1:2)+' 次">'+v+' / '+k+' 次</button>':'<b>'+(v>k?'超過 '+(v-k):'剩 '+(k-v))+'</b>')+'</li>'}).join('');return li?'<h2>'+(mx?c.name+'　':'')+(mx?'上場次數':c.name)+'</h2>'+(t.mode==='tower'?'<p class="hint">每位角色 10 點，用完就不能再上場。漂泊者各屬性當成同一位計算。</p>':mx?'<p class="hint">每位角色 1 次，純輔助 2 次。和遊戲內不同時，點次數就能切換。</p>':'')+'<ul>'+li+'</ul>':''}).join('')
  box.innerHTML='<div class="seg twMode" role="group" aria-label="挑戰種類">'+Object.entries(MODES).map(([k,x])=>'<button type="button" data-twmode="'+k+'" aria-pressed="'+(k===t.mode)+'">'+x.name+'<small>'+x.tag+'</small></button>').join('')+'</div>'+
- '<div class="twBar"><div><b>已排 '+n+(mx?' 隊':' / '+ss.length)+'</b><span>打完 '+d+'</span>'+'<span>'+(live?'本期還剩 '+left(Date.parse(ENV[t.mode].to)-Date.now()):mx?(notYet('matrix')?'本期 12/29 04:00 開放':'每次改版重置'):'新一期環境資料整理中，請先看遊戲內說明')+'</span>'+'</div><div class="btns"><button type="button" class="btn primary" id="twAuto">'+(full?'全部重排':n?'自動補滿':'自動排隊')+'</button><button type="button" class="btn" id="twCopy"'+(n?'':' disabled')+'>複製排表</button><button type="button" class="plain" id="twClear"'+(n?'':' disabled')+'>清空</button></div></div>'+
- '<div class="twOpt"><label class="check"><input type="checkbox" id="twAll"'+(t.all?' checked':'')+'> 用全部角色排（不看我的角色庫）</label>'+(t.mode==='tower'?'<label class="check"><input type="checkbox" id="twSkip"'+(t.skip?' checked':'')+'> 左右塔 1～3 層已自動通關，不用排</label>':'')+'<span>我的角色庫：'+owned+' 位　<button type="button" class="plain" data-lab="bag">'+(owned?'編輯':'去勾選')+' →</button>'+(owned?'<button type="button" class="plain" data-lab="bag" data-bagview="畢業面板">填畢業面板（已填 '+L.roster.filter(x=>L.has(x)&&L.panelOf(x)!==null).length+' 位）→</button>':'')+'</span></div>'+
+ '<div class="twBar"><div><b>已排 '+n+(mx?' 隊':' / '+ss.length)+'</b><span>打完 '+d+'</span>'+'<span>'+(live?'本期還剩 '+left(Date.parse(ENV[t.mode].to)-Date.now()):mx?(notYet('matrix')?'本期 12/29 04:00 開放':'每次改版重置'):'新一期環境資料整理中，請先看遊戲內說明')+'</span>'+'</div><div class="btns"><button type="button" class="btn primary" id="twAuto">'+(full?'重新排一次':n?'自動補滿':'幫我自動排隊')+'</button><button type="button" class="btn" id="twCopy"'+(n?'':' disabled')+'>複製排表</button><button type="button" class="plain" id="twClear"'+(n?'':' disabled')+'>清空</button></div></div>'+
+ (owned||t.all?'':'<div class="twEmpty"><b>先告訴我你有哪些角色</b><p>勾好之後，隊伍就會照你有的角色排。還沒空勾也可以先看範例。</p><div class="btns"><button type="button" class="btn primary" data-lab="bag">去點我的角色</button><button type="button" class="btn" data-twdemo="1">先看範例</button></div></div>')+
+ '<details class="fold twSet"'+(setOpen?' open':'')+'><summary>排隊設定'+(t.all?'<em>目前：用全部角色</em>':owned?'<em>我的角色 '+owned+' 位</em>':'')+'</summary>'+'<div class="twOpt"><label class="check"><input type="checkbox" id="twAll"'+(t.all?' checked':'')+'> 用全部角色排（不看我的角色庫）</label>'+(t.mode==='tower'?'<label class="check"><input type="checkbox" id="twSkip"'+(t.skip?' checked':'')+'> 左右塔 1～3 層已自動通關，不用排</label>':'')+'<span>我的角色庫：'+owned+' 位　<button type="button" class="plain" data-lab="bag">'+(owned?'編輯':'去勾選')+' →</button>'+(owned?'<button type="button" class="plain" data-lab="bag" data-bagview="畢業面板">填畢業面板（已填 '+L.roster.filter(x=>L.has(x)&&L.panelOf(x)!==null).length+' 位）→</button>':'')+'</span></div>'+'</details>'+
  (help.length?'<div class="twHelp"><b>還缺隊伍，最接近能組成的：</b>'+help.map(({m,miss})=>'<span>'+m.map(x=>face(x,28)).join('')+m.map(esc).join('＋')+'<em>缺 '+miss.map(esc).join('、')+'</em></span>').join('')+'</div>':'')+
- (t.mode==='waste'?envHtml('waste','W'):'')+(mx?bossHtml(t):'')+(t.mode==='tower'&&n?'<details class="twSum" open><summary>每層放誰</summary><ul>'+M.cols.map(c=>'<li><b>'+c.pos+'</b>'+groups(c).flatMap(g=>g.slots).filter(q=>ss.some(s=>s.id===q.id)).sort((a,b)=>a.t<b.t?1:-1).map(q=>'<span><i>'+q.t.replace(/\D/g,'')+' 層</i>'+(t.slots[q.id]?t.slots[q.id].map(esc).join('・'):'<u>未排</u>')+'</span>').join('')+'</li>').join('')+'</ul></details>':'')+
- '<div class="twCols m-'+t.mode+'">'+M.cols.map(c=>'<section class="twCol"><h2>'+(c.pos?'<small>'+c.pos+'</small>':'')+c.name+'</h2>'+groups(c).map(g=>{const u=used(t,'',c.pool||'');return (t.mode==='waste'?'':envHtml(t.mode,g.env))+(t.mode==='tower'?waysHtml(t,g):'')+(t.mode==='waste'&&live?'<p class="twOpen">第 12 層：'+ENV.waste.open[g.slots[0].id]+'，敵人冷凝 3 種、湮滅 1 種</p>':'')+ss.filter(s=>g.slots.some(q=>q.id===s.id)).map(s=>slotHtml(s,t,u,bs)).join('')}).join('')+'</section>').join('')+'</div>'+
+ (t.mode==='waste'?envHtml('waste','W'):'')+(mx?bossHtml(t):'')+
+ '<div class="twCols m-'+t.mode+'">'+M.cols.map(c=>'<section class="twCol"><h2>'+(c.pos?'<small>'+c.pos+'</small>':'')+c.name+'</h2>'+groups(c).map(g=>{const u=used(t,'',c.pool||'');return (t.mode==='waste'?'':envHtml(t.mode,g.env))+(t.mode==='waste'&&live?'<p class="twOpen">第 12 層：'+ENV.waste.open[g.slots[0].id]+'，敵人冷凝 3 種、湮滅 1 種</p>':'')+groupHtml(ss.filter(s=>g.slots.some(q=>q.id===s.id)),t,u,bs)+(split.has(g.env)&&t.mode==='tower'?'<button type="button" class="plain" data-twsplit="'+g.env+'">合併相同的隊伍</button>':'')+(t.mode==='tower'?waysHtml(t,g):'')}).join('')+'</section>').join('')+'</div>'+
  (mx?supHtml(t):'')+(t.mode==='waste'&&live?toksHtml():'')+(bars?'<section class="panel twTire'+(mx?' mx':'')+'">'+bars+'</section>':'')+
  '<details class="note"><summary>怎麼排比較好？</summary><p>'+({tower:'深境區共 12 層、36 枚印記。中塔 4 層每層 5 點疲勞，左右塔第 1～4 層是 1、2、3、4 點，全部滿編要 12 位角色、約 4 支隊伍。先把最強的隊伍留給中塔和左右塔第 4 層，1～3 層敵人等級較低，可以用剩下的角色，左右塔 1、2 層單人主力就能打。</p><p>上期拿到 30 枚以上印記，並滿印記打完左右塔 1～3 層，新一期會沿用同樣陣容自動通關。',
  waste:'每關分上下半場，各用一隊，同一位角色不能放在兩隊。同一組兩隊可以從第 7 層用到第 12 層。敵人成群出現，優先選能打群體的隊伍，主力輸出避開該層抗性高的屬性。第 12 層獎勵門檻是 3,500／4,000／4,500 分，兩隊加起來 4,500 就能拿滿。上半場開場協奏全滿，適合靠變奏、延奏啟動的隊伍；下半場開場共鳴能量全滿，適合先開大招的隊伍。',
@@ -319,6 +332,8 @@ box.addEventListener('click',async e=>{
  else if(d.twgo)goTeam(plan().slots[d.twgo])
  else if(b.id==='twCopy')copyPlan()
  else if(b.id==='twClear'){if(!await ask('清空這份排表？'))return;const t=plan();for(const s of slotsOf(t.mode)){delete t.slots[s.id];delete t.done[s.id]}put(t)}
+ else if(b.dataset.twsplit){const k=b.dataset.twsplit;split.has(k)?split.delete(k):split.add(k);draw()}
+ else if(b.dataset.twdemo){const x=plan();x.all=true;put(x);$('twAuto').click()}
  else if(b.id==='twAuto'){
   const t=plan();if(!t.all&&!L.roster.some(L.has)){notify('先勾選你有的角色，或改用「用全部角色排」');return}
   if(b.textContent==='全部重排'){if(!await ask('清掉目前的排表，全部重新排？'))return;for(const s of allSlots(t)){delete t.slots[s.id];delete t.done[s.id]}}
@@ -354,7 +369,7 @@ function home(){
  const rec=Object.values(logs()).filter(r=>r&&valid(r.m)).sort((a,b)=>(b.last||0)-(a.last||0)).slice(0,3),seen=new Set(rec.map(r=>guideKey(r.m)))
  const todo=[];for(const s of ss.concat(slotsOf('waste'),slotsOf('matrix'))){const m=t.slots[s.id];if(valid(m)&&matching(m)&&!recOf(m)&&!seen.has(guideKey(m))){seen.add(guideKey(m));todo.push([m,MODES[s.mode].name.slice(2)+' '+s.where])}}
  const start=[['心','鎖暝','守岸人'],['愛彌斯','琳奈','莫寧']].filter(m=>valid(m)&&matching(m))
- $('hmDrill').innerHTML='<div class="flex"><h2>'+(rec.length?'繼續練習':'從這裡開始練')+'</h2><button type="button" class="plain" id="hmRandom">隨機抽一隊</button></div><div class="hmList">'+(rec.length?rec.map(r=>teamCard(r.m,recText(r))).join(''):'')+(todo.length?todo.slice(0,3).map(([m,w])=>teamCard(m,w+'，還沒練過')).join(''):'')+(!rec.length&&!todo.length?start.map(m=>teamCard(m,'有完整打法，可以直接跟打')).join(''):'')+'</div>'
+ $('hmDrill').innerHTML='<div class="flex"><h2>'+(rec.length?'繼續練':'不知道練誰？從這裡開始')+'</h2><button type="button" class="plain" id="hmRandom">隨機抽一隊</button></div><div class="hmList">'+(rec.length?rec.map(r=>teamCard(r.m,recText(r))).join(''):'')+(todo.length?todo.slice(0,3).map(([m,w])=>teamCard(m,w+'，還沒練過')).join(''):'')+(!rec.length&&!todo.length?start.map(m=>teamCard(m,'有完整打法，可以直接跟打')).join(''):'')+'</div>'
 }
 // 3D 首頁：進首頁才載入，載入失敗就只留底色
 let heroApi=null,heroWait=false
@@ -374,6 +389,7 @@ $('v-home').addEventListener('click',e=>{
  if(b.dataset.hmgo)goTeam(b.dataset.hmgo.split('|'))
  else if(b.id==='hmRandom'){const list=rotationBook.filter(g=>!g.custom),mine=list.filter(g=>g.members.every(L.has)),from=mine.length?mine:list;goTeam(from[Math.floor(Math.random()*from.length)].members)}
 })
+box.addEventListener('toggle',e=>{if(e.target.classList?.contains('twSet'))setOpen=e.target.open},true)
 window.wuTower=draw
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(location.hash==='#tower'||location.hash==='#home'||!location.hash)draw()})
 setInterval(()=>{if(!document.hidden&&!dlg.open&&!$('v-home').hidden)home()},60000)
