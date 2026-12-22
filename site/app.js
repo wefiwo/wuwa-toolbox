@@ -25,7 +25,7 @@ const CHARS = [
 const CHAR_VER = {"Lily": 3.8, "Anna": 4.0, "Lucielle": 4.0, "Aalto": 1.0, "Aemeath": 3.1, "Augusta": 2.6, "Baizhi": 1.0, "Brant": 2.1, "Buling": 2.8, "Calcharo": 1.0, "Camellya": 1.4, "Cantarella": 2.2, "Carlotta": 2.0, "Cartethyia": 2.4, "Changli": 1.1, "Chisa": 2.8, "Chixia": 1.0, "Ciaccona": 2.3, "Danjin": 1.0, "Denia": 3.3, "Encore": 1.0, "Galbrena": 2.7, "Hiyuki": 3.3, "Hsin": 3.7, "Iuno": 2.6, "Jianxin": 1.0, "Jingran": 3.6, "Jinhsi": 1.1, "Jiyan": 1.0, "Lingyang": 1.0, "Lucilla": 3.4, "Lucy": 3.4, "Lumi": 1.4, "Lupa": 2.4, "Luuk Herssen": 3.1, "Lynae": 3.0, "Mornye": 3.0, "Mortefi": 1.0, "Phoebe": 2.1, "Phrolova": 2.5, "Qingxiao": 3.6, "Qiuyuan": 2.7, "Rebecca": 3.4, "Roccia": 2.0, "Rover: Aero": 2.2, "Rover: Electro": 3.5, "Rover: Havoc": 1.0, "Rover: Spectro": 1.0, "Sanhua": 1.0, "Shorekeeper": 1.3, "Sigrika": 3.2, "Suisui": 3.5, "Suoming": 3.7, "Taoqi": 1.0, "Verina": 1.0, "Xiangli Yao": 1.2, "Yangyang: Xuanling": 3.5, "Yangyang": 1.0, "Yinlin": 1.0, "Youhu": 1.3, "Yuanwu": 1.0, "Zani": 2.3, "Zhezhi": 1.2};
 {const at=new Map(CHARS.map((c,i)=>[c,i]));CHARS.sort((a,b)=>(CHAR_VER[b[1]]||0)-(CHAR_VER[a[1]]||0)||at.get(a)-at.get(b))
 // 今汐之後照使用者指定的順序，其餘（多為四星）接在後面
-const tail='吟霖 忌炎 維里奈 安可 鑒心 卡卡羅 凌陽 卜靈 燈燈 釉瑚'.split(' '),moved=tail.map(n=>CHARS.splice(CHARS.findIndex(c=>c[0]===n),1)[0]);CHARS.splice(CHARS.findIndex(c=>c[0]==='今汐')+1,0,...moved)}
+const tail='吟霖 忌炎 漂泊者·衍射 漂泊者·湮滅 漂泊者·氣動 漂泊者·導電 維里奈 安可 鑒心 卡卡羅 凌陽 卜靈 燈燈 釉瑚'.split(' '),moved=tail.map(n=>CHARS.splice(CHARS.findIndex(c=>c[0]===n),1)[0]);CHARS.splice(CHARS.findIndex(c=>c[0]==='今汐')+1,0,...moved)}
 const CH = Object.fromEntries(CHARS.map(c => [c[0], c]));
 // 圖片：角色頭像與武器圖示取自 nanoka.cc（遊戲素材版權屬 Kuro Games）
 const HEAD = {"秧秧·玄翎":70,"弗洛洛":41,"坎特蕾拉":34,"洛可可":33,"椿":29,"丹瑾":10,"桃祈":9,"露西":68,"陸·赫斯":54,"琳奈":60,"千咲":57,"贊妮":38,"菲比":45,"守岸人":28,"燈燈":30,"維里奈":3,"清宵":73,"西格莉卡":65,"仇遠":56,"尤諾":48,"卡提希婭":40,"夏空":37,"鑒心":23,"忌炎":11,"秋水":12,"秧秧":1,"鎖暝":76,"心":75,"蕾貝卡":69,"卜靈":58,"奧古斯塔":51,"相里要":25,"今汐":24,"淵武":15,"吟霖":17,"卡卡羅":18,"景燃":74,"達妮婭":64,"愛彌斯":53,"莫寧":61,"嘉貝莉娜":55,"露帕":46,"布蘭特":44,"長離":26,"莫特斐":13,"安可":8,"熾霞":2,"穗穗":71,"洛瑟菈":66,"緋雪":67,"珂萊塔":32,"釉瑚":31,"折枝":27,"凌陽":14,"白芷":6,"散華":7,"漂泊者":4,"漂泊者·氣動":4,"漂泊者·導電":4,"漂泊者·湮滅":4,"漂泊者·衍射":4};
@@ -6184,7 +6184,7 @@ function validWorkshop(w,ac){
   if(!profile||typeof profile!=='object'||Array.isArray(profile))return false;
   for (let key of Object.keys(profile)){
    const x=profile[key]
-   if(['owned','arms','panels','items','track','levels','picked','eq','echoes','flags','refine'].includes(key)&&(!x||typeof x!=='object'||Array.isArray(x)))return false
+   if(['owned','arms','panels','items','track','levels','picked','eq','echoes','flags','refine','solo'].includes(key)&&(!x||typeof x!=='object'||Array.isArray(x)))return false
    if(key==='echoes'&&Object.values(x).some(list=>!Array.isArray(list)||list.length>5||list.some(obj=>!obj||typeof obj!=='object'||Array.isArray(obj)||Object.entries(obj).some(([s,n])=>!SUBS.some(([k,a])=>s===k&&a.includes(n))))))return false
   }
  }
