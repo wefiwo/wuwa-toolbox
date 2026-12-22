@@ -155,7 +155,7 @@ const cEl = new Set(), cWp = new Set();
 function renderChars() {
   const q = $('cq').value.trim().toLowerCase();
   const list = CHARS.filter(([zh, en, el, wp]) => (!q || zh.replaceAll("·","・").includes(q.replaceAll("·","・")) || en.toLowerCase().includes(q)) && (!cEl.size || cEl.has(el)) && (!cWp.size || cWp.has(wp)));
-  $('c-count').textContent = `共 ${list.length} 位共鳴者`;
+  $('c-count').textContent = `共 ${list.length} 位角色`;
   $('c-grid').innerHTML = list.length ? list.map(([zh, en, el, wp]) =>
     `<div class="card pic" style="--el:${elVar(el)}"><button class="mini" type="button" data-add="${esc(zh)}" aria-label="把${esc(zh)}加入配隊">＋配隊</button><img class="ava" src="${iconOf(zh)}" alt="" loading="lazy"><div><button class="zh lx-link" data-build="${esc(zh)}" title="查看養成攻略">${esc(zh)}</button><div class="en">${esc(en)}</div><div class="meta"><span class="el">${el}</span><span>${wp}</span></div></div></div>`).join('')
     : '<p class="empty">沒有符合的角色。試試清除篩選或換個關鍵字。</p>';

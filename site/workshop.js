@@ -47,7 +47,7 @@ const dpsText=m=>{const d=dpsOf(m);if(!d)return '沒有 DPS 數據，依強度�
 const hasVideo=m=>!!bookOf(m)?.cf
 let picked=false
 const autoHero=()=>{if(picked||has(n)||!roster.some(has))return;const l=axRows().filter(r=>r.m.every(has)).sort((a,b)=>power(b.m)-power(a.m))[0];n=l?leadOf(l.m):roster.find(has)}
-function pickHero(){return `<div class="lx-card lx-person">${head(n,68)}<div>${select('lx-hero','共鳴者',roster,n)}<div class="lx-line">${CH[n][2]} · ${CH[n][3]}　${has(n)?chain(n)+' 鏈':'未持有'}</div></div>${btn('own',n,has(n)?'已持有 ✓':'＋ 加入角色庫',has(n)?'hot':'')}${fromTeam?'<a href="#teams">回到打法 ↑</a>':''}</div>`}
+function pickHero(){return `<div class="lx-card lx-person">${head(n,68)}<div>${select('lx-hero','角色',roster,n)}<div class="lx-line">${CH[n][2]} · ${CH[n][3]}　${has(n)?chain(n)+' 鏈':'未持有'}</div></div>${btn('own',n,has(n)?'已持有 ✓':'＋ 加入角色庫',has(n)?'hot':'')}${fromTeam?'<a href="#teams">回到打法 ↑</a>':''}</div>`}
 function render(){
  if(who!==accts.cur)data()
  $('labTitle').textContent=T[page];$('labSub').textContent=TIP[page];document.title=T[page]+'｜鳴潮組隊練軸'
@@ -112,7 +112,7 @@ function armList(c){
  for(const w of FOUR_STAR[c]||[])if(!a.some(x=>x.w===w))a.push({w,st:4,ext:1})
  return a
 }
-const armTile=(x,i)=>{const id=wk(x.w),own=armOwned(x.w);return `<li class="${own?'own':''}"><span class="wpN">${x.first?'首選':i}</span>${head(x.w,38)}<div><b>${esc(x.w)}${x.ext?' ※':''}</b><small>${x.st}★${armStat(x.w)?'　'+armStat(x.w):''}</small></div>${W[id]?`<button type="button" class="lx-btn" data-arm="${esc(id)}" aria-pressed="${own}">${own?'✓ 我有':'＋ 我有'}</button>`:''}</li>`}
+const armTile=(x,i)=>{const id=wk(x.w),own=armOwned(x.w);return `<li class="${own?'own':''}"><span class="wpN">${x.first?'首選':i+1}</span>${head(x.w,38)||'<i class="wpNo">'+x.st+'★</i>'}<div><b>${esc(x.w)}${x.ext?' ※':''}</b><small>${x.st}★${armStat(x.w)?'　'+armStat(x.w):''}</small></div>${W[id]?`<button type="button" class="lx-btn" data-arm="${esc(id)}" aria-pressed="${own}">${own?'✓ 我有':'＋ 我有'}</button>`:''}</li>`}
 function armCard(c,bare){
  const a=armList(c),mine=a.find(x=>armOwned(x.w)),type=CH[c][3],rest=weps.filter(x=>owned(x)&&W[x].type===type&&!a.some(y=>wk(y.w)===x))
  const say=!a.length?'':mine?(mine.first?`你有首選「${esc(mine.w)}」，直接用。`:`沒有首選，你目前用「${esc(mine.w)}」最合適。`):weps.some(owned)?(rest.length?'名單上的你都還沒有。你有的同類型：'+rest.map(x=>esc(x)+(armStat(x)?'（'+armStat(x)+'）':'')).join('、')+'，沒有攻略排序，先挑副屬性接近首選的。':'名單上的你都還沒有。'):''
