@@ -445,3 +445,4 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 @media(max-width:940px){.tok{min-height:42px}#hmTower .more{display:inline-flex;align-items:center;min-height:44px}main details>summary{min-height:40px;font-size:max(14px,1em)}main details:not(.fold)>summary{padding-block:9px}}
 @media(max-width:700px){#c-grid .card{padding-bottom:62px!important}}
 #c-grid .card .zh:is(:active,:hover,:focus){transform:none!important;scale:none!important;translate:none!important;position:static!important;filter:none!important}#c-grid .card:active{background:#26262b}
+.twOwn{display:block;color:var(--muted);font-size:.92em;margin-top:4px}

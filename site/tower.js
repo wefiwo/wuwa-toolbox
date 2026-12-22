@@ -138,7 +138,7 @@ let mine=true
 const grown=(x,main,m)=>mine&&L.has(x)?L.grow(x,main,m):0
 const grownText=x=>mine&&L.has(x)?(L.chain(x)?'，'+L.chain(x)+' 鏈':'')+(L.hasSign(x)?'，有專武'+(L.refOf(x)>1?'精 '+L.refOf(x):''):'')+(L.panelText(x)?'，'+L.panelText(x):''):''
 function fit(m,s,live,bs){
- const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=L.base(m)
+ const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=L.base(m)-(adhoc.get(m.join())||0)
  for(const x of m)v+=grown(x,x===c?1:0,m)
  if(e){if(e.up.includes(CH[c][2]))v+=.7;if(e.down.includes(CH[c][2]))v-=e.list?2:.8;v+=m.filter(x=>e.pick.includes(x)).length*.6}
  if(e&&e.like){const k=traits(m),w=e.like,two=k.includes('異常效應')&&k.includes('諧度偏移')&&w.異常效應&&w.諧度偏移;for(const x in w)if(k.includes(x)&&!(two&&x==='諧度偏移'))v+=w[x]} // 兩者解除的是同一個抗性，只算一次
@@ -162,7 +162,7 @@ function facts(m,s,live=envLive(s.mode)){
 function why(m,s){
  const c=lead(m),{g,b}=facts(m,s),t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
- const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
+ const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+(m.length===3&&!L.teamRows.some(r=>guideKey(r.m)===guideKey(m))?'　<span class="twOwn">攻略沒列這隊，是用你有的角色搭的</span>':'')+'</p>'
 }
 // 低樓層沒有完整隊伍可用時，改派還有疲勞的單人主力；第 3 層再加一位輔助
 function soloFill(t,pick,own){
@@ -175,9 +175,25 @@ function soloFill(t,pick,own){
  }
 }
 const front=m=>{const c=lead(m);return m[0]===c?m:[c,...m.filter(x=>x!==c)]}
-function rows(own){return L.teamRows.filter(r=>!own||r.m.every(L.has)).map(r=>front(r.m))}
-function autoFill(t,axis){
- const own=mine=!t.all,live=envLive(t.mode),bs=t.mode==='matrix'?bosses(t):null,list=rows(own).filter(m=>!axis||matching(m)),pick={},todo=allSlots(t).filter(s=>!t.slots[s.id])
+// 攻略沒列、但拿你有的角色搭得起來的隊伍。第一輪：同一組搭檔換成你有的補師，或傷害種類對得上的隊友；第二輪：前面排完還有空格，才用剩下的人補
+const BUFFS={'漂泊者·湮滅':['普攻'],凌陽:['普攻','共鳴技能'],熾霞:['共鳴技能']}
+const helps=(x,c)=>{const g=tags(x),k=[CH[c][2],...kinds(c),...(BUFFS[c]||[])];return k.filter(y=>g.includes(y+'傷害加深'))}
+const adhoc=new Map
+function rows(own,rest){
+ const out=L.teamRows.filter(r=>!own||r.m.every(L.has)).map(r=>front(r.m));if(!own)return out
+ const mine=L.roster.filter(L.has);if(mine.length>28)return out  // 角色多的人攻略列的隊就排得滿
+ const role=(x,k)=>(L.D.tier[x]||[]).some(r=>r[0]===k),seen=new Set(out.map(guideKey)),heal=mine.filter(x=>tags(x).includes('生存治療')&&role(x,'輔助'))
+ const led=new Set(out.filter(m=>m.length===3).map(lead)),pairs=new Set
+ for(const r of L.teamRows)if(r.m.length===3){const c=lead(r.m);for(const x of r.m)if(x!==c&&!(tags(x).includes('生存治療')&&role(x,'輔助')))pairs.add(c+x)}
+ const add=(c,x,h,v)=>{const m=[c,x,h];if(new Set(m.map(base)).size<3||seen.has(guideKey(m))||lead(m)!==c)return;seen.add(guideKey(m));adhoc.set(m.join(),v);out.push(m)}
+ for(const c of mine)if(role(c,'輸出'))for(const x of mine){
+  if(x===c||heal.includes(x))continue;const listed=pairs.has(c+x),fit=helps(x,c).length&&!role(x,'輸出')
+  for(const h of heal)if(listed)add(c,x,h,.4+tier(h)*.15);else if(fit&&(rest||!led.has(c)))add(c,x,h,.6+tier(h)*.15);else if(rest&&!role(x,'輸出'))add(c,x,h,2+tier(h)*.15)
+ }
+ return out
+}
+function autoFill(t,axis,rest){
+ const own=mine=!t.all,live=envLive(t.mode),bs=t.mode==='matrix'?bosses(t):null,list=rows(own,rest).filter(m=>!axis||matching(m)),pick={},todo=allSlots(t).filter(s=>!t.slots[s.id])
  for(const pool of new Set(todo.map(s=>s.pool))){
   let beam=[{u:used(t,'',pool),v:0,pick:{}}],idle=0;const twin={};if(t.mode==='tower')for(const s of allSlots(t))(twin[s.env]||=[]).push(s.id)
   for(const s of todo.filter(x=>x.pool===pool).sort((a,b)=>b.w-a.w)){
@@ -194,7 +210,8 @@ function autoFill(t,axis){
   }
   Object.assign(pick,beam[0].pick)
  }
- if(t.mode==='tower'&&!axis)soloFill(t,pick,own)
+ if(own&&!rest&&todo.some(s=>!s.low&&!s.grow&&!pick[s.id]))Object.assign(pick,autoFill({...t,slots:{...t.slots,...pick}},axis,true).pick)
+ if(t.mode==='tower'&&!axis&&!rest)soloFill(t,pick,own)
  return {pick,todo:todo.filter(s=>!s.grow)}
 }
 // ---- 練軸器的推薦：照自己有的角色，把深塔、海墟、矩陣要用的隊伍直接列出來練 ----
