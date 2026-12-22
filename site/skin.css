@@ -413,7 +413,7 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 .pnTip{margin:-4px 0 12px;color:var(--muted);font-size:15px}
 .twLeg{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 var(--s2);color:var(--muted);font-size:15px}.twLeg span{display:inline-flex;align-items:center;gap:8px}.twLeg i{width:22px;height:14px;border-radius:4px;background:#2f5a48;border:1.5px solid #2f5a48}.twLeg i.hi{background:none;border-color:#6fae93}
 /* 手機橫放：練習時收掉上下列，左邊看提示、右邊按鍵 */
-@media(orientation:landscape) and (max-height:480px) and (max-width:1000px){
+@media(orientation:landscape) and (max-height:600px) and (max-width:1000px){
 .seaHero{padding-top:18svh!important}.seaHero .heroCopy h1{font-size:34px!important;margin:0 0 6px!important}.seaHero .heroKick{margin:0 0 4px!important}.seaHero .heroLead{margin:0 0 10px!important}
 body:has(#v-teams[data-state=drill]:not([hidden])) :is(header.dock,body>nav,nav.dock){display:none!important}
 main:has(#v-teams[data-state=drill]:not([hidden])){padding:6px max(10px,env(safe-area-inset-left)) 8px!important}
@@ -436,3 +436,6 @@ body nav[aria-label=常用工具]{padding-block:0!important;min-height:0!importa
 body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{display:none!important}
 #nextBar{bottom:calc(50px + env(safe-area-inset-bottom))!important;padding:5px 10px!important}#nextBar .btn{min-height:40px!important;padding-block:4px!important}
 }
+.axPick{align-content:start}
+@media(min-width:600px) and (max-width:940px) and (orientation:portrait){.drill .drPad{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+.drNext small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

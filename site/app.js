@@ -5883,7 +5883,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  (step>=0?'':(window.wuWays?.(base)||'')+(window.wuBasics?.()||'')+(window.wuTeamNew?.(g.members)===false?window.wuRecLine(g.members):'')+'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
  (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+g.members.map(esc).join('・')+'</b></div>':'<button type="button" class="stuckBtn" data-stuck=""><b>打不過？</b><span>角色很強卻過不了，照順序找出原因</span></button><h3 class="wayTitle">整套打法</h3>')+
  '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場</button><button data-phase="1" aria-pressed="'+loop+'">之後一直重複</button></div></div>'+
- (step>=0||window.wuTeamNew?.(g.members)!==false?window.wuRecLine?.(g.members)||'':'')+
+ (step>=0?window.wuRecLine?.(g.members)||'':'')+
  (step>=0?drillPanel(drillOrdered(g),loop,step):'')+
  (g.tip?'<p class="coach"><b>重點</b>'+esc(g.tip)+'</p>':'')+axisPanel(base,loop,step)+
  (step>=0?'':'<ol class="axisSteps" '+(!axisText?'hidden':'')+'>'+rows.map(([name,act,swap,keys],i)=>'<li><span class="ordinal">'+(i+1)+'</span><div class="actor"><img src="'+iconOf(name)+'" alt=""><b>'+name+'</b></div><div class="motion"><span class="axKey">'+esc(keys)+'</span>'+esc(act)+'<small>'+esc(swap)+'</small></div></li>').join('')+'</ol>')+
@@ -6240,7 +6240,7 @@ $('data').onclose=()=>{$('restore').hidden=true;$('loadMsg').textContent='';$('r
 
 // v3.1 練軸器：專注練習與按鍵跟打（只存在這次瀏覽，不寫入任何儲存）
 const drillCap={A:'左鍵',Z:'長按',E:'E',R:'R',Q:'Q',閃:'Shift',跳:'Space',F:'F'};
-const drillName={A:'普攻',Z:'重擊',E:'技能',R:'大招',Q:'聲骸',閃:'閃避',跳:'跳',F:'其他'};
+const drillName={A:'普攻',Z:'重擊',E:'技能',R:'大招',Q:'聲骸',閃:'閃避',跳:'跳',F:'處決'};
 const drillPress={z:'Z',e:'E',r:'R',q:'Q',shift:'閃',' ':'跳',f:'F','1':'S1','2':'S2','3':'S3'};
 // v3.6 自訂按鍵與角色順序：存在 wuwa.v2 的 drillPrefs 欄位（不新增儲存鍵），備份與雲端同步會一起帶上
 const DRILL_DEF_KEYS={Z:'z',E:'e',R:'r',Q:'q',閃:'shift',跳:' ',F:'f',S1:'1',S2:'2',S3:'3'};
@@ -6457,7 +6457,7 @@ function drillPanel(g,loop,step){
  const dots='<div class="drDots" aria-hidden="true"><span>開場</span>'+first.map((_,i)=>dot(0,i)).join('')+'<span>重複</span>'+cyc.map((_,i)=>dot(1,i)).join('')+'</div>';
  const seg0=(loop?'l':'f')+step,blind=type&&drillBlind,hideNow=blind&&drill.reveal!==seg0+':'+drill.pos;
  const caps=blind?'<kbd class="drQ">？</kbd>':keys.trim().split(/\s+/).map(t=>'<kbd style="color:'+fgKey(t)+'">'+esc(t)+'</kbd>').join('');
- const nextTxt=nx.row[0]===n?'同一位繼續 · '+nx.row[3]:(v?'變奏入場':'切換入場')+' · '+nx.row[3];
+ const nextTxt=(nx.row[0]===n?'同一位繼續：':'')+nx.row[1].replace(/。$/,'');
  let body='';
  const bn=type&&drill.banner&&performance.now()-drill.banner.t<1800?drill.banner:null,banner=bn?'<div class="drBanner '+bn.kind+'" role="status">'+esc(bn.text)+(bn.sub?'<small>'+esc(bn.sub)+'</small>':'')+'</div>':'';
  if(type){
