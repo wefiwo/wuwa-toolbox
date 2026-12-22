@@ -474,7 +474,7 @@ td{overflow-wrap:break-word}td.num,th.num{white-space:nowrap}
 .tmCard small:empty{display:none}
 #pickLinks{margin-top:10px}
 #pick-custom{margin-top:12px}#suggest{border:0;padding:0;margin:0 0 6px}#suggest p{margin:0 0 6px}
-#v-teams #roster{max-height:300px!important;overflow:auto;margin:10px 0 0}
+#v-teams #roster{margin:10px 0 0}
 #pick-saved .saved{margin-top:12px}#pick-saved .item{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:0;border:0;background:none}
 #guideShell{margin-bottom:0}.lessonTitle{margin-top:0}
 #labCrew{margin-top:16px}

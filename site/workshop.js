@@ -1,6 +1,6 @@
 (()=>{
 'use strict'
-const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代'},TIP={bag:'點頭像，勾選你有的角色。之後組隊、配隊都照這份名單。右下角的武器圖是專武，有的話也點一下。',match:'依你這個帳號的角色、鏈數和專武排出優先順序，也能看抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。'}
+const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代'},TIP={bag:'點頭像勾選你有的角色，之後都照這份名單幫你組隊。',match:'依你這個帳號的角色、鏈數和專武排出優先順序，也能看抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。'}
 const sv='https://mc.appfeng.com/',link=(p,t)=>guideLink(sv+p,t),entries=Object.entries,own=(o,k)=>!!o&&Object.hasOwn(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},clamp=(n,max=99999999)=>Math.max(0,Math.min(max,+n||0)),head=(n,sz=43)=>iconOf(n)?`<img width="${sz}" height="${sz}" src="${iconOf(n)}" loading="lazy" alt="">`:'',option=(arr,v)=>arr.map((x,i)=>{let [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`}).join(''),select=(id,l,arr,v)=>`<label>${l}<select id="${id}">${option(arr,v)}</select></label>`,btn=(k,v,t,cl='')=>`<button class="lx-btn ${cl}" data-${k}="${esc(v)}">${t}</button>`,tab=(k,t=T[k])=>btn('lab',k,t,k===page?'hot':''),chips=(list)=>list.map(x=>`<span class="lx-tag">${esc(x)}</span>`).join(''),empty=t=>`<p class="lx-empty">${t}</p>`
 let setR=1,setC=0,undo=null,page='bag',n='心',who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',take=18,lastTeam=[],fromTeam=false
 const fields=['owned','arms','panels','items','track','levels','picked','eq','echoes','flags','refine','solo']
@@ -52,7 +52,10 @@ function render(){
  $('labUser').innerHTML=`<button type="button" class="lx-acct" data-acct="1" title="切換遊戲帳號">${acct()} ⇄</button>`
  $('labNav').innerHTML=Object.keys(T).map(k=>tab(k)).join('')
  root.innerHTML=({build,bag,match,arms})[page]()
+ const V=$('v-workshop'),main=page==='bag';V.querySelector('.flow3').hidden=!main;V.querySelector('.crumb').hidden=main;$('labCrumb').textContent=T[page];nextBar()
 }
+// 勾好角色後，畫面下方固定告訴你下一步
+function nextBar(){const el=$('nextBar'),n=roster.filter(has).length;el.hidden=page!=='bag'||!n;if(n)el.innerHTML='<span>已勾 <b>'+n+'</b> 位</span><button type="button" class="btn primary" data-next="tower">下一步：幫我組隊 →</button>'}
 function go(k){
  if(!own(T,k))return
  page=k
@@ -72,6 +75,8 @@ for(const [v,ks] of entries({characters:[['build','角色怎麼配裝'],['bag','
  const box=$('v-'+v),at=box.querySelector('.sub')||box.querySelector('h1')
  at.insertAdjacentHTML('afterend','<div class="lab lx-row lx-short lx-jump">'+ks.map(([k,l])=>`<button class="lx-btn" data-lab="${k}">${l} →</button>`).join('')+'</div>')
 }
+// 選單的「我的角色」永遠先到勾角色那一頁，不停在上次看的配裝或武器
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#workshop"]')&&!e.ctrlKey&&!e.metaKey){e.preventDefault();go('bag');scrollTo(0,0)}})
 window.wuChanged=()=>{if(who!==accts.cur)data();if(location.hash==='#workshop')render();window.wuTower?.()}
 let routeTeam=null
 function enter(){
@@ -205,13 +210,13 @@ function bag(){return bagMode()+`<div id="lx-bags">${bagItems()}</div>`}
 function bagTile(x){
  const arms=bagType==='武器',inv=!arms&&lack(),on=arms?owned(x):has(x),mark=inv?!on:on
  return `<div class="lx-unit ${inv?(on?'has':'lack'):on?'on':'none'}" data-tile="${esc(x)}"><button aria-pressed="${mark}" data-${arms?'arm':'own'}="${x}"${inv?` aria-label="${x}，${on?'有':'沒有'}"`:''}>${arms?wepPic(x,49):head(x,49)}<span>${mark?(inv?'✕ ':'✓ '):''}${x}</span>${on?'':`<i class="noTag${!arms&&soloOf(x)?' solo':''}">${!arms&&soloOf(x)?'只有專武':'未持有'}</i>`}</button>
- ${arms?(on?`<select data-wref="${esc(x)}" aria-label="${esc(x)}的精煉">${option(REFS.slice(1),refOf(x))}</select>`:''):on?`<select aria-label="${x}的共鳴鏈" data-chain="${x}">${option(Array.from({length:7},(_,k)=>[k,k+' 鏈']),chain(x))}</select>${sigBtn(x)}`:`<div class="noRow">${btn('build',x,'怎麼配')}${soloBtn(x)}</div>`}</div>`
+ ${arms?(on?`<select data-wref="${esc(x)}" aria-label="${esc(x)}的精煉">${option(REFS.slice(1),refOf(x))}</select>`:''):on?`<select aria-label="${x}的共鳴鏈" data-chain="${x}">${option(Array.from({length:7},(_,k)=>[k,k+' 鏈']),chain(x))}</select>${sigBtn(x)}`:`<div class="noRow">${soloBtn(x)}</div>`}</div>`
 }
 // 只換被點的那一格，其他格子不重畫，連點才不會漏
 function redraw(x,sel){
  const el=root.querySelector('#lx-bags [data-tile="'+CSS.escape(x)+'"]');if(!el)return render()
  const t=document.createElement('template');t.innerHTML=bagTile(x).trim();const nu=t.content.firstChild,had=el.querySelector('img'),img=nu.querySelector('img');if(had&&img)img.replaceWith(had)
- el.replaceWith(nu);if(sel)nu.querySelector(sel)?.focus({preventScroll:true});const c=$('lx-note');if(c)c.innerHTML=bagNote();const vb=root.querySelector('.bagVer');if(vb)vb.outerHTML=verBar()
+ el.replaceWith(nu);if(sel)nu.querySelector(sel)?.focus({preventScroll:true});const c=$('lx-note');if(c)c.innerHTML=bagNote();nextBar();const vb=root.querySelector('.bagVer');if(vb)vb.outerHTML=verBar()
 }
 function setState(x,[c,k]){if(c<0){if(has(x))p.eq[x]=chain(x);delete p.owned[x]}else p.owned[x]=c;if(signOf(x))setSig(x,k)}
 // 一頁填完所有角色的面板
