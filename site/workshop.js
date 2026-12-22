@@ -1,6 +1,6 @@
 (()=>{
 'use strict'
-const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代',scan:'截圖健檢'},TIP={bag:'勾選你有的角色，組隊建議和深塔自動排隊都會照這份名單。',match:'選一位角色看推薦隊伍，或看手上的角色能組哪些隊、抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。',scan:'上傳截圖，看聲骸詞條和面板達標沒有。圖片只在本機辨識。'}
+const D=window.WuCatalog,H=D.heroes,W=D.weapons,roster=CHARS.map(c=>c[0]),weps=Object.keys(W),root=$('lab'),T={bag:'我的角色庫',match:'配隊建議',build:'角色配裝',arms:'武器替代',scan:'截圖健檢'},TIP={bag:'勾選你有的角色，組隊建議和副本自動排隊都會照這份名單。',match:'選一位角色看推薦隊伍，或看手上的角色能組哪些隊、抽誰最有幫助。',build:'選一位角色，看技能、聲骸、武器、隊友怎麼配，面板夠不夠。',arms:'沒有專武時，照順序看可以用哪把代替。勾選你有的武器，會直接告訴你現在該用哪一把。',scan:'上傳截圖，看聲骸詞條和面板達標沒有。圖片只在本機辨識。'}
 const sv='https://mc.appfeng.com/',link=(p,t)=>guideLink(sv+p,t),entries=Object.entries,own=(o,k)=>!!o&&Object.hasOwn(o,k),obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},clamp=(n,max=99999999)=>Math.max(0,Math.min(max,+n||0)),head=(n,sz=43)=>iconOf(n)?`<img width="${sz}" height="${sz}" src="${iconOf(n)}" loading="lazy" alt="">`:'',option=(arr,v)=>arr.map((x,i)=>{let [k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(t)}</option>`}).join(''),select=(id,l,arr,v)=>`<label>${l}<select id="${id}">${option(arr,v)}</select></label>`,btn=(k,v,t,cl='')=>`<button class="lx-btn ${cl}" data-${k}="${esc(v)}">${t}</button>`,tab=(k,t=T[k])=>btn('lab',k,t,k===page?'hot':''),chips=(list)=>list.map(x=>`<span class="lx-tag">${esc(x)}</span>`).join(''),empty=t=>`<p class="lx-empty">${t}</p>`
 let page='bag',n='心',slot=0,who='',p,bagFilter='',bagType='全部',mf='全部',needle='',withFilm=false,query='',take=18,lastTeam=[],fromTeam=false
 const fields=['owned','arms','panels','items','track','levels','picked','eq','echoes','flags']
@@ -133,7 +133,7 @@ function buildOld(){
 function bag(){
  let all=bagType==='武器'?weps:roster
  return `<div class="lx-row">${select('lx-bag','顯示',['全部','已持有','未持有','武器','社群排行'],bagType)}<label>搜尋<input id="lx-bq" value="${esc(bagFilter)}" placeholder="名字、武器類型或屬性"></label>${tab('match','看能組的隊伍')}</div>
- <p class="lx-line">已選 ${roster.filter(has).length} 位角色 · ${weps.filter(owned).length} 把武器。點頭像勾選持有，再選共鳴鏈。深塔規劃會用這份清單自動排隊。</p>
+ <p class="lx-line">已選 ${roster.filter(has).length} 位角色 · ${weps.filter(owned).length} 把武器。點頭像勾選持有，再選共鳴鏈。副本規劃會用這份清單自動排隊。</p>
  <div id="lx-bags">${bagItems()}</div>`
 }
 function bagItems(){
