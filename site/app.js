@@ -6824,14 +6824,29 @@ function drillStep(g,loop,step){
  if(nx.row[0]!==row[0]){const slot=g.members.indexOf(nx.row[0])+1;atoms.push({k:'S'+slot,src:(row[4]?'變奏換':'換')+nx.row[0],opt:false,swap:true})}
  return atoms;
 }
-function drillReset(mode){drill={mode:mode||drill.mode||'view',laps:0,pos:0,errs:0,lapErrs:0,hits:0,lapHits:0,hist:[],passStart:0,boot:0,last:0,best:0,msg:''}}
+function drillReset(mode){drill={mode:mode||drill.mode||'view',laps:0,pos:0,errs:0,lapErrs:0,hits:0,lapHits:0,hist:[],passStart:0,boot:0,last:0,best:0,msg:'',streak:0,bestStreak:0,fx:null,banner:null,marks:{},segKey:'',segErrs:0,skip:[]}}
+// v3.4 對錯回饋：按鍵即時亮綠／紅、段落與整圈結算、可選音效（只存在記憶體，不寫入儲存）
+let drillSound=false,drillAudio=null,drillFxTimer=0;
+const drillFxOn=()=>drill.fx&&performance.now()-drill.fx.t<900?drill.fx:null;
+const drillKeyName=k=>/^S\d$/.test(k)?k.slice(1)+'（換'+(axisView(currentGuide)?.members[+k[1]-1]||'人')+'）':(drillCap[k]||k)+'（'+(drillName[k]||k)+'）';
+function drillBeep(ok,big){
+ if(!drillSound)return;
+ try{
+  drillAudio=drillAudio||new (window.AudioContext||window.webkitAudioContext)();const ac=drillAudio,t=ac.currentTime;
+  (ok?(big?[[660,0],[990,.09]]:[[880,0]]):[[170,0]]).forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'sine':'square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(ok?.08:.05,t+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d+(ok?.12:.2));o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.22)});
+ }catch{}
+}
+function drillFxClear(){
+ clearTimeout(drillFxTimer);const fx=drill.fx;
+ drillFxTimer=setTimeout(()=>{if(drill.fx!==fx)return;const el=$('drill');if(!el)return;el.querySelectorAll('.fxOk,.fxBad').forEach(x=>x.classList.remove('fxOk','fxBad'));el.querySelectorAll('[data-fx]').forEach(x=>x.removeAttribute('data-fx'));const l=el.querySelector('.cueLbl[data-def]');if(l){l.textContent=l.dataset.def;l.className='cueLbl'}el.querySelector('.cueYou')?.remove()},900);
+}
 function drillCapOf(a){
  if(a.swap)return a.k.slice(1);
  return a.k.split('|').map(k=>drillCap[k]).join(' / ');
 }
 function drillChip(a,state){
  const label=a.swap?a.src:a.k==='F'?a.src:a.k.split('|').map(k=>drillName[k]).join('或')+(((x)=>x===a.k||x===drillName[a.k])(a.src.replace(/^\d+/,'').replace(/[×x]\d+$/,''))?'':' · '+a.src);
- return '<span class="drChip '+state+(a.opt?' opt':'')+(a.swap?' swap':'')+'"><kbd>'+esc(drillCapOf(a))+'</kbd><small>'+esc(label)+(a.opt?'（可略）':'')+'</small></span>';
+ return '<span class="drChip '+state+(a.opt?' opt':'')+(a.swap?' swap':'')+'"><kbd>'+esc(drillCapOf(a))+'</kbd><small>'+(state==='skip'?'略過 · ':'')+esc(label)+(a.opt&&state!=='skip'?'（可略）':'')+'</small>'+(state==='done'?'<i class="drTick" aria-hidden="true">✓</i>':'')+'</span>';
 }
 function drillSec(ms){return ms?(ms/1000).toFixed(1)+' 秒':'—'}
 // 一眼提示：現在按什麼（同鍵連打顯示第幾下＋亮格）、下一個換誰（一般換人／變奏先等協奏滿，用本段離場 row[4]）
@@ -6855,30 +6870,35 @@ function drillCue(g,loop,step,type){
  let sw;
  if(nx.row[0]===row[0])sw='<div class="cueSwap same"><span>接著</span><b>'+esc(row[0])+'</b> 同一位繼續</div>';
  else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+'"><span>'+(row[4]?'變奏換人':'一般換人')+'</span><kbd>'+slot+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>先等協奏滿再按</em>':'<em>直接切</em>')+'</div>'}
- return '<div class="drCue" aria-live="polite"><div class="cueNow"><span class="cueLbl">現在按</span>'+now+'</div>'+sw+'</div>';
+ const fx=type&&drillFxOn(),bad=fx&&!fx.ok&&!fx.soft;
+ const lbl=bad?'<span class="cueLbl bad" data-def="現在按">✗ 按錯</span>':fx&&fx.ok?'<span class="cueLbl ok" data-def="現在按">✓ 對了</span>':'<span class="cueLbl" data-def="現在按">現在按</span>';
+ const you=bad?'<span class="cueYou">你按了 <kbd>'+esc(drillKeyName(fx.k))+'</kbd></span>':'';
+ return '<div class="drCue'+(bad?' fxBad':fx&&fx.ok?' fxOk':'')+'" aria-live="polite"><div class="cueNow">'+lbl+now+you+'</div>'+sw+'</div>';
 }
 function drillPanel(g,loop,step){
  const rows=drillRows(g,loop),[n,act,swap,keys,v]=rows[step],nx=drillNextOf(g,loop,step);
  const first=g.first,cyc=g.loop||g.first,type=drill.mode==='type';
- const dot=(p,i)=>{const c=!p?(loop||i<step?'done':i===step?'now':''):(!loop?'':i<step?'done':i===step?'now':'');return '<i class="'+c+'" title="'+(p?'循環':'啟動')+' '+(i+1)+'"></i>'};
+ const dot=(p,i)=>{const c=!p?(loop||i<step?'done':i===step?'now':''):(!loop?'':i<step?'done':i===step?'now':''),mk=type&&c==='done'?drill.marks[(p?'l':'f')+i]:'';return '<i class="'+c+(mk?' '+mk:'')+'" title="'+(p?'循環':'啟動')+' '+(i+1)+(mk==='err'?'（有失誤）':mk==='ok'?'（全對）':'')+'"></i>'};
  const dots='<div class="drDots" aria-hidden="true"><span>啟動</span>'+first.map((_,i)=>dot(0,i)).join('')+'<span>循環</span>'+cyc.map((_,i)=>dot(1,i)).join('')+'</div>';
  const caps=keys.trim().split(/\s+/).map(t=>'<kbd style="color:'+fgKey(t)+'">'+esc(t)+'</kbd>').join('');
  const nextTxt=nx.row[0]===n?'同一位繼續 · '+nx.row[3]:(v?'變奏入場':'切換入場')+' · '+nx.row[3];
  let body='';
+ const bn=type&&drill.banner&&performance.now()-drill.banner.t<1800?drill.banner:null,banner=bn?'<div class="drBanner '+bn.kind+'" role="status">'+esc(bn.text)+(bn.sub?'<small>'+esc(bn.sub)+'</small>':'')+'</div>':'';
  if(type){
   const atoms=drillStep(g,loop,step);
-  const activeKey=k=>atoms[drill.pos]?.k.split('|').includes(k)?' data-current="yes"':'';
-  body='<div class="drAtoms" aria-label="這一段要按的鍵">'+(atoms.length?atoms.map((a,i)=>drillChip(a,i<drill.pos?'done':i===drill.pos?'now':'')).join(''):'<span class="hint">這一段沒有按鍵，按 → 繼續。</span>')+'</div>'+
+  const fx=drillFxOn(),seg=(loop?'l':'f')+step,skip=drill.segKey===seg?drill.skip:[];
+  const activeKey=k=>(atoms[drill.pos]?.k.split('|').includes(k)?' data-current="yes"':'')+(fx&&fx.k===k?' data-fx="'+(fx.ok?'ok':'bad')+'"':'');
+  body='<div class="drAtoms" aria-label="這一段要按的鍵">'+(atoms.length?atoms.map((a,i)=>drillChip(a,i<drill.pos?(skip.includes(i)?'skip':'done'):i===drill.pos?'now'+(fx&&!fx.ok&&!fx.soft?' fxBad':''):'')).join(''):'<span class="hint">這一段沒有按鍵，按 → 繼續。</span>')+'</div>'+
   '<div class="drPad" role="group" aria-label="螢幕按鍵">'+['A','Z','E','R','Q','閃','跳','F'].map(k=>'<button type="button" data-drkey="'+k+'"'+activeKey(k)+'><kbd>'+drillCap[k]+'</kbd><small>'+drillName[k]+(k==='Z'?'（Z）':'')+'</small></button>').join('')+
   g.members.map((m,i)=>'<button type="button" class="slot" data-drkey="S'+(i+1)+'"'+activeKey("S"+(i+1))+'><kbd>'+(i+1)+'</kbd><small>'+esc(m)+'</small></button>').join('')+'</div>'+
-  '<div class="drStats"><span>命中率 <b>'+drillAcc(drill.hits||0,drill.errs)+'</b></span><span>失誤 <b>'+drill.lapErrs+'</b>（累計 '+drill.errs+'）</span><span>啟動 <b>'+drillSec(drill.boot)+'</b></span><span>上一圈 <b>'+drillSec(drill.last)+'</b></span><span>最佳 <b>'+drillSec(drill.best)+'</b></span></div>'+
+  '<div class="drStats"><span class="drStreak'+((drill.streak||0)>=5?' hot':'')+'">連續正確 <b>'+(drill.streak||0)+'</b>'+(drill.bestStreak?'（最高 '+drill.bestStreak+'）':'')+'</span><span>命中率 <b>'+drillAcc(drill.hits||0,drill.errs)+'</b></span><span>失誤 <b>'+drill.lapErrs+'</b>（累計 '+drill.errs+'）</span><span>啟動 <b>'+drillSec(drill.boot)+'</b></span><span>上一圈 <b>'+drillSec(drill.last)+'</b></span><span>最佳 <b>'+drillSec(drill.best)+'</b></span></div>'+
   ((drill.hist||[]).length?'<ol class="drHist" aria-label="最近幾圈">'+drill.hist.map(h=>'<li><b>第 '+h.n+' 圈</b> '+drillSec(h.t)+' · 失誤 '+h.e+' · 命中 '+h.a+'</li>').join('')+'</ol>':'')+
   '<p class="drMsg" aria-live="assertive">'+esc(drill.msg)+'</p>'+
   '<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊</b><small>在這個練習框的空白處點都算，點按鈕不算；鍵盤 A 是移動，不會計入也不扣分。手機請用上方按鍵。</small><small>網頁只能在這個頁面內跟打。遊戲中要看提示，按上方「🎮 遊戲內練」看 Windows 桌面練軸器用法。</small></div>';
  }
  return '<section class="drill'+(type?' typing':'')+'" id="drill" aria-label="練習模式">'+
- '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看步驟</button><button type="button" data-drmode="type" aria-pressed="'+type+'">按鍵跟打</button></div><div class="drTools">'+(type?'':'<label class="drAutoL">自動前進 <select id="drAuto" aria-label="自動前進間隔">'+[[0,'關'],[1000,'1 秒'],[1500,'1.5 秒'],[2000,'2 秒'],[3000,'3 秒'],[5000,'5 秒']].map(([v,t])=>'<option value="'+v+'"'+(drillAuto===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(drillAuto?'<button type="button" class="plain" id="drPause" aria-pressed="'+drillPaused+'">'+(drillPaused?'▶ 繼續':'⏸ 暫停')+'</button>':''))+'<button type="button" class="plain" id="drGame" title="Windows 桌面練軸器：免登入，全螢幕遊戲裡也看得到提示">🎮 遊戲內練</button><button type="button" class="plain" id="drMini">'+(drillPip?'關閉浮窗':document.body.classList.contains('drillMini')?'離開迷你':'▣ 迷你浮窗')+'</button><button type="button" class="plain" id="drRestart">↺ 從頭</button><button type="button" class="plain" id="drFocus" aria-pressed="'+document.body.classList.contains('drillFocus')+'">'+(document.body.classList.contains('drillFocus')?'離開專注':'專注模式')+'</button></div><span class="drLap">'+(loop?'循環第 '+(drill.laps+1)+' 圈':'啟動段')+'</span></div>'+dots+
- '<div class="drNow" aria-live="polite"><img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>'+(loop?'循環軸':'啟動軸')+' '+(step+1)+' / '+rows.length+'</small><h4>'+esc(n)+'</h4><div class="drKeys">'+caps+'</div><p>'+esc(act)+'</p><em>'+esc(swap)+'</em></div></div>'+drillCue(g,loop,step,type)+
+ '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看步驟</button><button type="button" data-drmode="type" aria-pressed="'+type+'">按鍵跟打</button></div><div class="drTools">'+(type?'':'<label class="drAutoL">自動前進 <select id="drAuto" aria-label="自動前進間隔">'+[[0,'關'],[1000,'1 秒'],[1500,'1.5 秒'],[2000,'2 秒'],[3000,'3 秒'],[5000,'5 秒']].map(([v,t])=>'<option value="'+v+'"'+(drillAuto===v?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+(drillAuto?'<button type="button" class="plain" id="drPause" aria-pressed="'+drillPaused+'">'+(drillPaused?'▶ 繼續':'⏸ 暫停')+'</button>':''))+(type?'<button type="button" class="plain" id="drSound" aria-pressed="'+drillSound+'" title="按對、按錯時播放提示音">'+(drillSound?'🔊 音效開':'🔈 音效關')+'</button>':'')+'<button type="button" class="plain" id="drGame" title="Windows 桌面練軸器：免登入，全螢幕遊戲裡也看得到提示">🎮 遊戲內練</button><button type="button" class="plain" id="drMini">'+(drillPip?'關閉浮窗':document.body.classList.contains('drillMini')?'離開迷你':'▣ 迷你浮窗')+'</button><button type="button" class="plain" id="drRestart">↺ 從頭</button><button type="button" class="plain" id="drFocus" aria-pressed="'+document.body.classList.contains('drillFocus')+'">'+(document.body.classList.contains('drillFocus')?'離開專注':'專注模式')+'</button></div><span class="drLap">'+(loop?'循環第 '+(drill.laps+1)+' 圈':'啟動段')+'</span></div>'+dots+
+ '<div class="drNow" aria-live="polite">'+banner+'<img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>'+(loop?'循環軸':'啟動軸')+' '+(step+1)+' / '+rows.length+'</small><h4>'+esc(n)+'</h4><div class="drKeys">'+caps+'</div><p>'+esc(act)+'</p><em>'+esc(swap)+'</em></div></div>'+drillCue(g,loop,step,type)+
  body+
  '<div class="drNext"><span>接著</span><img alt="" src="'+iconOf(nx.row[0])+'"><b>'+esc(nx.row[0])+'</b><small>'+esc(nextTxt)+(nx.wrap?'　↻ '+(loop?'下一圈':'進入循環'):'')+'</small></div>'+
  '<div class="drNav"><button type="button" class="btn" id="drPrev" '+(!loop&&step===0?'disabled':'')+'>‹ 上一步</button><button type="button" class="btn primary" id="drGo">'+(nx.wrap?(loop?'下一圈 ↻':'進入循環 ↻'):'下一步 ›')+'</button></div>'+
@@ -6889,7 +6909,7 @@ function drillGo(d){
  const g=axisView(base);let loop=practiceLoop,step=stepIndex;
  if(d>0){
   const nx=drillNextOf(g,loop,step);
-  if(nx.wrap){if(loop)drill.laps++;}
+  if(nx.wrap){if(loop)drill.laps++;for(const k in drill.marks)if(k[0]==='l')delete drill.marks[k]}
   loop=nx.loop;step=nx.step;
  }else{
   if(step>0)step--;
@@ -6903,29 +6923,43 @@ function drillPhase(loop){drill.pos=0;drill.msg='';drill.passStart=0;drawGuide(c
 function drillRefresh(){const el=$('drill');if(el)el.outerHTML=drillPanel(axisView(currentGuide),practiceLoop,stepIndex)}
 function drillInput(k){
  const base=currentGuide;if(!base||stepIndex<0||drill.mode!=='type')return;
- const g=axisView(base),atoms=drillStep(g,practiceLoop,stepIndex);
+ const g=axisView(base),atoms=drillStep(g,practiceLoop,stepIndex),seg=(practiceLoop?'l':'f')+stepIndex,now=performance.now();
+ if(drill.segKey!==seg){drill.segKey=seg;drill.segErrs=0;drill.skip=[]}
  const fits=a=>a&&a.k.split('|').includes(k);
+ if(!atoms.length){drill.fx={ok:false,soft:true,k,t:now};drill.msg='這一段沒有按鍵，按 → 或「下一步」繼續（不算失誤）。';drillRefresh();drillFxClear();return}
  let p=drill.pos;
  while(p<atoms.length&&atoms[p].opt&&!fits(atoms[p]))p++;
  if(!fits(atoms[p])){
-  drill.errs++;drill.lapErrs++;
+  drill.errs++;drill.lapErrs++;drill.segErrs++;drill.streak=0;
   const want=atoms[drill.pos];
-  drill.msg=want?'按錯了，這裡要按 '+drillCapOf(want)+'（'+(want.swap||want.k==='F'?want.src:want.k.split('|').map(x=>drillName[x]).join('或'))+'）':'這一段已完成，按 → 繼續。';
-  drillRefresh();const el=$('drill');el?.classList.add('miss');setTimeout(()=>$('drill')?.classList.remove('miss'),260);return;
+  drill.fx={ok:false,k,t:now};
+  drill.msg=want?'你按了 '+drillKeyName(k)+'，這裡要按 '+drillCapOf(want)+'（'+(want.swap||want.k==='F'?want.src:want.k.split('|').map(x=>drillName[x]).join('或'))+'）':'這一段已完成，按 → 繼續。';
+  drillRefresh();drillBeep(false);drillFxClear();
+  const el=$('drill');el?.classList.add('miss');setTimeout(()=>$('drill')?.classList.remove('miss'),360);return;
  }
- const now=performance.now();
  if(!drill.passStart)drill.passStart=now;
+ for(let i=drill.pos;i<p;i++)drill.skip.push(i);
  drill.pos=p+1;drill.msg='';drill.hits=(drill.hits||0)+1;drill.lapHits=(drill.lapHits||0)+1;
+ drill.streak=(drill.streak||0)+1;drill.bestStreak=Math.max(drill.bestStreak||0,drill.streak);
+ drill.fx={ok:true,k,t:now};
  if(drill.pos>=atoms.length){
-  const rows=drillRows(g,practiceLoop);
+  const rows=drillRows(g,practiceLoop),e=drill.segErrs;
+  drill.marks[seg]=e?'err':'ok';
+  drill.banner={kind:e?'warn':'ok',text:e?'這段完成 · 失誤 '+e:'✓ 這段全對',t:now};
   if(stepIndex===rows.length-1){
-   const t=now-drill.passStart;
-   if(practiceLoop){drill.last=t;drill.best=drill.best?Math.min(drill.best,t):t;drill.hist=[{n:drill.laps+1,t,e:drill.lapErrs,a:drillAcc(drill.lapHits||0,drill.lapErrs)},...(drill.hist||[])].slice(0,5)}else drill.boot=t;
+   const t=now-drill.passStart,le=drill.lapErrs,acc=drillAcc(drill.lapHits||0,le);
+   if(practiceLoop){
+    const rec=!drill.best||t<drill.best;
+    drill.last=t;drill.best=drill.best?Math.min(drill.best,t):t;drill.hist=[{n:drill.laps+1,t,e:le,a:acc},...(drill.hist||[])].slice(0,5);
+    drill.banner={kind:le?'warn':'ok',text:(le?'第 '+(drill.laps+1)+' 圈完成':'★ 第 '+(drill.laps+1)+' 圈全對')+(rec&&drill.hist.length>1?' · 新紀錄！':''),sub:drillSec(t)+' · 失誤 '+le+' · 命中 '+acc,t:now};
+   }else{drill.boot=t;drill.banner={kind:le?'warn':'ok',text:le?'啟動段完成':'★ 啟動段全對',sub:drillSec(t)+' · 失誤 '+le+' · 接著進入循環',t:now}}
    drill.passStart=0;drill.lapErrs=0;drill.lapHits=0;
   }
-  drillGo(1);return;
+  drillBeep(true,true);drillGo(1);drillFxClear();
+  setTimeout(()=>{const b=$('drill')?.querySelector('.drBanner');if(b&&performance.now()-drill.banner.t>=1700)b.remove()},1850);
+  return;
  }
- drillRefresh();
+ drillRefresh();drillBeep(true);drillFxClear();
 }
 function drillClick(b){
  if(b.dataset.drmode){drillReset(b.dataset.drmode);drawGuide(currentGuide,practiceLoop,stepIndex);return}
@@ -6935,6 +6969,7 @@ function drillClick(b){
  if(b.id==='drPause'){drillPaused=!drillPaused;drawGuide(currentGuide,practiceLoop,stepIndex)}
  if(b.id==='drMini'){drillMiniToggle();return}
  if(b.id==='drGame'){drillGame();return}
+ if(b.id==='drSound'){drillSound=!drillSound;if(drillSound)drillBeep(true);drillRefresh();return}
  if(b.id==='drRestart'){drillReset(drill.mode);drawGuide(currentGuide,false,0)}
  if(b.id==='drFocus'){document.body.classList.toggle('drillFocus');document.body.classList.remove('drillMini');drawGuide(currentGuide,practiceLoop,stepIndex);$('drill')?.scrollIntoView({block:'start'})}
 }

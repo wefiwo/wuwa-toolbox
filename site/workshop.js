@@ -308,7 +308,7 @@ function scan(){
  <div class="lx-row">${select('lx-kind','辨識內容',[['echo','聲骸副詞條'],['stats','角色屬性']],scanMode)}${select('lx-lang','圖片語言',[['chi_tra','繁體中文'],['chi_sim','簡體中文']],'chi_tra')}</div>
  <label class="lx-drop" id="lx-drop">點選、拖放或貼上圖片<input type="file" accept="image/png,image/jpeg,image/webp" id="lx-file"></label><img id="lx-prev" hidden alt="待辨識的截圖">
  <p id="lx-msg" role="status"></p>
- <details id="lx-rawbox"><summary>校對辨識文字或貼上文字</summary><textarea id="lx-raw" rows="6" placeholder="暴擊 6.9%&#10;暴擊傷害 15%"></textarea>${btn('parse','1','重新讀取文字')}</details>
+ <details id="lx-rawbox"><summary>校對辨識文字或貼上文字</summary><textarea id="lx-raw" rows="6" aria-label="辨識文字，可校對或貼上" placeholder="暴擊 6.9%&#10;暴擊傷害 15%"></textarea>${btn('parse','1','重新讀取文字')}</details>
  <small>辨識使用 Tesseract.js。無法執行時，可貼上裝置辨識的文字，或在右側手動輸入。</small></div>
  <div class="lx-card"><div id="lx-rev"></div><div class="lx-row">${select('lx-focus','重視屬性',['攻擊%','生命%','防禦%','共鳴效率'],focusKey())}${tab('build','看面板')}</div><div id="lx-scores">${results()}</div></div></div>`
 }
