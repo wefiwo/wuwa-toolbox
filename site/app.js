@@ -5897,7 +5897,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  const marks=(g.chapters||[]).map(([label,s])=>guideLink(videoUrl(g)+'&t='+s+'s',label+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),'chapter')).join('');
  el.innerHTML='<div class="lessonTitle"><div><h3>'+g.title+'</h3></div>'+link+'</div>'+
  (step>=0?'':(window.wuWays?.(base)||'')+'<h3 class="wayTitle">你想怎麼練？</h3><div class="ways3"><button type="button" class="way3" id="practice"><i><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></i><b>看著學</b><span>一步一步看該按什麼，看懂再往下。</span></button><button type="button" class="way3" data-prgo="type"><i><kbd>E</kbd><kbd class="on">R</kbd><kbd>Q</kbd></i><b>動手練</b><span>照提示按。按對亮綠燈，按錯會告訴你該按哪個。</span></button><button type="button" class="way3" data-prgo="game"><i class="scr"><em>現在按 E</em></i><b>進遊戲練</b><span>提示浮在遊戲畫面上，邊打邊看。需要 Windows 電腦。</span></button></div>')+
- (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+g.members.map(esc).join('・')+'</b></div>':'<h3 class="wayTitle">整套打法</h3>')+
+ (step>=0?'<div class="drExit"><button type="button" class="btn" id="practice">← 離開練習</button><b>'+g.members.map(esc).join('・')+'</b></div>':'<button type="button" class="stuckBtn" data-stuck=""><b>打不過？</b><span>角色很強卻過不了，照順序找出原因</span></button><h3 class="wayTitle">整套打法</h3>')+
  '<div class="rhythm"><div class="seg" id="phases"><button data-phase="0" aria-pressed="'+(!loop)+'">開場</button><button data-phase="1" aria-pressed="'+loop+'">之後一直重複</button></div></div>'+
  (window.wuRecLine?.(g.members)||'')+
  (step>=0?drillPanel(drillOrdered(g),loop,step):'')+
