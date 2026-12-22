@@ -337,7 +337,7 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 @media(max-width:700px){.skSteps>li:has(.skPanels)>i{left:12px;top:14px}}
 .twFix{margin:4px 0 12px}
 /* ---- v9.5 首頁：4.0 主視覺＋聲波 ---- */
-.seaHero{--kv:url(v40.jpg);height:min(800px,calc(100svh - 64px));background:var(--bg)}
+.seaHero{--kv:url(v40.webp);height:min(800px,calc(100svh - 64px));background:var(--bg)}
 .heroArt{position:absolute;inset:0 0 0 18%;background:var(--kv) 14% 12%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 34%);mask-image:linear-gradient(90deg,transparent 2%,#000 34%);animation:kvIn 1.4s cubic-bezier(.2,.7,.2,1) both}
 @keyframes kvIn{from{opacity:0;transform:scale(1.045)}}
 .seaHero::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(74% 74% at 100% 104%,#0b0b0d 46%,#0b0b0dcc 60%,transparent),linear-gradient(90deg,#0b0b0d 6%,#0b0b0dd1 28%,#0b0b0d33 44%,transparent 56%),linear-gradient(0deg,#0b0b0d 4%,#0b0b0de6 20%,#0b0b0d73 38%,transparent 56%);pointer-events:none;z-index:1}

@@ -218,7 +218,7 @@ document.addEventListener('keydown',e=>{if(page!=='bag'||location.hash!=='#works
 const verBar=()=>`<div class="bagVer"><span id="lx-verl">版本</span><div class="seg" role="group" aria-labelledby="lx-verl">${[['','全部'],...MAJORS.map(m=>[m,m+'.0'])].map(([v,t])=>{const g=roster.filter(x=>!v||majorOf(x)===v);return `<button type="button" data-bagver="${v}" aria-pressed="${bagVer===v}">${t}<small>${g.filter(has).length}/${g.length}</small></button>`}).join('')}</div></div>`
 function bagNote(){
  const yes=roster.filter(has).length,cnt=Array.from({length:7},(_,i)=>[i,roster.filter(x=>chain(x)===i).length]).filter(x=>x[1]),sig=roster.filter(x=>has(x)&&hasSign(x)).length,so=roster.filter(soloOf).length
- return `已有 <b>${yes}</b> 位，未持有 ${roster.length-yes} 位。${yes?cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'；'+sig+' 位有專武。':''}${so?`另有 ${so} 把專武還沒有角色。`:''}`
+ return `已有 <b>${yes}</b> 位，未持有 ${roster.length-yes} 位。${yes?cnt.map(([i,c])=>i+' 鏈 '+c+' 位').join('、')+'；'+sig+' 位有專武。':''}${so?`另有 ${so} 把專武還沒有角色。`:''}${!sig&&!roster.some(x=>chain(x)>0)?'<br><small>「鏈」是同一位角色重複抽到幾次，「專武」是他專用的五星武器。沒有就不用改。</small>':''}`
 }
 // 主畫面只留：選版本、一次全勾、點頭像。其他收在「更多」
 let bagOpen=false
