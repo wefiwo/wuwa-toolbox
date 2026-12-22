@@ -66,7 +66,7 @@ const slotsOf=m=>MODES[m].cols.flatMap(c=>groups(c).flatMap(g=>g.slots.map(s=>({
 const ALL=Object.keys(MODES).flatMap(m=>slotsOf(m).map(s=>s.id))
 const rank={T0:0,'T0.5':.5,T1:1,'T1.5':1.5,T2:2,T3:3,T4:4}
 const tier=(x,role)=>{const t=(L.D.tier[x]||[]).filter(r=>!role||r[0]===role).map(r=>rank[r[1]]??3);return t.length?Math.min(...t):3}
-const lead=m=>{const c=m.filter(x=>(L.D.tier[x]||[]).some(r=>r[0]==='輸出'));return c.length?c.sort((a,b)=>tier(a,'輸出')-tier(b,'輸出'))[0]:m[0]}
+const lead=m=>{const q=m.length===3&&L.dpsOf(m);if(q)return q.lead;const c=m.filter(x=>(L.D.tier[x]||[]).some(r=>r[0]==='輸出'));return c.length?c.sort((a,b)=>tier(a,'輸出')-tier(b,'輸出'))[0]:m[0]}
 
 // 隊伍特性：主力的傷害類型取自角色定位標籤，KIND 補上標籤沒寫、攻略有寫的
 const SHIFT=['琳奈','達妮婭','露西','蕾貝卡','安娜'],KIND={嘉貝莉娜:['聲骸技能'],弗洛洛:['聲骸技能'],仇遠:['聲骸技能'],卡提希婭:['普攻']}
@@ -129,21 +129,21 @@ window.wuRecTag=m=>{const r=recOf(m);return r?'<em class="tmRec'+(r.clean>=3?' o
 window.wuTeamHas=m=>m.every(L.has)
 window.wuTeamNew=m=>!recOf(m)
 
-// ---- 自動排隊：先填滿、再看屬性與社群評級，每位角色不超過 10 點疲勞 ----
+// ---- 自動排隊：先填滿、再看屬性與隊伍 DPS（沒有數據的依社群評級推估），每位角色不超過 10 點疲勞 ----
 // 自己的培養（算法在 workshop.js 的 grow）：主力看自身提升，隊友看帶給全隊的提升
 let mine=true
 const grown=(x,main,m)=>mine&&L.has(x)?L.grow(x,main,m):0
 const grownText=x=>mine&&L.has(x)?(L.chain(x)?'，'+L.chain(x)+' 鏈':'')+(L.hasSign(x)?'，有專武':''):''
 function fit(m,s,live,bs){
- const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=10-tier(c,'輸出')*1.6
- for(const x of m)v+=x===c?grown(x,1,m):grown(x,0,m)-tier(x)*.5
+ const c=lead(m),e=live&&s.env?ENV[s.mode][s.env]:null;let v=L.base(m)
+ for(const x of m)v+=grown(x,x===c?1:0,m)
  if(e){if(e.up.includes(CH[c][2]))v+=3;if(e.down.includes(CH[c][2]))v-=4;v+=m.filter(x=>e.pick.includes(x)).length*1.5}
  if(e&&e.like){const k=traits(m),w=e.like,two=k.includes('異常效應')&&k.includes('諧度偏移')&&w.異常效應&&w.諧度偏移;for(const x in w)if(k.includes(x)&&!(two&&x==='諧度偏移'))v+=w[x]} // 兩者解除的是同一個抗性，只算一次
  if(foeOf(s,live).includes(CH[c][2]))v-=3
  const w=won(m,s,live);if(w)v+=w<0?2:2+(w-150)/60
  if(live&&s.mode==='waste'){const p=proofOf(m);v+=token(m).v+(p?lowNow(p)?1:p.s?3.6:1.5:0)+(p&&p.h===s.id?.8:0)}
  if(bs)v+=bossFit(m,bs)
- v+=L.synergy(m);if(L.hasVideo(m))v+=.4;if(recOf(m))v+=.4
+ if(L.hasVideo(m))v+=.02;if(recOf(m))v+=.4
  return v
 }
 const won=(m,s,live)=>{const w=live&&s.mode&&(obj(ENV[s.mode].win)[s.id]||[]).find(w=>w.slice(0,3).every(x=>m.includes(x)));return w?w[3]||-1:0}
@@ -155,7 +155,7 @@ function why(m,s){
  const w3=won(m,s,live);if(w3)g.push('有玩家本期用這隊三星'+(w3>0?'，剩 '+Math.floor(w3/60)+' 分 '+w3%60+' 秒':''))
  if(foeOf(s,live).includes(x))b.push('這層敵人是'+x+'屬性')
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
- return '<p class="twWhy">主力 '+esc(c)+(t?'（'+t[1]+grownText(c)+'）':'')+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
+ const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(t?'（'+t[1]+grownText(c)+'）':'')+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+'</p>'
 }
 // 低樓層沒有完整隊伍可用時，改派還有疲勞的單人主力；第 3 層再加一位輔助
 function soloFill(t,pick,own){

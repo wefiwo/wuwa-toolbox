@@ -20,6 +20,15 @@ const teamRows=[],keys=new Set()
 recMaps.forEach((ls,i)=>ls.forEach(({m})=>{let key=guideKey(m);if(!keys.has(key)){keys.add(key);teamRows.push({m,i})}}))
 for(let g of rotationBook)if(g.cf&&!keys.has(guideKey(g.members))){keys.add(guideKey(g.members));teamRows.push({m:g.members,i:-1})}
 for(const [c,o] of entries(window.WuOfficial||{}))if(CH[c]&&o.team.length===2)for(const b of o.team[0])for(const z of o.team[1]){const m=[c,b,z];if(CH[b]&&CH[z]&&new Set(m.map(x=>x.startsWith('漂泊者')?'漂泊者':x)).size===3&&!keys.has(guideKey(m))){keys.add(guideKey(m));teamRows.push({m,i:-2})}}  // 官方攻略站推薦隊友
+// 隊伍 DPS：貓眼石攻略組「鳴潮全角色配隊DPS天梯榜 v3.8.0」80 筆（2026-12-02），加上他 4.0 的兩支安娜隊影片。全員 0 鏈專武
+// [萬, 軸（1 輪椅 2 標準 3 進階 4 輪切）, 好上手 1–10, 穩定 1–10（0＝沒評）]，隊伍第一位是主力
+const DPS={"秧秧·玄翎|千咲|穗穗":[[12.85,3,2,3],[11.9,3,5,6],[10.31,1,10,8]],"心|鎖暝|莉莉":[[12.12,1,10,10]],"心|鎖暝|守岸人":[[11.09,1,10,10]],"清宵|達妮婭|莫寧":[[10.72,1,10,9]],"秧秧·玄翎|蕾貝卡|千咲":[[10.55,3,4,7],[9.32,1,8,8]],"景燃|尤諾|守岸人":[[9.92,1,10,7]],"心|漂泊者·導電|穗穗":[[9.16,1,8,6]],"秧秧·玄翎|琳奈|千咲":[[9.16,1,9,9]],"秧秧·玄翎|莫特斐|千咲":[[9.07,3,7,8],[8.22,1,10,9]],"鎖暝|散華|守岸人":[[8.65,2,8,6]],"心|今汐|守岸人":[[8.37,1,8,9]],"緋雪|洛瑟菈|穗穗":[[11.21,2,8,7],[10.51,1,10,8]],"緋雪|琳奈|穗穗":[[10.73,2,8,8],[9.93,1,10,9]],"愛彌斯|達妮婭|千咲":[[10.23,3,2,9],[9.33,1,8,9]],"緋雪|洛瑟菈|千咲":[[10.17,2,8,9]],"緋雪|琳奈|千咲":[[10.02,3,6,8],[9.71,2,7,8],[9.14,1,8,9]],"西格莉卡|仇遠|莉莉":[[9.79,1,10,6]],"西格莉卡|洛瑟菈|守岸人":[[9.44,1,10,8]],"愛彌斯|琳奈|莫寧":[[9.4,2,9,10]],"緋雪|琳奈|莫寧":[[9.29,2,9,9]],"陸·赫斯|達妮婭|莫寧":[[9.14,1,10,9]],"西格莉卡|仇遠|守岸人":[[9.1,1,10,6]],"露西|蕾貝卡|守岸人":[[8.71,2,8,6]],"愛彌斯|露帕|莫寧":[[8.3,1,8,10]],"陸·赫斯|琳奈|莫寧":[[7.82,2,9,9]],"卡提希婭|夏空|千咲":[[9.55,3,3,6],[9.0,2,6,8],[8.52,1,8,10]],"尤諾|琳奈|守岸人":[[8.99,2,7,10],[8.1,1,10,10]],"嘉貝莉娜|布蘭特|露帕":[[8.94,3,1,8],[7.62,2,3,8]],"奧古斯塔|尤諾|守岸人":[[8.51,2,7,7]],"嘉貝莉娜|露帕|莫寧":[[8.29,3,3,9],[7.76,1,8,9]],"卡提希婭|夏空|漂泊者·氣動":[[8.22,2,8,7]],"嘉貝莉娜|露帕|守岸人":[[8.0,3,3,8]],"嘉貝莉娜|仇遠|守岸人":[[7.67,2,10,5]],"弗洛洛|坎特蕾拉|守岸人":[[7.53,2,9,9]],"弗洛洛|坎特蕾拉|仇遠":[[7.34,2,9,8]],"尤諾|夏空|守岸人":[[7.14,2,8,7]],"奧古斯塔|莫特斐|守岸人":[[6.82,2,8,6]],"贊妮|菲比|漂泊者·衍射":[[8.55,3,1,8]],"贊妮|菲比|守岸人":[[7.8,3,4,6],[7.17,2,8,8]],"布蘭特|露帕|守岸人":[[7.45,3,4,7]],"長離|布蘭特|露帕":[[7.39,3,3,8],[6.88,2,5,7]],"珂萊塔|琳奈|守岸人":[[7.04,2,9,10]],"珂萊塔|折枝|守岸人":[[6.34,2,9,10]],"夏空|散華|守岸人":[[5.99,3,10,6],[5.46,1,10,6]],"布蘭特|散華|守岸人":[[5.34,2,8,7]],"菲比|漂泊者·衍射|守岸人":[[5.34,2,8,8]],"贊妮|漂泊者·衍射|守岸人":[[4.86,1,9,7]],"長離|露帕|莫寧":[[6.84,3,2,8],[5.91,2,5,8]],"今汐|折枝|守岸人":[[6.25,3,6,8],[5.69,1,9,10]],"椿|洛可可|守岸人":[[6.14,3,4,5]],"相里要|琳奈|守岸人":[[6.11,2,9,8]],"忌炎|莫特斐|守岸人":[[6.01,2,6,7],[5.25,1,8,7]],"安可|露帕|守岸人":[[5.95,2,6,7]],"安可|散華|守岸人":[[5.82,3,8,7]],"椿|散華|守岸人":[[5.48,2,8,6]],"長離|布蘭特|守岸人":[[5.25,2,7,9]],"相里要|吟霖|守岸人":[[5.06,2,8,9]],"卡卡羅|吟霖|守岸人":[[4.73,2,7,5]],"凌陽|折枝|守岸人":[[4.59,3,8,7]],"長離|散華|守岸人":[[4.15,2,7,8]],"愛彌斯|安娜|莫寧":[[9.4,1,0,0]],"鎖暝|安娜|守岸人":[[10.4,4,0,0]]},AXIS=['','輪椅軸','標準軸','進階軸','輪切'],dpsBy=new Map(Object.entries(DPS).map(([k,v])=>[guideKey(k.split('|')),{m:k.split('|'),v}]))
+const DPS_SRC='https://www.bilibili.com/video/BV1emkvzjEtg/'
+for(const [k,d] of dpsBy)if(!keys.has(k)){keys.add(k);teamRows.push({m:d.m,i:-3})}
+// 排序用好上手的那一套（7 分以上取最高的，沒有就取最好上手的），免得排在前面卻打不出來
+const dpsOf=m=>{const d=dpsBy.get(guideKey(m));if(!d)return null;const ok=d.v.filter(x=>!x[2]||x[2]>=7),pick=ok.length?ok.reduce((a,b)=>b[0]>a[0]?b:a):d.v.reduce((a,b)=>b[2]>a[2]?b:a),top=d.v.reduce((a,b)=>b[0]>a[0]?b:a);return {lead:d.m[0],pick,top}}
+const wan=v=>(Math.round(v*10+1e-6)/10).toFixed(1)+' 萬'
+const dpsText=m=>{const d=dpsOf(m);if(!d)return '沒有 DPS 數據，依評級推估名次';const [v,a,e,st]=d.pick;return `<b>${wan(v)} DPS</b>（${AXIS[a]}${e?`，好上手 ${e}・穩定 ${st}`:''}）${d.top[0]>v+.05?`　${AXIS[d.top[1]]}可到 ${wan(d.top[0])}`:''}`}
 const hasVideo=m=>!!matching(m)?.cf
 function pickHero(){return `<div class="lx-card lx-person">${head(n,68)}<div>${select('lx-hero','共鳴者',roster,n)}<div class="lx-line">${CH[n][2]} · ${CH[n][3]}　${has(n)?chain(n)+' 鏈':'未持有'}</div></div>${btn('own',n,has(n)?'已持有 ✓':'＋ 加入角色庫',has(n)?'hot':'')}${fromTeam?'<a href="#teams">回到打法 ↑</a>':''}</div>`}
 function render(){
@@ -167,9 +176,9 @@ function bagItems(){
  return list.length?'<div class="lx-bag">'+list.map(tile).join('')+'</div>':empty('沒有符合的項目。')
 }
 
-// 隊伍優先度：社群評級打底，再加這個帳號的培養。鏈數與武器的加分是估計值，用來排先後，不是傷害計算
+// 隊伍優先度：貓眼石的隊伍 DPS 打底，榜上沒有的用社群評級推估，再加這個帳號的培養。鏈數與武器的加分是估計值，用來排先後，不是傷害計算
 const TIER={T0:0,'T0.5':.5,T1:1,'T1.5':1.5,T2:2,T3:3,T4:4},tierOf=(x,role)=>{const t=(D.tier[x]||[]).filter(q=>!role||q[0]===role).map(q=>TIER[q[1]]??3);return t.length?Math.min(...t):3}
-const leadOf=m=>{const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));return c.length?c.sort((a,b)=>tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:m[0]}
+const leadOf=m=>{const q=m.length===3&&dpsOf(m);if(q)return q.lead;const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));return c.length?c.sort((a,b)=>tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:m[0]}
 const spareArm=x=>hasSign(x)?null:armList(x).find(a=>armOwned(a.w))
 // 每一鏈的提升，整理於 2026-12-22。[自己 1～6 鏈相對 0 鏈 %, 當隊友時全隊 % 或 0, 官方攻略的關鍵鏈, 數據來源數（0＝依 nanoka 共鳴鏈原文估）]
 // 來源：庫洛官方攻略站、slyraf.com、arabwuwa.com、wudamage.com、wutheringlab.com，多來源取幾何平均，四個以上去頭去尾
@@ -188,7 +197,13 @@ const grow=(x,main,m)=>{
 }
 // 主力在官方攻略站的推薦隊友：兩格都對上加最多，只對上一格加一半
 const synergy=m=>{const c=leadOf(m),g=O[c]?.team;if(!g||g.length!==2)return 0;const [a,b]=m.filter(x=>x!==c);if(!b)return 0;const q=x=>[g[0].includes(x),g[1].includes(x)],[a0,a1]=q(a),[b0,b1]=q(b);return a0&&b1||a1&&b0?2:a0||a1||b0||b1?.5:0}
-const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+(x===c?grow(x,1,m):grow(x,0,m)-tierOf(x)*.5),10-tierOf(c,'輸出')*1.6)+(hasVideo(m)?.4:0)+synergy(m)}
+// 底分＝6×ln(DPS)，和鏈數加分同一把尺。沒有數據的隊伍：用有數據的隊伍做迴歸，同主力又同副 C 的實測隊伍優先當參考；副 C 不同就不超過該主力實測的平均
+const byTier=m=>{const c=leadOf(m);return m.reduce((v,x)=>x===c?v:v-tierOf(x)*.5,10-tierOf(c,'輸出')*1.6-tierOf(c)*.5)+synergy(m)}
+const lnD=v=>6*Math.log(v)
+let fitted=null;const baseMemo=new Map
+const fitDps=()=>{const pts=[...dpsBy.values()].map(d=>[byTier(d.m),lnD(dpsOf(d.m).pick[0]),d.m[0]]),k=pts.length,mx=pts.reduce((a,q)=>a+q[0],0)/k,my=pts.reduce((a,q)=>a+q[1],0)/k,b=pts.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0)/pts.reduce((a,q)=>a+(q[0]-mx)**2,0),a=my-b*mx,by={};for(const [x,y,c] of pts){const o=by[c]||={r:[],top:-9,sum:0};o.sum+=y;o.r.push(y-a-b*x);o.top=Math.max(o.top,y)}return {a,b,by}}
+const base=m=>{const k=guideKey(m);if(baseMemo.has(k))return baseMemo.get(k);fitted||=fitDps();const d=m.length===3&&dpsOf(m);let v;if(d)v=lnD(d.pick[0]);else{const c=leadOf(m),o=fitted.by[c],near=m.length===3?[...dpsBy.values()].filter(q=>q.m[0]===c&&m.includes(q.m[1])).map(q=>lnD(dpsOf(q.m).pick[0])):[];v=fitted.a+fitted.b*byTier(m);if(near.length)v=Math.min((v+2*near.reduce((x,y)=>x+y,0)/near.length)/3,Math.max(...near)-.2)-.1;else if(o)v=Math.min(v+.7*o.r.reduce((x,y)=>x+y,0)/o.r.length,o.r.length>1?o.sum/o.r.length-.3:o.top-.6)}baseMemo.set(k,v);return v}
+const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+grow(x,x===c?1:0,m),base(m))+(hasVideo(m)?.01:0)}
 const own1=(x,main,m)=>[chain(x)>0?chain(x)+' 鏈'+(main?'（傷害約 +'+Math.round(selfUp(x,chain(x))*100)+'%）':teamUp(x,chain(x),m)?'（全隊約 +'+Math.round(teamUp(x,chain(x),m)*100)+'%）':''):'',hasSign(x)?'專武':spareArm(x)?'用'+esc(spareArm(x).w):''].filter(Boolean).join('、')
 function powerWhy(m){
  const c=leadOf(m),t=(D.tier[c]||[]).find(q=>q[0]==='輸出')||(D.tier[c]||[])[0],mates=m.filter(x=>x!==c&&own1(x)).map(x=>x+' '+own1(x,0,m)),me=own1(c,1,m)
@@ -199,13 +214,13 @@ function best_(ready){
  const by=new Map;for(const r of ready){const c=leadOf(r.m);if(!by.has(c))by.set(c,r)}
  const top=[...by.values()].slice(0,5);if(!top.length)return ''
  const plain=!roster.some(x=>chain(x)>0||hasSign(x))
- return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'看打法 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只能照社群評級排。${tab('bag','設定鏈數和專武 →')}`:'依社群評級、官方推薦隊友，加上你的鏈數和武器排序。鏈數照每位角色每一鏈的實際提升計算，不含聲骸和等級。'}</small></div>`
+ return `<div class="lx-card"><h2>${acct()} 的優先順序</h2><ol class="mtBest">${top.map((r,i)=>{const c=leadOf(r.m),w=signOf(c),tip=w&&!hasSign(c)?(spareArm(c)?'':`<button class="lx-link" data-alt="${c}">可以用哪把武器 →</button>`):'';return `<li><b>${i+1}</b><span class="mtFaces">${r.m.map(x=>head(x,40)).join('')}</span><div><strong>${r.m.map(esc).join(' / ')}</strong><small class="dpsLine">${dpsText(r.m)}</small><small>${powerWhy(r.m)}${tip?'　'+tip:''}</small></div>${btn('squad',r.id,matching(r.m)?'看打法 →':'看連招 →')}</li>`}).join('')}</ol><small>${plain?`目前全部是 0 鏈、沒有專武，只照隊伍 DPS 排。${tab('bag','設定鏈數和專武 →')}　`:'隊伍 DPS 再加上你的鏈數和武器排序，不含聲骸和等級。'}${`DPS 取自 ${guideLink(DPS_SRC,'貓眼石攻略組 3.8 版天梯榜')}，全員 0 鏈專武、單一目標；安娜的隊伍取自他的 4.0 影片。`}</small></div>`
 }
 const baseName=x=>x.startsWith('漂泊者')?'漂泊者':x
 function squad(r){
  const {m,miss}=r
  const alt=miss.length===1&&r.i>=0?recCards[r.i].slots[m.indexOf(miss[0])].filter(x=>has(x)&&recMatch(recCards[r.i],m.map(y=>y===miss[0]?x:y))):[]
- return `<div class="lx-card lx-party"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈'+(hasSign(x)?'・專武':''):'缺少'}</small></button>`).join('')}</div>${miss.length?'':`<small class="mtWhy">${powerWhy(m)}</small>`}${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'看打法 →':'看連招 →')}</div></div>`
+ return `<div class="lx-card lx-party"><div>${m.map(x=>`<button data-build="${x}" class="${has(x)?'':'absent'}">${head(x,44)}${x}<small>${has(x)?chain(x)+' 鏈'+(hasSign(x)?'・專武':''):'缺少'}</small></button>`).join('')}</div><small class="dpsLine">${dpsText(m)}</small>${miss.length?'':`<small class="mtWhy">${powerWhy(m)}</small>`}${alt.length?'<small>同一格可改用 '+alt.join('、')+'，請重新核對打法。</small>':''}<div class="lx-row"><span>${miss.length?'缺 '+miss.length+' 位':'可組成 ✓'}</span>${btn('squad',r.id,matching(m)?'看打法 →':'看連招 →')}</div></div>`
 }
 function match(){
  return `<p>比對 ${teamRows.length} 種三人組合，已有 ${roster.filter(has).length} 位。${tab('bag','編輯角色庫')}</p><div class="lx-row">${select('lx-mf','條件',['全部','現在能組','只差一位','抽誰能組隊'],mf)}
@@ -225,7 +240,7 @@ function heroTeams(){
 function list_(){
  let all=teamRows.map((r,id)=>({...r,id,miss:r.m.filter(x=>!has(x)),v:hasVideo(r.m),pw:power(r.m)})).filter(r=>!withFilm||r.v).sort((a,b)=>a.miss.length-b.miss.length||b.pw-a.pw)
  const options=all.filter(r=>!needle||r.m.includes(needle)),ready=options.filter(r=>r.miss.length===0)
- let list=options,tip='能組的排前面，再依你的鏈數、專武和社群評級排序。'
+ let list=options,tip='能組的排前面，再依隊伍 DPS 和你的鏈數、專武排序。'
  if(mf==='只差一位')list=options.filter(r=>r.miss.length===1)
  else if(mf==='現在能組')list=ready
  else if(mf==='抽誰能組隊'){
@@ -348,7 +363,7 @@ document.addEventListener('click',e=>{
  else if(d.parse)parseShot()
 })
 addEventListener('hashchange',()=>{run++;enter()})
-window.WuLab={has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
+window.WuLab={dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
 enter()
 })()
