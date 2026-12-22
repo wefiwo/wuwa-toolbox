@@ -148,6 +148,8 @@ function fit(m,s,live,bs){
  if(L.hasVideo(m))v+=.02;if(recOf(m))v+=.4
  return v
 }
+// 主力的屬性在這一層會被扛住（該層敵人同屬性，或環境寫明抗性較高）：自動組隊、推薦、換隊一律不放這種隊
+const clash=(m,s,live=envLive(s.mode))=>{if(!live||!m||!m.length)return false;const x=CH[m.length===3?lead(m):m[0]][2],e=s.env&&ENV[s.mode][s.env];return foeOf(s,live).includes(x)||!!(e&&e.down&&e.down.includes(x))}
 const foeOf=(s,live)=>live&&s.mode&&obj(ENV[s.mode].foe)[s.id]||[]
 // 理由的統一寫法，順序固定：推薦誰、屬性抗性高低、加強什麼。副本規劃和換隊清單共用
 const RES={up:x=>x+'在這裡抗性較低',down:x=>x+'在這裡抗性較高'}
@@ -166,7 +168,7 @@ function why(m,s){
 function soloFill(t,pick,own){
  const all={...t,slots:{...t.slots,...pick}},pool=L.roster.filter(x=>!own||L.has(x)),role=(x,k)=>(L.D.tier[x]||[]).some(r=>r[0]===k)
  for(const s of allSlots(t).filter(s=>s.low&&!all.slots[s.id]).sort((a,b)=>b.cost-a.cost)){
-  const u=used(all),ok=x=>(u[base(x)]||0)+s.cost<=10,by=k=>pool.filter(x=>ok(x)&&role(x,k)).sort((a,b)=>(u[base(a)]||0)-(u[base(b)]||0)||tier(a,k)-tier(b,k))
+  const u=used(all),ok=x=>(u[base(x)]||0)+s.cost<=10&&!clash([x],s),by=k=>pool.filter(x=>ok(x)&&role(x,k)).sort((a,b)=>(u[base(a)]||0)-(u[base(b)]||0)||tier(a,k)-tier(b,k))
   const a=by('輸出')[0]||by('混合')[0];if(!a)continue
   const m=[a];if(s.low===2){const h=by('輔助').find(x=>base(x)!==base(a));if(h)m.push(h)}
   all.slots[s.id]=pick[s.id]=m
@@ -179,7 +181,7 @@ function autoFill(t,axis){
  for(const pool of new Set(todo.map(s=>s.pool))){
   let beam=[{u:used(t,'',pool),v:0,pick:{}}],idle=0;const twin={};if(t.mode==='tower')for(const s of allSlots(t))(twin[s.env]||=[]).push(s.id)
   for(const s of todo.filter(x=>x.pool===pool).sort((a,b)=>b.w-a.w)){
-   const cand=list.map(m=>({m,b:m.map(base),v:(20+fit(m,s,live,bs))*s.w})),next=[]
+   const cand=list.map(m=>({m,b:m.map(base),v:(20+fit(m,s,live,bs))*s.w})).filter(c=>!clash(c.m,s,live)),next=[]
    for(const st of beam){next.push({st,c:null,v:st.v});for(const c of cand)if(c.m.every((x,i)=>(st.u[c.b[i]]||0)+s.cost<=capOf(t,x)))next.push({st,c,v:st.v+c.v+((twin[s.env]||[]).some(k=>k!==s.id&&(st.pick[k]||t.slots[k])?.join()===c.m.join())?2*s.w:0)})}
    next.sort((a,b)=>b.v-a.v)
    const seen=new Set();beam=[]
@@ -203,7 +205,7 @@ function drillPicks(mode){
  const t=plan(),any=L.roster.some(L.has),sig=JSON.stringify([t.slots,t.cap,t.boss,L.p.owned,L.p.arms,L.p.refine,L.p.panels])
  if(dpMemo[mode]?.sig===sig)return dpMemo[mode]
  const q={...t,mode,all:!any,skip:false,slots:{}},mineT=new Set
- for(const s of slotsOf(mode)){const m=t.slots[s.id];if(m&&m.length===3&&matching(m)&&(!any||m.every(L.has))){q.slots[s.id]=m;mineT.add(s.id)}}
+ for(const s of slotsOf(mode)){const m=t.slots[s.id];if(m&&m.length===3&&matching(m)&&(!any||m.every(L.has))&&!clash(m,s)){q.slots[s.id]=m;mineT.add(s.id)}}
  Object.assign(q.slots,autoFill(q,true).pick)
  const by=new Map
  for(const s of slotsOf(mode)){const m=q.slots[s.id];if(!m)continue;const k=guideKey(m),o=by.get(k);if(o){o.s.push(s);o.mine||=mineT.has(s.id)}else by.set(k,{m,s:[s],mine:mineT.has(s.id)})}
@@ -248,7 +250,7 @@ function envHtml(m,k){
 // 同一個環境有好幾種過法：每種加成各挑一隊，不夠三隊再補不同主力的
 const WAYS=x=>'加強'+x
 function waysOf(k,own){
- const e=ENV.tower[k],s={mode:'tower',env:k,id:''},all=rows(own).map(m=>({m,v:fit(m,s,true)})).sort((a,b)=>b.v-a.v),out=new Map
+ const e=ENV.tower[k],s={mode:'tower',env:k,id:''},all=rows(own).filter(m=>!clash(m,s,true)).map(m=>({m,v:fit(m,s,true)})).sort((a,b)=>b.v-a.v),out=new Map
  const add=(x,t)=>{const g=guideKey(x.m),o=out.get(g);if(o)o.t.push(t);else out.set(g,{m:x.m,t:t?[t]:[]})}
  for(const w of [...Object.keys(e.like||{}),...e.up]){const x=all.find(({m})=>e.up.includes(w)?CH[lead(m)][2]===w:traits(m).includes(w));if(x)add(x,e.up.includes(w)?RES.up(w):WAYS(w))}
  for(const x of all){if(out.size>=3)break;if(L.dpsOf(x.m)&&![...out.values()].some(o=>lead(o.m)===lead(x.m)))out.set(guideKey(x.m),{m:x.m,t:traits(x.m).filter(w=>e.like[w]).map(WAYS)})}
@@ -257,8 +259,8 @@ function waysOf(k,own){
 const waysOpen=new Set
 function waysHtml(t,g){
  if(!envLive('tower'))return ''
- const fl=g.slots.filter(s=>!s.low),list=waysOf(g.env,!t.all);if(list.length<2)return ''
- return '<details class="twWays" data-ways="'+g.env+'"'+(waysOpen.has(g.env)?' open':'')+'><summary>這裡有 '+list.length+' 隊都適合，看其他選擇</summary><ul>'+list.map(({m})=>{const why=facts(m,{mode:'tower',env:g.env,id:''}).g.filter(y=>!y.startsWith('推薦')),d=L.dpsOf(m),x=CH[lead(m)][2];return '<li><small>'+(why.length?why.join('；'):'這裡沒有特別加強，靠本身輸出高')+'</small><div class="twWay"><span class="tmFaces">'+m.map(y=>face(y,34)).join('')+'</span><b>'+m.map(esc).join(' / ')+(d?'<em>'+L.wan(d.pick[0])+' DPS</em>':'')+'</b></div><div class="twPut">'+fl.map(s=>{const on=t.slots[s.id]?.join()===m.join(),bad=foeOf({...s,mode:'tower'},true).includes(x);return '<button type="button" data-twway="'+s.id+'" data-m="'+m.map(esc).join('|')+'" aria-pressed="'+on+'"'+(bad?' class="no" title="'+x+'在這層抗性較高"':'')+'>'+(on?'✓ ':'放')+s.t.replace(/ /g,'')+(bad?'（'+x+'抗性較高）':'')+'</button>'}).join('')+'</div></li>'}).join('')+'</ul></details>'
+ const fl=g.slots.filter(s=>!s.low),list=waysOf(g.env,!t.all).filter(({m})=>fl.some(s=>!clash(m,{...s,mode:'tower'},true)));if(list.length<2)return ''
+ return '<details class="twWays" data-ways="'+g.env+'"'+(waysOpen.has(g.env)?' open':'')+'><summary>這裡有 '+list.length+' 隊都適合，看其他選擇</summary><ul>'+list.map(({m})=>{const why=facts(m,{mode:'tower',env:g.env,id:''}).g.filter(y=>!y.startsWith('推薦')),d=L.dpsOf(m),x=CH[lead(m)][2];return '<li><small>'+(why.length?why.join('；'):'這裡沒有特別加強，靠本身輸出高')+'</small><div class="twWay"><span class="tmFaces">'+m.map(y=>face(y,34)).join('')+'</span><b>'+m.map(esc).join(' / ')+(d?'<em>'+L.wan(d.pick[0])+' DPS</em>':'')+'</b></div><div class="twPut">'+fl.filter(s=>!clash(m,{...s,mode:'tower'},true)||t.slots[s.id]?.join()===m.join()).map(s=>{const on=t.slots[s.id]?.join()===m.join(),bad=foeOf({...s,mode:'tower'},true).includes(x);return '<button type="button" data-twway="'+s.id+'" data-m="'+m.map(esc).join('|')+'" aria-pressed="'+on+'"'+(bad?' class="no" title="'+x+'在這層抗性較高"':'')+'>'+(on?'✓ ':'放')+s.t.replace(/ /g,'')+(bad?'（'+x+'抗性較高）':'')+'</button>'}).join('')+'</div></li>'}).join('')+'</ul></details>'
 }
 const tokHtml=m=>tokens(m).map((k,i)=>'<div class="twTok'+(k.gold?' gold':' purple')+'">'+tokImg(k.n)+'<p><b>'+(i?'備選':'首選')+'信物　'+k.n+'</b>'+esc(k.why)+'</p></div>').join('')
 const tokList=(k,c)=>'<ul class="'+c+'">'+k.map(k=>'<li>'+tokImg(k.n,52)+'<div><b>'+k.n+'</b><span>'+k.eff+'</span><small>適合：'+k.fit+'</small></div></li>').join('')+'</ul>'
@@ -285,19 +287,30 @@ function slotHtml(s,t,u,bs){
  const m=t.slots[s.id],over=m?m.filter(x=>u[base(x)]>capOf(t,x)):[],g=m&&m.length===3?matching(m):null,done=t.done[s.id]
  return '<div class="twSlot'+(m?' on':'')+(over.length?' bad':'')+(done?' done':'')+'">'+(done?DONE:'')+'<div class="twHead"><b>'+s.t+'</b><small>'+(t.mode==='tower'?'每人 '+s.cost+' 疲勞'+(foeOf(s,envLive('tower')).length?'　敵人 '+foeOf(s,true).join('、'):''):'')+'</small>'+(m?'<label class="twDone"><input type="checkbox" data-twdone="'+s.id+'"'+(done?' checked':'')+'><span>'+(done?'已打完':'打完了')+'</span></label>':'')+'</div>'+
  (m?'<button type="button" class="twTeam" data-twpick="'+s.id+'" aria-label="'+esc(s.where)+'，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+
-  (t.mode==='matrix'?mxHtml(m,bs):why(m,{...s,mode:t.mode}))+(t.mode==='waste'&&envLive('waste')?tokHtml(m):'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+
+  (t.mode==='matrix'?mxHtml(m,bs):why(m,{...s,mode:t.mode}))+(t.mode==='waste'&&envLive('waste')?tokHtml(m):'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+(clash(m,s)?'<button type="button" class="btn primary twFix" data-twfix="'+s.id+'">換成不會被剋的隊伍</button>':'')+
   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+s.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+s.id+'">換一隊</button>'+'<button type="button" class="plain" data-stuck="'+s.id+'">打不過？</button>'+'<button type="button" class="plain" data-twdel="'+s.id+'" aria-label="清掉 '+esc(s.where)+'">清掉</button>'+(m.length===3?window.wuRecTag(m):'')+'</div>'
- :'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
+ :(onlyBad(s,t)?'<p class="twWarn">你有的隊伍在這裡都會被剋，所以先空著。改練'+safeEl(s).map(esc).join('、')+'屬性的主力就能補上。</p>':'')+'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
 }
 // 同一個環境裡連續用同一隊的樓層合併成一張卡，字少很多；按「每層分開調」就拆開
 const numOf=s=>s.t.replace(/\D/g,'')
+// 空格是不是因為手上的隊伍都被剋；以及換一隊不會被剋的
+const onlyBad=(s,t)=>{const live=envLive(s.mode);if(!live||s.low||s.mode==='matrix'||!Object.keys(t.slots).length)return false;const u=used(t,s.id,s.pool),l=rows(!t.all).filter(m=>m.every(x=>(u[base(x)]||0)+s.cost<=capOf(t,x)));return l.length>0&&l.every(m=>clash(m,s,live))}
+const safeEl=s=>{const e=ENV[s.mode][s.env]||{},bad=[...foeOf(s,true),...(e.down||[])],up=(e.up||[]).filter(x=>!bad.includes(x));return up.length?up:Object.keys(EL).filter(x=>!bad.includes(x)).slice(0,4)}
+// 把這張卡上被剋的樓層換成不會被剋的隊伍；換不到就回傳 false
+document.addEventListener('click',e=>{const b=e.target.closest('[data-twfix]');if(!b)return;const r=window.wuFixSlot(b.dataset.twfix);notify(r?'換好了：'+r[0].join('・'):'你有的角色裡，沒有不會被剋的隊伍可以換')})
+window.wuFixSlot=id=>{const t=plan(),s=allSlots(t).find(x=>x.id===id),m=s&&t.slots[id];if(!m)return false
+ const ids=allSlots(t).filter(y=>y.env===s.env&&t.slots[y.id]&&guideKey(t.slots[y.id])===guideKey(m)&&clash(m,y)).map(y=>y.id);if(!ids.length)return false
+ const q={...t,slots:{...t.slots}};for(const k of ids)delete q.slots[k]
+ const {pick}=autoFill(q),got=ids.filter(k=>pick[k]);if(!got.length)return false
+ for(const k of got){q.slots[k]=pick[k];if(q.done)delete q.done[k]}
+ put(q);return got.map(k=>pick[k])}
 const DONE='<div class="twOver"><i aria-hidden="true">✓</i>這隊打完了</div>'
 function groupHtml(list,t,u,bs){
  const out=[];for(const s of list){const m=t.slots[s.id],k=m&&!split.has(s.env)?guideKey(m):'',last=out[out.length-1];if(k&&last&&last.k===k)last.s.push(s);else out.push({k,s:[s]})}
  return out.map(({s})=>{
   if(s.length<2)return slotHtml(s[0],t,u,bs)
   const dn=s.filter(x=>t.done[x.id]).length,top=s.find(x=>!x.low)||s[0],m=t.slots[top.id],g=m.length===3?matching(m):null,over=m.filter(x=>u[base(x)]>capOf(t,x)),foes=s.map(x=>[x,foeOf(x,envLive('tower'))]).filter(x=>x[1].length)
-  return '<div class="twSlot on many'+(over.length?' bad':'')+(dn===s.length?' done':dn?' part':'')+'">'+(dn===s.length?DONE:'')+'<div class="twHead"><b>第 '+s.map(numOf).join('、')+' 層</b><small>都用這一隊</small></div><button type="button" class="twTeam" data-twpick="'+top.id+'" data-twgroup="'+s.map(x=>x.id).join()+'" aria-label="第 '+s.map(numOf).join('、')+' 層，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+why(m,{...top,mode:t.mode})+(foes.length?'<p class="twFoe">'+foes.map(([x,f])=>'第 '+numOf(x)+' 層敵人是'+f.join('、')).join('，')+'</p>':'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+' 疲勞超過 10 點，這裡要換人</p>':'')+
+  return '<div class="twSlot on many'+(over.length?' bad':'')+(dn===s.length?' done':dn?' part':'')+'">'+(dn===s.length?DONE:'')+'<div class="twHead"><b>第 '+s.map(numOf).join('、')+' 層</b><small>都用這一隊</small></div><button type="button" class="twTeam" data-twpick="'+top.id+'" data-twgroup="'+s.map(x=>x.id).join()+'" aria-label="第 '+s.map(numOf).join('、')+' 層，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+why(m,{...top,mode:t.mode})+(foes.length?'<p class="twFoe">'+foes.map(([x,f])=>'第 '+numOf(x)+' 層敵人是'+f.join('、')).join('，')+'</p>':'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+' 疲勞超過 10 點，這裡要換人</p>':'')+(s.some(x=>clash(m,x))?'<button type="button" class="btn primary twFix" data-twfix="'+top.id+'">換成不會被剋的隊伍</button>':'')+
    '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+top.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+top.id+'" data-twgroup="'+s.map(x=>x.id).join()+'">換一隊</button><button type="button" class="plain" data-twsplit="'+top.env+'">分開調</button>'+'<button type="button" class="plain" data-stuck="'+top.id+'">打不過？</button>'+(m.length===3?window.wuRecTag(m):'')+'</div><div class="twDones"><span>'+(dn===s.length?'全部打完了':dn?'打完 '+dn+' / '+s.length+' 層':'打完哪一層就點哪一層')+'</span>'+s.map(x=>'<label class="twDone"><input type="checkbox" data-twdone="'+x.id+'"'+(t.done[x.id]?' checked':'')+'><span>'+numOf(x)+' 層</span></label>').join('')+'</div></div>'
  }).join('')
 }

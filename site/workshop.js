@@ -224,7 +224,7 @@ const pnState=x=>{const r=panelOf(x);return r===null?'<i>沒填</i>':`<b class="
 function panelRows(list){
  const mine=list.filter(has),rows=mine.filter(x=>Object.keys(panelGoal(x)).length),rest=mine.filter(x=>!rows.includes(x))
  if(!mine.length)return empty('先在「全部」勾選你有的角色，再回來填面板。')
- return `<p class="lx-line">照遊戲內角色面板填，只填你會用的角色就好。<b>超過畢業標準的會優先上場，未達標的往後放</b>；沒填的當作剛好達標，不加分也不扣分。</p><div class="pnList">${rows.map(x=>`<div class="pnRow" data-pn="${x}">${head(x,44)}<div class="pnName"><strong>${x}</strong><span>${pnState(x)}</span></div><div class="pnIn">${entries(panelGoal(x)).map(([k,v])=>`<label>${k}<input type="number" inputmode="decimal" step="any" min="0" max="999999" data-pstat="${k}" data-ph="${x}" placeholder="${v}" value="${clamp(obj(p.panels[x])[k])||''}"></label>`).join('')}</div></div>`).join('')}</div>${rest.length?`<p class="lx-line">官方攻略站還沒有畢業標準：${rest.map(esc).join('、')}</p>`:''}<p class="lx-line">格子裡的淡色數字是${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}的建議值。達成率＝雙爆期望值 × 攻擊等主要屬性 × 共鳴效率，再和建議值相比；共鳴效率超過不加分。</p>`
+ return `<p class="lx-line">照遊戲內角色面板填，只填你會用的角色就好。<b>超過畢業標準的會優先上場，未達標的往後放</b>；沒填的當作剛好達標，不加分也不扣分。</p><div class="pnList">${rows.map(x=>`<div class="pnRow" data-pn="${x}">${head(x,44)}<div class="pnName"><strong>${x}</strong><span>${pnState(x)}</span></div><div class="pnIn">${entries(panelGoal(x)).map(([k,v])=>`<label>${k}<input type="number" inputmode="decimal" step="any" min="0" max="999999" data-pstat="${k}" data-ph="${x}" placeholder="${v}" value="${clamp(obj(p.panels[x])[k])||''}"></label>`).join('')}</div></div>`).join('')}</div>${rest.length?`<p class="lx-line">官方攻略站還沒有畢業標準：${rest.map(esc).join('、')}</p>`:''}<p class="lx-line">格子裡的淡色數字是${guideLink('https://wuwaguide.kurogames.com/zh-Hant/','庫洛官方攻略站')}的建議值；${mine.some(effBy)?mine.filter(effBy).map(esc).join('、')+'的共鳴效率官方沒寫，用的是 B 站作者的建議。':''}達成率＝雙爆期望值 × 攻擊等主要屬性 × 共鳴效率，再和建議值相比；共鳴效率超過不加分。</p>`
 }
 function bagItems(){
  if(bagType==='畢業面板')return panelRows(roster.filter(x=>inVer(x)&&CH[x].join(' ').toLowerCase().includes(bagFilter.toLowerCase().trim())))
@@ -259,7 +259,10 @@ const mateUp=(x,k,m)=>CHAINS[x]?.[1]?teamUp(x,k,m):selfUp(x,k)*.15
 const ratedAt=x=>x==='漂泊者·導電'?2:H[x]?.rar==='4★'||x==='漂泊者·氣動'||x==='漂泊者·衍射'?6:0
 const told=()=>roster.some(x=>chain(x)>0)
 // 畢業面板達成率：雙爆期望值 × 攻擊（或主要屬性）× 共鳴效率，和官方攻略站的建議相比。沒填回傳 null
-const panelGoal=x=>{const s=O[x]?.stats||[],both=s.some(q=>q[0]==='暴擊')&&s.some(q=>q[0]==='暴擊傷害');return Object.fromEntries(s.filter(([k])=>both||!k.startsWith('暴擊')).map(([k,v])=>[k==='暴擊'?'暴擊率':k,parseFloat(v)]).filter(([k,v])=>!(k==='生命'&&v<30000||k==='防禦'&&v<3000)))}
+// 官方沒寫共鳴效率的角色，用 B 站作者寫明的數字補：[%, 作者]。找不到來源的（洛瑟菈、漂泊者·衍射、釉瑚、秧秧）就不寫
+const EFF={散華:[130,'喪智'],弗洛洛:[100,'長風ei'],贊妮:[125,'輝月Atsuki'],菲比:[135,'輝月Atsuki'],今汐:[115,'鳴潮Firefly'],'漂泊者·氣動':[138,'吃我無痕'],安可:[110,'-皮皮葉-']}
+const effBy=x=>EFF[x]&&!(O[x]?.stats||[]).some(q=>q[0]==='共鳴效率')?EFF[x][1]:''
+const panelGoal=x=>{const s=(O[x]?.stats||[]).concat(effBy(x)?[['共鳴效率',EFF[x][0]+'%']]:[]),both=s.some(q=>q[0]==='暴擊')&&s.some(q=>q[0]==='暴擊傷害');return Object.fromEntries(s.filter(([k])=>both||!k.startsWith('暴擊')).map(([k,v])=>[k==='暴擊'?'暴擊率':k,parseFloat(v)]).filter(([k,v])=>!(k==='生命'&&v<30000||k==='防禦'&&v<3000)))}
 const panelOf=x=>{
  const g=panelGoal(x),a=obj(p.panels[x]),v=k=>+a[k]>0?+a[k]:0;if(!Object.keys(g).some(v))return null
  let r=1;const crit=(c,d)=>1+Math.min(c,100)/100*(Math.max(d,100)/100-1)
@@ -378,7 +381,7 @@ document.addEventListener('click',e=>{
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
 })
 addEventListener('hashchange',enter)
-window.WuLab={panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
+window.WuLab={effBy,clampNum:clamp,panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
 if(typeof filterAxes==='function'&&document.getElementById('teamList')?.children.length)filterAxes()
 enter()
