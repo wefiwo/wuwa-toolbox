@@ -5703,7 +5703,7 @@ addEventListener('popstate',()=>{if(!drillHist||history.state?.drill||location.h
 let axes=store.get('axes',{}),axisText=innerWidth<700,axisBase=false,axisFilter='all',cursor=0;
 const stages=['開場','重複'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
+const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='self'?'本站自排，還沒在遊戲裡實測':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
 const cfUrl=g=>'https://www.bilibili.com/video/'+g.cf.id+'/';
 function validAxes(a){
  return a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,x])=>{
@@ -5727,7 +5727,7 @@ function axisView(g){
 }
 let localHeads={},headsWait=null;const loadHeads=()=>headsWait||=new Promise(r=>{const s=document.createElement('script');s.src='heads.js';s.onload=()=>{localHeads=window.wuHeads||{};r()};s.onerror=()=>{headsWait=null;r()};document.head.append(s)})
 const laneColors=['#8ac7ff','#ffac99','#76e1c3'];
-const legend='A 普攻　3A 普攻三次　a3 第三段　E 技能　強E 強化技能　R 大招　R2 第二段大招　Q 聲骸　閃 閃避　( ) 可略過';
+const legend='A 普攻　3A 普攻三次　a3 第三段　E 技能　強E 強化技能　R 大招　R2 第二段大招　強化重擊 量條滿了再長按普攻　Q 聲骸　閃 閃避　( ) 可略過';
 function explainKeys(k){
  return k.replace(/機(?=a|Q|2A)/g,'機甲').replace(/a(\d)/g,'普攻第$1段').replace(/(\d+)A/g,'普攻$1下').replace(/(\d+)居合/g,'居合$1次').replace(/強E|2E|R1|R2|[AERQ閃]/g,t=>({A:'普攻',E:'技能',強E:'強化技能','2E':'連按兩次技能',R:'大招',R1:'第一段大招',R2:'第二段大招',Q:'聲骸',閃:'閃避'}[t])).replaceAll('(','（可選 ').replaceAll(')','）').replaceAll('只接變奏','變奏入場，不出招').replaceAll('空普攻','空中普攻').replaceAll('鋸終','打出電鋸終結技').replaceAll('跳普攻','跳起普攻').replaceAll('下落普攻','下落攻擊').replaceAll('普攻第2段普攻第3段','普攻第2、3段').replaceAll('跳×3','跳三次').replaceAll('重擊×2','重擊兩次').replace(/ (?=[^）])/g,' → ').replaceAll('可選 → ','可選 ').replaceAll('） → ','） → ')+'。'
 }
@@ -5897,7 +5897,7 @@ function drawGuide(g,loop=false,step=-1,keep=false){
  (step>=0?window.wuRecLine?.(g.members)||'':'')+
  (step>=0?drillPanel(drillOrdered(g),loop,step):'')+
  (g.tip?'<p class="coach"><b>重點</b>'+esc(g.tip)+'</p>':'')+axisPanel(base,loop,step)+
- (step>=0?'':'<ol class="axisSteps" '+(!axisText?'hidden':'')+'>'+rows.map(([name,act,swap,keys],i)=>'<li><span class="ordinal">'+(i+1)+'</span><div class="actor"><img src="'+iconOf(name)+'" alt=""><b>'+name+'</b></div><div class="motion"><span class="axKey">'+esc(keys)+'</span>'+esc(act)+'<small>'+esc(swap)+'</small></div></li>').join('')+'</ol>')+
+ (step>=0?'':'<ol class="axisSteps" '+(!axisText?'hidden':'')+'>'+rows.map(([name,act,swap,keys],i)=>'<li><span class="ordinal">'+(i+1)+'</span><div class="actor"><img src="'+iconOf(name)+'" alt=""><b>'+name+'</b></div><div class="motion"><span class="axKey">'+forteZ(esc(keys))+'</span>'+forteZ(esc(act),1)+'<small>'+esc(swap)+'</small></div></li>').join('')+'</ol>')+
  '<details class="fold guideMore"><summary>更多說明與來源</summary><div class="flow">'+(loop&&!g.loop?'接回第一位，照同一套順序打。<br>':'')+order+'</div>'+
   (marks&&!base.cf?'<div class="chapters"><span>老二的影片章節</span>'+marks+'</div>':'')+
  '<details class="decode"><summary>怎麼看協奏？影片裡的 A、E、R、Q 是什麼？</summary>看血條左邊的圓圈，集滿時換人，下一位會用變奏技能進場。A 是普攻，長按普攻是重擊，E 是共鳴技能，R 是大招，Q 是聲骸技能。例如 3A 是打三下，a3 則是只接第三段。R1 和 R2 是第一、第二段大招。括號裡的動作可略過。「只接變奏」表示進場後馬上換人。</details>'+
@@ -6424,6 +6424,8 @@ function drillChip(a,state){
 function drillSec(ms){return ms?(ms/1000).toFixed(1)+' 秒':'—'}
 // 一眼提示：現在按什麼（同鍵連打顯示第幾下＋亮格）、下一個換誰（一般換人／變奏先等協奏滿，用本段離場 row[4]）
 // 按鍵下面的白話名字：連A→連點普攻、a3→普攻第 3 下、長按E→長按技能；居合、處決這些專有名稱照寫
+// 強化重擊要先集滿量條才放得出來，和普通重擊分開標
+const forteZ=(h,tip)=>h.replace(/強化重擊/g,'<mark class="forteZ">強化重擊</mark>'+(tip?'（量條滿了再長按）':'')),isForteZ=a=>a.k==='Z'&&/^強(化)?重擊/.test(a.src)
 function drillLabel(a){
  if(a.swap||a.k==='F')return a.src;
  const std=a.k.split('|').map(x=>drillName[x]).join('或'),s=String(a.src).replace(/[×x]\d+$/,'').replace(/^\d+[×x]?/,'').replace(/^機/,'');
@@ -6444,12 +6446,12 @@ function drillCue(g,loop,step,type){
   else{
    let s=p,e=p;while(s>0&&atoms[s-1].k===a.k&&!atoms[s-1].swap)s--;while(e+1<atoms.length&&atoms[e+1].k===a.k&&!atoms[e+1].swap)e++;
    const n=e-s+1;
-   now='<kbd>'+esc(drillCapOf(a))+(n>1?' '+(p-s+1)+' / '+n:'')+'</kbd><span>'+esc(drillLabel(a))+(a.opt?'（可跳過）':'')+'</span>'+
+   now='<kbd>'+esc(drillCapOf(a))+(n>1?' '+(p-s+1)+' / '+n:'')+'</kbd><span>'+forteZ(esc(drillLabel(a)))+(isForteZ(a)?'　量條滿再按':'')+(a.opt?'（可跳過）':'')+'</span>'+
    (n>1?'<span class="cuePips" aria-hidden="true">'+Array.from({length:Math.min(n,12)},(_,i)=>'<i class="'+(s+i<p?'done':s+i===p?'now':'')+'"></i>').join('')+'</span>':'');
   }
  }else{
   const runs=[];for(const a of atoms)if(!a.swap){const l=runs[runs.length-1];const lb=drillLabel(a);if(l&&l.k===a.k&&l.lb===lb&&l.a.opt===a.opt)l.n++;else runs.push({k:a.k,n:1,a,lb})}
-  now=runs.length?runs.map(r=>'<kbd>'+esc(drillCapOf(r.a))+(r.n>1?' ×'+r.n:'')+'<small>'+esc(r.lb)+(r.a.opt?'（可跳過）':'')+'</small></kbd>').join(''):'<span class="cueIdle">這段不用按鍵</span>';
+  now=runs.length?runs.map(r=>'<kbd'+(isForteZ(r.a)?' class="forteZ"':'')+'>'+esc(drillCapOf(r.a))+(r.n>1?' ×'+r.n:'')+'<small>'+esc(r.lb)+(isForteZ(r.a)?'<br>量條滿再按':'')+(r.a.opt?'（可跳過）':'')+'</small></kbd>').join(''):'<span class="cueIdle">這段不用按鍵</span>';
  }
  let sw;
  if(nx.row[0]===row[0])sw='<div class="cueSwap same"><span>接著</span><b>'+esc(row[0])+'</b> 同一位繼續</div>';

@@ -162,7 +162,7 @@ function facts(m,s,live=envLive(s.mode)){
 function why(m,s){
  const c=lead(m),{g,b}=facts(m,s),t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
- const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+(m.length===3&&!L.teamRows.some(r=>guideKey(r.m)===guideKey(m))?'　<span class="twOwn">攻略沒列這隊，是用你有的角色搭的'+(x=>x?'：'+x:'')(giveText(m))+'</span>':'')+'</p>'
+ const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+(m.length===3&&!L.teamRows.some(r=>r.i!==-5&&guideKey(r.m)===guideKey(m))?'　<span class="twOwn">攻略沒列這隊，是用你有的角色搭的'+(x=>x?'：'+x:'')(giveText(m))+'</span>':'')+'</p>'
 }
 // 低樓層沒有完整隊伍可用時，改派還有疲勞的單人主力；第 3 層再加一位輔助
 function soloFill(t,pick,own){

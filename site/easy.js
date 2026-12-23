@@ -145,11 +145,16 @@ const V3=[
 const K=m=>guideKey(m)
 // 按鍵 → 白話
 const say=t=>{const x=t.match(/^(.*?)×(\d+)$/),n=x?x[2]:'',b=x?x[1]:t,W={E:'技能',強E:'強化技能',長按E:'長按技能',R:'大招',R2:'第二段大招',強R:'強化大招',長按R:'長按大招',Q:'聲骸',閃:'閃避',跳:'跳躍',下落A:'下落攻擊',連A:'一直點普攻',長按A:'按住普攻',強化A:'強化普攻',A:'普攻',處決:'處決',居合:'居合',重擊:'重擊',強化重擊:'強化重擊',長按重擊:'按住重擊'},m=b.match(/^(\d+)A$/);return (m?'普攻 '+m[1]+' 下':W[b]||b)+(n?' '+n+' 次':'')}
-const rows=(list,after)=>list.map(([n,k,d],i)=>{const nx=(list[i+1]||after[0])[0];return [n,k.split(' ').map(say).join(' → ')+'。',(d?'直接換':'協奏滿了，變奏換')+nx+'。',k,!d]})
+// 心接大招前的重擊一定是強化重擊：沒有它大招不會解鎖（遊戲內技能說明）
+const forte=(n,k)=>n==='心'?k.replace(/(^| )重擊(?=( Q)? R)/g,'$1強化重擊'):k
+const rows=(list,after)=>list.map(([n,k0,d],i)=>{const k=forte(n,k0);const nx=(list[i+1]||after[0])[0];return [n,k.split(' ').map(say).join(' → ')+'。',(d?'直接換':'協奏滿了，變奏換')+nx+'。',k,!d]})
 const vids=new Map();for(const [m,by,video,f,l,tip] of V){const members=m.split('/'),loop=rows(l,l),g={members,title:'輪切軸',by,video,ref:'',first:f?rows(f,l):loop,loop,tip,chapters:[],easy:'video'};const k=K(members);vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
 for(const [m,by,video,kind,f,l,tip] of V2){const members=m.split('/'),loop=rows(l,l),k=K(members),g={members,title:kind+'軸',kind,by,video,ref:'',first:f?rows(f,l):loop,loop,tip,chapters:[],easy:'video'};vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
 
 for(const [m,item,kind,f,l,tip] of V3){const members=m.split('/'),loop=rows(l,l),k=K(members),g={members,title:kind+'軸',kind,by:'庫街區 WIKI',video:'',ref:'https://wiki.kurobbs.com/mc/item/'+item,first:f?rows(f,l):loop,loop,tip,chapters:[],easy:'wiki'};vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
+// 本站自排：官方隊只缺一位時，保留官方連招，只重排替補那一段。協奏、冷卻、加成秒數依遊戲內資料核對，沒有實測過。使用者 2026-12-23 看過並同意
+const V4=[['心/漂泊者·導電/白芷',[['白芷','R 4A E 2A'],['漂泊者·導電','E 5A 強E R'],['心','A 強化重擊 R A E 強E 4A 強化重擊 R2']],'心先切到「電磁」模態，出場順序不要換：漂泊者下場會給心傷害 +25%，只有 14 秒，中間換別人就沒了。漂泊者的第二個技能短按就好，長按會扣協奏。第一輪或白芷沒大招時，圓圈會差一點，多打幾下普攻，滿了再換。聲骸亮了就放。']]
+for(const [m,l,tip] of V4){const members=m.split('/'),loop=rows(l,l),k=K(members),g={members,title:'輪切軸',by:'本站自排',video:'',ref:window.WuOfficial?.[members[0]]?.url||'https://wuwaguide.kurogames.com/zh-Hant/',first:loop,loop,tip,chapters:[],easy:'self'};vids.has(k)?vids.get(k).push(g):vids.set(k,[g])}
 // 守岸人和維里奈可以互換（庫街區 WIKI 的軸就是兩人並列）：這一隊沒有自己的軸時，拿另一位補師的軸，只換掉補師那一段
 const HEAL={守岸人:['維里奈','4A 重擊 4A 重擊 E Q R'],維里奈:['守岸人','3A E Q R 跳 3A']}
 function swapHeal(m){
@@ -210,13 +215,13 @@ const KEYS=[['左鍵','普攻'],['按住左鍵','重擊'],['E','技能'],['R','�
 window.wuBasics=()=>'<details class="fold basics"'+(Object.keys(window.WuLab?.p?.log||{}).length||innerWidth<700?'':' open')+'><summary>第一次練？先看這三件事</summary><ol class="bsList"><li><b>按哪個鍵</b><ul class="bsKeys">'+KEYS.map(([k,n])=>'<li><kbd>'+k+'</kbd>'+n+'</li>').join('')+'</ul><p>這是電腦的預設按鍵。用手機玩，就點畫面右下角同名的按鈕。</p></li><li><b>什麼時候換人</b><svg class="bsRing" viewBox="0 0 260 64" role="img" aria-label="血條左邊的圓圈集滿，就換下一位"><circle cx="34" cy="32" r="22"/><circle class="go" cx="34" cy="32" r="22" pathLength="100" transform="rotate(-90 34 32)"/><path d="M34 21l9 11-9 11-9-11z"/><rect x="66" y="27" width="184" height="10" rx="5"/><text x="66" y="56">血條</text></svg><p>血條左邊的圓圈叫<b>協奏</b>，打中敵人就會變滿。滿了再換人，下一位會自動放一招進場，還會拿到加成。</p></li><li><b>照什麼順序</b><div class="bsFlow"><span>開場<small>打一次</small></span><i>→</i><span class="lp">之後一直重複<small>打到敵人倒下</small></span></div><p>每一段都由左到右照著按。按錯了沒關係，從下一個人接著打就好。</p></li></ol></details>'
 // 選打法的卡片
 window.wuWays=g=>{const l=list(g.members);if(!l.length)return ''
- return (window.wuTeamHint?.(g.members)||'')+'<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small><span>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次都等圓圈集滿再換人')+'</span><span>'+esc(byOf(x))+'</span>'+(x.swap?'<span>補師換成'+x.swap[1]+'</span>':x.video||x.cf?'<span>有影片</span>':x.easy==='wiki'?'<span>文字攻略</span>':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
+ return (window.wuTeamHint?.(g.members)||'')+'<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small><span>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次都等圓圈集滿再換人')+'</span><span>'+esc(byOf(x))+'</span>'+(x.swap?'<span>補師換成'+x.swap[1]+'</span>':x.video||x.cf?'<span>有影片</span>':x.easy==='wiki'?'<span>文字攻略</span>':x.easy==='self'?'<span>還沒實測</span>':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-axpick]');if(!b||!currentGuide)return;const g=list(currentGuide.members)[+b.dataset.axpick];if(!g)return;choose(g);axisBase=true;drawGuide(g);document.querySelector('.axPicks [data-axpick="'+b.dataset.axpick+'"]')?.focus({preventScroll:true})})
 })()
 // 官方攻略站推薦、又有影片軸的隊伍也列進清單（只有官方連招能接的不列，免得清單太長）
 {const have=new Set(rotationBook.map(g=>guideKey(g.members))),base=x=>x.startsWith('漂泊者')?'漂泊者':x
  for(const [c,o] of Object.entries(window.WuOfficial||{}))if(CH[c]&&o.team.length===2)for(const b of o.team[0])for(const z of o.team[1]){const m=[c,b,z],k=guideKey(m);if(have.has(k)||m.some(x=>!CH[x])||new Set(m.map(base)).size<3)continue;const g=window.WuEasy.list(m).find(x=>x.easy!=='gen'&&x.easy!=='swap');if(!g)continue;have.add(k);rotationBook.push(g)}
- const L=window.WuLab,seen=new Set(L.teamRows.map(r=>guideKey(r.m)));for(const [k,v] of window.WuEasy.vids)if(!seen.has(k)){seen.add(k);L.teamRows.push({m:v[0].members,i:-4})}  // 有整理好的軸就列進配隊建議
+ const L=window.WuLab,seen=new Set(L.teamRows.map(r=>guideKey(r.m)));for(const [k,v] of window.WuEasy.vids)if(!seen.has(k)){seen.add(k);L.teamRows.push({m:v[0].members,i:v[0].easy==='self'?-5:-4})}  // 有整理好的軸就列進配隊建議
  window.WuEasy.refresh()}
 // 打法庫載入後，把已經開著的練軸器畫面換成新版清單
 if(location.hash==='#teams'){renderTeams()}
