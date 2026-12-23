@@ -267,6 +267,8 @@ function bagItems(){
 const TIER={T0:0,'T0.5':.5,T1:1,'T1.5':1.5,T2:2,T3:3,T4:4},tierOf=(x,role)=>{const t=(D.tier[x]||[]).filter(q=>!role||q[0]===role).map(q=>TIER[q[1]]??3);return t.length?Math.min(...t):3}
 const leadOf=m=>{const q=m.length===3&&dpsOf(m);if(q)return q.lead;const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));const sub=x=>+((D.tier[x]||[]).some(q=>q[0]==='混合')&&tierOf(x,'混合')<tierOf(x,'輸出'));return c.length?c.sort((a,b)=>sub(a)-sub(b)||tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:SOLO_LEAD.find(x=>m.includes(x))||m.find(x=>!(D.tier[x]||[]).every(q=>q[0]==='輔助'))||m[0]}
 const SOLO_LEAD=['長離','丹瑾','坎特蕾拉']  // 強度榜只標「混合」，但這幾隊實際是他們在輸出
+// 官方有列的隊伍優先：2＝主C官方頁兩個位置都選第一位，1＝都在可選名單，0＝官方沒列
+const offRank=m=>{if(m.length!==3)return 0;const c=leadOf(m),o=window.WuOfficial?.[c]?.team;if(!o||o.length!==2)return 0;const [a,b]=m.filter(x=>x!==c),ok=(x,y)=>o[0].includes(x)&&o[1].includes(y),top=(x,y)=>o[0][0]===x&&o[1][0]===y;return top(a,b)||top(b,a)?2:ok(a,b)||ok(b,a)?1:0},offOf=m=>m.length!==3?0:-OFF_LOSS[offRank(m)],OFF_LOSS=[1.3,.1,0]
 // 官方攻略站每個位置列幾位可選。主C那頁的選項可以互換；輔助那頁的主C和隊友不能隨便配對（例：千咲頁的秧秧·玄翎配穗穗、卡提希婭配夏空），要主C自己那頁也列了才算數
 const SEEN=new Set([['今汐','折枝','卜靈'],['長離','折枝','維里奈'],['嘉貝莉娜','仇遠','莉莉']].map(guideKey)),ANYHEAL=['守岸人','維里奈'],mateOk=m=>{const c=m[0],L=leadOf(m),O=window.WuOfficial[c].team;if(m.filter(x=>ANYHEAL.includes(x)).length>1)return false;if(L===c||O[0].length*O[1].length===1)return true;const z=m.find(x=>x!==c&&x!==L),lt=window.WuOfficial[L]?.team||[];return ANYHEAL.includes(z)||lt.flat().includes(z)}
 for(let k=teamRows.length;k--;){const r=teamRows[k];if(r.i===-2&&!mateOk(r.m)&&!SEEN.has(guideKey(r.m)))teamRows.splice(k,1)}
@@ -323,7 +325,7 @@ let fitted=null;const baseMemo=new Map
 const fitDps=()=>{const pts=[...dpsBy.values()].map(d=>[byTier(d.m),lnD(dpsOf(d.m).pick[0]),d.m[0]]),k=pts.length,mx=pts.reduce((a,q)=>a+q[0],0)/k,my=pts.reduce((a,q)=>a+q[1],0)/k,b=pts.reduce((a,q)=>a+(q[0]-mx)*(q[1]-my),0)/pts.reduce((a,q)=>a+(q[0]-mx)**2,0),a=my-b*mx,by={};for(const [x,y,c] of pts){const o=by[c]||={r:[],top:-9,sum:0};o.sum+=y;o.r.push(y-a-b*x);o.top=Math.max(o.top,y)}return {a,b,by}}
 // 完全沒有實測的主力（多半是四星）迴歸會估太高：最好的一隊壓到同階有實測主力的平均再低一點；本來就不是主力輸出的再低一些
 const overMemo={},overOf=c=>{if(c in overMemo)return overMemo[c];const main=(D.tier[c]||[]).some(q=>q[0]==='輸出'),t=main?tierOf(c,'輸出'):tierOf(c),same=Object.entries(fitted.by).filter(([x])=>(D.tier[x]||[]).some(q=>q[0]==='輸出')&&tierOf(x,'輸出')===t).map(([,o])=>o.top),est=teamRows.filter(r=>r.m.length===3&&leadOf(r.m)===c).map(r=>fitted.a+fitted.b*byTier(r.m));return overMemo[c]=same.length&&est.length?Math.max(0,Math.max(...est)-(same.reduce((x,y)=>x+y,0)/same.length-.6-(main?0:1))):main?0:1}
-const base=m=>{const k=guideKey(m);if(baseMemo.has(k))return baseMemo.get(k);fitted||=fitDps();const d=m.length===3&&dpsOf(m);let v;if(d)v=lnD(d.pick[0]);else{const c=leadOf(m),o=fitted.by[c],near=m.length===3?[...dpsBy.values()].filter(q=>q.m[0]===c&&m.includes(q.m[1])).map(q=>lnD(dpsOf(q.m).pick[0])):[];v=fitted.a+fitted.b*byTier(m);if(near.length)v=Math.min((v+2*near.reduce((x,y)=>x+y,0)/near.length)/3,Math.max(...near)-.2)-.1;else if(o)v=Math.min(v+o.r.reduce((x,y)=>x+y,0)/o.r.length-.3,o.r.length>1?o.sum/o.r.length-.3:o.top-.6);else v-=overOf(c)}baseMemo.set(k,v);return v}
+const base=m=>{const k=guideKey(m);if(baseMemo.has(k))return baseMemo.get(k);fitted||=fitDps();const d=m.length===3&&dpsOf(m);let v;if(d)v=lnD(d.pick[0]);else{const c=leadOf(m),o=fitted.by[c],near=m.length===3?[...dpsBy.values()].filter(q=>q.m[0]===c&&m.includes(q.m[1])).map(q=>lnD(dpsOf(q.m).pick[0])):[];v=fitted.a+fitted.b*byTier(m);if(near.length)v=Math.min((v+2*near.reduce((x,y)=>x+y,0)/near.length)/3,Math.max(...near)-.2)-.1;else if(o)v=Math.min(v+o.r.reduce((x,y)=>x+y,0)/o.r.length-.3,o.r.length>1?o.sum/o.r.length-.3:o.top-.6);else v-=overOf(c)}v+=offOf(m);baseMemo.set(k,v);return v}
 const power=m=>{const c=leadOf(m);return m.reduce((v,x)=>v+grow(x,x===c?1:0,m),base(m))+(hasVideo(m)?.01:0)}
 const own1=(x,main,m)=>[chain(x)>0?chain(x)+' 鏈'+(main?'（全隊約 +'+Math.round(leadUp(x,chain(x))*100)+'%）':teamUp(x,chain(x),m)?'（全隊約 +'+Math.round(teamUp(x,chain(x),m)*100)+'%）':''):'',hasSign(x)?'專武'+(refOf(signOf(x))>1?'精 '+refOf(signOf(x)):''):spareArm(x)?'用'+esc(spareArm(x).w):'',panelText(x)].filter(Boolean).join('、')
 function powerWhy(m){
@@ -455,7 +457,7 @@ document.addEventListener('click',e=>{
  else if(d.squad!==undefined){routeTeam=teamRows[+d.squad];location.hash='teams'}
 })
 addEventListener('hashchange',enter)
-window.WuLab={openBuild:x=>{n=x;picked=true;go('build')},hasAxis,axRows,bestFor,mateOrder,effBy,effOf,effFree,clampNum:clamp,panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
+window.WuLab={offRank,OFF_LOSS,openBuild:x=>{n=x;picked=true;go('build')},hasAxis,axRows,bestFor,mateOrder,effBy,effOf,effFree,clampNum:clamp,panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
 if(typeof filterAxes==='function'&&document.getElementById('teamList')?.children.length)filterAxes()
 enter()

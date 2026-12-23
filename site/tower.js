@@ -162,7 +162,7 @@ function facts(m,s,live=envLive(s.mode)){
 function why(m,s){
  const c=lead(m),{g,b}=facts(m,s),t=(L.D.tier[c]||[]).find(r=>r[0]==='輸出')||(L.D.tier[c]||[])[0]
  if(s.low&&!g.length&&!b.length)g.push('低樓層，用剩下的角色就夠')
- const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+(m.length===3&&!L.teamRows.some(r=>guideKey(r.m)===guideKey(m))?'　<span class="twOwn">攻略沒列這隊，是用你有的角色搭的</span>':'')+'</p>'
+ const dq=m.length===3&&L.dpsOf(m);return '<p class="twWhy">主力 '+esc(c)+(dq?'，'+L.wan(dq.pick[0])+' DPS':'')+(dq?(x=>x?'（'+x.replace(/^[，、・·\s]+/,'')+'）':'')(grownText(c)):grownText(c))+(g.length?'：<b>'+g.join('；')+'</b>':'')+(b.length?(g.length?'　':'：')+'<i>⚠ '+b.join('；')+'</i>':'')+(m.length===3&&!L.teamRows.some(r=>guideKey(r.m)===guideKey(m))?'　<span class="twOwn">攻略沒列這隊，是用你有的角色搭的'+(x=>x?'：'+x:'')(giveText(m))+'</span>':'')+'</p>'
 }
 // 低樓層沒有完整隊伍可用時，改派還有疲勞的單人主力；第 3 層再加一位輔助
 function soloFill(t,pick,own){
@@ -170,26 +170,46 @@ function soloFill(t,pick,own){
  for(const s of allSlots(t).filter(s=>s.low&&!all.slots[s.id]).sort((a,b)=>b.cost-a.cost)){
   const u=used(all),ok=x=>(u[base(x)]||0)+s.cost<=10&&!clash([x],s),by=k=>pool.filter(x=>ok(x)&&role(x,k)).sort((a,b)=>(u[base(a)]||0)-(u[base(b)]||0)||tier(a,k)-tier(b,k))
   const a=by('輸出')[0]||by('混合')[0];if(!a)continue
-  const m=[a];if(s.low===2){const h=by('輔助').find(x=>base(x)!==base(a));if(h)m.push(h)}
+  const m=[a];if(s.low===2){const amp=x=>{const g=giveOf(x,a);return g.v(g.n)+g.v(g.t)+(g.f?g.f[1]:0)},h=pool.filter(x=>ok(x)&&base(x)!==base(a)&&!role(x,'輸出')&&amp(x)).sort((x,y)=>amp(y)-amp(x)||(u[base(x)]||0)-(u[base(y)]||0))[0]||by('輔助').find(x=>base(x)!==base(a)&&tags(x).includes('生存治療'));if(h&&!clash([a,h],s))m.push(h)}
   all.slots[s.id]=pick[s.id]=m
  }
 }
 const front=m=>{const c=lead(m);return m[0]===c?m:[c,...m.filter(x=>x!==c)]}
 // 攻略沒列、但拿你有的角色搭得起來的隊伍。第一輪：同一組搭檔換成你有的補師，或傷害種類對得上的隊友；第二輪：前面排完還有空格，才用剩下的人補
-const BUFFS={'漂泊者·湮滅':['普攻'],凌陽:['普攻','共鳴技能'],熾霞:['共鳴技能']}
-const helps=(x,c)=>{const g=tags(x),k=[CH[c][2],...kinds(c),...(BUFFS[c]||[])];return k.filter(y=>g.includes(y+'傷害加深'))}
+// 下場後給隊友的傷害加深，取自遊戲內技能原文（4.0）。next＝只給下一位上場的人，換走就消失，所以主C一次只吃得到一位；team＝全隊都有
+// [種類, 幾 %, 要主C有這個標籤才成立]
+const OUT={next:{白芷:[['全',15]],散華:[['普攻',38]],桃祈:[['共鳴技能',38]],燈燈:[['共鳴技能',38]],莫特斐:[['重擊',38]],鑒心:[['共鳴解放',38]],尤諾:[['重擊',50]],仇遠:[['聲骸技能',50]],丹瑾:[['湮滅',23]],秋水:[['氣動',23]],吟霖:[['導電',20],['共鳴解放',25]],長離:[['熱熔',20],['共鳴解放',25]],折枝:[['冷凝',20],['共鳴技能',25]],洛可可:[['湮滅',20],['普攻',25]],布蘭特:[['熱熔',20],['共鳴技能',25]],坎特蕾拉:[['湮滅',20],['共鳴技能',25]],露帕:[['熱熔',20],['普攻',25]],弗洛洛:[['湮滅',20],['重擊',25]],鎖暝:[['導電',20],['共鳴技能',25,'同奏']],琳奈:[['全',15],['共鳴解放',25]],安娜:[['全',15],['普攻',25],['全',25,'震諧響應']],達妮婭:[['全',15],['全',25,'集諧響應']],蕾貝卡:[['全',15],['重擊',35]],奧古斯塔:[['全',15]],露西:[['普攻',25]],洛瑟菈:[['聲骸技能',50]],'漂泊者·導電':[['全',25,'霜漸|虛湮|風蝕|光噪|電磁']]},
+ team:{維里奈:[['全',15]],守岸人:[['全',15]],卜靈:[['全',15]],莫寧:[['全',25]],莉莉:[['全',25]],穗穗:[['全',25]],心:[['全',20,'同奏'],['導電',20,'電磁']],愛彌斯:[['全',10]],夏空:[['風蝕',100,'風蝕']],'漂泊者·氣動':[['風蝕',30,'風蝕']],菲比:[['光噪',100,'光噪']],洛瑟菈:[['霜漸',60,'霜漸']],千咲:[['異常效應',30,'霜漸|虛湮|風蝕|光噪|聚爆|電磁']],卡提希婭:[['氣動',17]],緋雪:[['冷凝',20,'霜漸']],贊妮:[['衍射',20]],'秧秧·玄翎':[['湮滅',20,'虛湮']]}}
+// 主C靠什麼機制打傷害：隊友能幫忙疊就算有用（取自技能原文，例：今汐要靠協同攻擊疊韶光，大龍倍率差到兩倍以上）
+const NEED={今汐:['協同攻擊',45,'的協同攻擊幫忙疊韶光'],卡提希婭:['風蝕',40,'能附加風蝕'],贊妮:['光噪',40,'能附加光噪'],緋雪:['霜漸',40,'能附加霜漸'],'秧秧·玄翎':['虛湮|電磁|風蝕|光噪|霜漸',30,'能附加異常效應'],清宵:['集諧響應',30,'能幫忙觸發集諧'],'陸·赫斯':['集諧響應',30,'能幫忙觸發集諧'],愛彌斯:['震諧響應|聚爆',30,'能幫忙觸發震諧或聚爆'],露西:['駭破響應',40,'能幫忙觸發駭破'],西格莉卡:['聲骸技能傷害',20,'也打聲骸技能傷害']}
+const feeds=(x,c)=>{const n=NEED[c];return n&&x!==c&&(n[0].split('|').some(k=>tags(x).includes(k))||c==='今汐'&&x==='白芷')?n:null}
+// 主C的傷害種類：定位標籤沒寫的補上（遊戲內技能說明「此次傷害為…」）
+const TYPED={'漂泊者·湮滅':['普攻'],凌陽:['普攻','共鳴技能'],熾霞:['共鳴技能'],卡提希婭:['普攻']}
+const typesOf=c=>[...new Set([CH[c][2],...kinds(c),...(TYPED[c]||[])])]
+// x 能給 c 什麼：只留 c 用得到的。種類加成打八折，因為主C不是每一下都是那一種
+const giveOf=(x,c)=>{const k=typesOf(c),g=tags(c),pick=l=>(l||[]).filter(([w,,need])=>(!need||need.split('|').some(n=>g.includes(n)))&&(w==='全'||w===need||need||k.includes(w)));const n=pick(OUT.next[x]),t=pick(OUT.team[x]);const f=feeds(x,c);return {n,t,f,v:l=>l.reduce((s,[w,p])=>s+(w==='全'||w===CH[c][2]?p:p*.8),0)}}
+const helps=(x,c)=>{const g=giveOf(x,c);return [...g.n,...g.t,...(g.f?[g.f]:[])]}
+// 攻略列在一起不代表是搭檔：兩位都是主力、又沒有加成也不同體系的（例：熾霞和安可都等露帕加成），不算
+const useful=(x,c)=>helps(x,c).length>0||!(L.D.tier[x]||[]).some(r=>r[0]==='輸出')||['同奏','電磁'].some(k=>tags(x).includes(k)&&tags(c).includes(k))
+// 整隊給主C多少加深：全隊型相加，「下一位」型只算最高的一位
+const gainOf=m=>{const c=lead(m),o=m.filter(x=>x!==c).map(x=>giveOf(x,c));return o.reduce((s,g)=>s+g.v(g.t),0)+Math.max(0,...o.map(g=>g.v(g.n)))+Math.max(0,...o.map(g=>g.f?g.f[1]:0))}
+const WHAT=w=>w==='全'?'傷害':w+'傷害'
+const giveText=m=>{const c=lead(m),l=m.filter(x=>x!==c).map(x=>{const g=giveOf(x,c),s=[],add=(l,p)=>{const by={};for(const [w,v] of l)by[w]=(by[w]||0)+v;const y=Object.entries(by).map(([w,v])=>WHAT(w)+' +'+v+'%').join('、');if(y)s.push(p+y)};if(g.f)s.push(g.f[2]);add(g.n,'下場後給下一位');add(g.t,'給全隊');if(tags(x).includes('生存治療'))s.push('會補血');return s.length?esc(x)+s.join('，'):L.teamRows.some(r=>r.m.length===3&&r.m.includes(x)&&lead(r.m)===c)&&useful(x,c)?esc(x)+'是攻略有列的搭檔':esc(x)+'只是墊檔，沒有加成'});const o=window.WuOfficial?.[c]?.team,w=o&&l.some(y=>y.endsWith('沒有加成'))?o[0].filter(y=>!m.includes(y)&&!L.has(y)).slice(0,2):[];return l.join('；')+(w.length?'。這位主力最該補的搭檔：'+w.map(esc).join('、'):'')}
 const adhoc=new Map
 function rows(own,rest){
- const out=L.teamRows.filter(r=>!own||r.m.every(L.has)).map(r=>front(r.m));if(!own)return out
+ const out=L.teamRows.filter(r=>!own||r.m.every(L.has)).map(r=>front(r.m));if(!own){for(const m of out)adhoc.delete(m.join());return out}
+ const best={};for(const m of out)if(m.length===3){const c=lead(m);best[c]=Math.max(best[c]||0,L.offRank(m))}
+ const ease=c=>L.OFF_LOSS[best[c]||0]  // 官方優先只在同一位主C之間比；湊不出官方隊的主C不扣分，免得好主C被擠掉
+ for(const m of out)if(m.length===3)adhoc.set(m.join(),-ease(lead(m)))
  const mine=L.roster.filter(L.has);if(mine.length>28)return out  // 角色多的人攻略列的隊就排得滿
  const role=(x,k)=>(L.D.tier[x]||[]).some(r=>r[0]===k),seen=new Set(out.map(guideKey)),heal=mine.filter(x=>tags(x).includes('生存治療')&&role(x,'輔助'))
  const led=new Set(out.filter(m=>m.length===3).map(lead)),pairs=new Set
  for(const r of L.teamRows)if(r.m.length===3){const c=lead(r.m);for(const x of r.m)if(x!==c&&!(tags(x).includes('生存治療')&&role(x,'輔助')))pairs.add(c+x)}
- const add=(c,x,h,v)=>{const m=[c,x,h];if(new Set(m.map(base)).size<3||seen.has(guideKey(m))||lead(m)!==c)return;seen.add(guideKey(m));adhoc.set(m.join(),v);out.push(m)}
+ const add=(c,x,h,v)=>{const m=[c,x,h];if(new Set(m.map(base)).size<3||seen.has(guideKey(m))||lead(m)!==c)return;seen.add(guideKey(m));adhoc.set(m.join(),v-ease(c));out.push(m)}
  const subs=c=>mine.filter(x=>x!==c&&!heal.includes(x)&&base(x)!==base(c))
  for(const c of mine)if(role(c,'輸出'))for(const x of subs(c)){
-  const listed=pairs.has(c+x),fit=helps(x,c).length&&!role(x,'輸出'),alone=!led.has(c)&&!subs(c).some(y=>pairs.has(c+y)||helps(y,c).length&&!role(y,'輸出'))  // 完全沒有合適搭檔的主力也要能上場
-  for(const h of heal)if(listed)add(c,x,h,.4+tier(h)*.15);else if(fit&&(rest||!led.has(c)))add(c,x,h,.6+tier(h)*.15);else if((rest||alone||tier(c,'輸出')<=1)&&!role(x,'輸出'))add(c,x,h,(alone?.8:1.6)+tier(h)*.15+tier(x)*.1)
+  const listed=pairs.has(c+x)&&useful(x,c),fit=helps(x,c).length&&!role(x,'輸出'),alone=!led.has(c)&&!subs(c).some(y=>pairs.has(c+y)&&useful(y,c)||helps(y,c).length&&!role(y,'輸出'))  // 完全沒有合適搭檔的主力也要能上場
+  for(const h of heal){const short=Math.max(0,45-gainOf([c,x,h]))*.025;if(listed)add(c,x,h,.4+tier(h)*.1);else if(fit&&(rest||!led.has(c)))add(c,x,h,.5+short+tier(h)*.1);else if(alone&&!role(x,'輸出')&&(rest||tier(c,'輸出')<=1.5))add(c,x,h,.8+tier(h)*.1+tier(x)*.1)}  // 隊友給不了主C加成就不排；主C完全沒有搭檔時才找人墊檔，並在畫面上講明
  }
  return out
 }
