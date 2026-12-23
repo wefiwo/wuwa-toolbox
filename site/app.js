@@ -6763,12 +6763,12 @@ function drillGame(){
   dlg=document.createElement('dialog');dlg.id='drGameDlg';dlg.setAttribute('aria-labelledby','dgTitle');
   dlg.innerHTML='<div class="dgBox"><div class="dgHead"><h3 id="dgTitle">在遊戲裡練這套軸</h3><button type="button" class="btn close" data-dg="close" aria-label="關閉">×</button></div>'+
   ''+(matchMedia('(pointer:coarse)').matches?'<p class="dgPhone"><b>這個功能要用 Windows 電腦</b>請用電腦打開這個網頁，再按「進遊戲練」。手機上可以用「動手練」，或把「邊打邊看」放在遊戲旁邊。</p>':'')+'<p class="dgSub">提示浮在遊戲畫面上，會跟著你按的鍵自動換下一步。只提示，不會幫你按。</p><div class="dgRisk"><b>用之前先知道</b>這是玩家自製的程式，不是庫洛官方的。它要讀你按的鍵才能跟上進度；庫洛禁止第三方工具，雖然它不會代打、不改遊戲，仍<b>不能保證帳號不會被處分</b>。介意的話請用「動手練」或「邊打邊看」。</div>'+
-  '<p class="dgHelp">遊戲請設成無邊框視窗。可跳過的動作不會出現；做完特殊動作後，按 F 換下一步。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://github.com/wefiwo/wuwa-toolbox/raw/main/site/WuWaTrainer-v34.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
+  '<p class="dgHelp">遊戲請設成無邊框視窗。可跳過的動作不會出現；做完特殊動作後，按 F 換下一步。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://github.com/wefiwo/wuwa-toolbox/raw/main/site/WuWaTrainer-v35.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
   '<li><b>完整解壓縮</b>，打開資料夾裡的 <kbd>WuWaTrainer.exe</kbd><small>只需下載一次，之後從第 3 步開始。Windows 可能會警告，因為程式沒有付費簽章；不放心就不要執行。</small></li>'+
   '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button><button type="button" class="btn" data-dg="manual">手動複製</button></span></li>'+
-  '<li><b>在桌面版按「匯入網站軸」</b>，確認隊名和 1、2、3 的角色順序。</li><li><b>切回遊戲</b>開始練。寫「馬上按」的直接換人，寫「圓圈集滿」的先等血條左邊的圓圈滿。</li></ol>'+
+  '<li><b>到練軸器按「匯入網站軸」</b>，會自動加入常用，下次打開還在。<small>內建 110 隊也可以直接點頭像選，不用匯入。</small></li><li><b>切回遊戲</b>開始練。寫「馬上按」的直接換人，寫「等圓圈滿」的先等血條左邊的圓圈滿。<b>按 F9 可以直接換隊</b>，不用切出遊戲。</li></ol>'+
   '<p class="dgMsg" role="status" aria-live="polite"></p>'+
-  '<div class="dgManual" hidden><small>全選下方內容並複製（Ctrl+A、Ctrl+C），回到桌面版按「匯入網站軸」。</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
+  '<div class="dgManual" hidden><small>全選下方內容並複製（Ctrl+A、Ctrl+C），回到練軸器按「匯入網站軸」。</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
   document.body.appendChild(dlg);
   dlg.addEventListener('click',async e=>{
    if(e.target===dlg){dlg.close();return}
@@ -6777,7 +6777,7 @@ function drillGame(){
    if(b.dataset.dg==='close')dlg.close();
    else if(b.dataset.dg==='copy'){
     const txt=dlg._copy;
-    try{await navigator.clipboard.writeText(txt);man.hidden=true;msg.className='dgMsg ok';msg.textContent='✓ 已複製「'+dlg._title+'」。到桌面版按「匯入網站軸」；有沒有收到請看桌面版畫面。'}
+    try{await navigator.clipboard.writeText(txt);man.hidden=true;msg.className='dgMsg ok';msg.textContent='✓ 已複製「'+dlg._title+'」。到練軸器按「匯入網站軸」。'}
     catch{ta.value=txt;man.hidden=false;msg.className='dgMsg bad';msg.textContent='複製失敗，請用下面的文字手動複製。';ta.focus();ta.select()}
    }else if(b.dataset.dg==='manual'){
     ta.value=dlg._copy;man.hidden=false;msg.className='dgMsg';msg.textContent='已選取「'+dlg._title+'」的匯入文字。';
@@ -6785,7 +6785,7 @@ function drillGame(){
    }else if(b.dataset.dg==='save'){
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([dlg._txt],{type:'text/plain;charset=utf-8'}));a.download='鳴潮練軸-'+String(dlg._title).replace(/[\\/:*?"<>|\s]+/g,'_').slice(0,40)+'.txt';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    msg.className='dgMsg';msg.textContent='已請瀏覽器下載 TXT。收到檔案後請在桌面版選「從檔案匯入」。沒有下載？可直接複製下方文字。';ta.value=dlg._copy;man.hidden=false;man.scrollIntoView({block:'nearest'});
+    msg.className='dgMsg';msg.textContent='已請瀏覽器下載 TXT。收到檔案後請在練軸器選「從檔案匯入」。沒有下載？可直接複製下方文字。';ta.value=dlg._copy;man.hidden=false;man.scrollIntoView({block:'nearest'});
    }
   });
   // 關閉後恢復自動前進計時（開著時計時器會跳過），不重繪、不改跟打進度
@@ -6798,7 +6798,7 @@ function drillGame(){
  dlg._title=g.members.join(' / ');
  dlg.querySelector('.dgMsg').textContent='';dlg.querySelector('.dgMsg').className='dgMsg';dlg.querySelector('.dgManual').hidden=true;
  let kn=dlg.querySelector('.dgKeys');if(!kn){kn=document.createElement('p');kn.className='dgKeys';dlg.querySelector('.dgSteps').after(kn)}
- kn.textContent='已附上隊伍順序（'+g.members.map((m,i)=>(i+1)+' '+m).join('、')+'）'+(dk.custom?'和你在網頁設定的按鍵':'和預設按鍵')+'，到 Windows 練軸器按「匯入網站軸」就會自動套用（需 3.4 版；舊的 3.3 版只套用順序）。'+(dk.skip.length?'桌面版不支援的按鍵會沿用預設：'+dk.skip.join('、')+'。':'');
+ kn.textContent='已附上隊伍順序（'+g.members.map((m,i)=>(i+1)+' '+m).join('、')+'）'+(dk.custom?'和你在網頁設定的按鍵':'和預設按鍵')+'，匯入時會自動套用。'+(dk.skip.length?'桌面版不支援的按鍵會沿用預設：'+dk.skip.join('、')+'。':'');
  if(!dlg.open&&!document.querySelector('dialog[open]')){dlg.showModal();dlg.scrollTop=0}
 }
 // 角色順序與按鍵設定視窗
