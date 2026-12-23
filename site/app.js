@@ -5702,7 +5702,7 @@ addEventListener('popstate',()=>{if(!drillHist||history.state?.drill||location.h
 let axes=store.get('axes',{}),axisText=innerWidth<700,axisBase=false,axisFilter='all',cursor=0;
 const stages=['開場','重複'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='self'?'本站自排，還沒在遊戲裡實測':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'用官方攻略站上玩家投稿的單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
+const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='self'?'本站自排，還沒在遊戲裡實測':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='forum'?'巴哈姆特 '+g.by+' 的文字軸':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'用官方攻略站上玩家投稿的單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
 const cfUrl=g=>'https://www.bilibili.com/video/'+g.cf.id+'/';
 function validAxes(a){
  return a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,x])=>{
