@@ -267,6 +267,9 @@ function bagItems(){
 const TIER={T0:0,'T0.5':.5,T1:1,'T1.5':1.5,T2:2,T3:3,T4:4},tierOf=(x,role)=>{const t=(D.tier[x]||[]).filter(q=>!role||q[0]===role).map(q=>TIER[q[1]]??3);return t.length?Math.min(...t):3}
 const leadOf=m=>{const q=m.length===3&&dpsOf(m);if(q)return q.lead;const c=m.filter(x=>(D.tier[x]||[]).some(q=>q[0]==='輸出'));const sub=x=>+((D.tier[x]||[]).some(q=>q[0]==='混合')&&tierOf(x,'混合')<tierOf(x,'輸出'));return c.length?c.sort((a,b)=>sub(a)-sub(b)||tierOf(a,'輸出')-tierOf(b,'輸出')||chain(b)-chain(a))[0]:SOLO_LEAD.find(x=>m.includes(x))||m.find(x=>!(D.tier[x]||[]).every(q=>q[0]==='輔助'))||m[0]}
 const SOLO_LEAD=['長離','丹瑾','坎特蕾拉']  // 強度榜只標「混合」，但這幾隊實際是他們在輸出
+// 官方攻略站每個位置列幾位可選。主C那頁的選項可以互換；輔助那頁的主C和隊友不能隨便配對（例：千咲頁的秧秧·玄翎配穗穗、卡提希婭配夏空），要主C自己那頁也列了才算數
+const SEEN=new Set([['今汐','折枝','卜靈'],['長離','折枝','維里奈'],['嘉貝莉娜','仇遠','莉莉']].map(guideKey)),ANYHEAL=['守岸人','維里奈'],mateOk=m=>{const c=m[0],L=leadOf(m),O=window.WuOfficial[c].team;if(m.filter(x=>ANYHEAL.includes(x)).length>1)return false;if(L===c||O[0].length*O[1].length===1)return true;const z=m.find(x=>x!==c&&x!==L),lt=window.WuOfficial[L]?.team||[];return ANYHEAL.includes(z)||lt.flat().includes(z)}
+for(let k=teamRows.length;k--;){const r=teamRows[k];if(r.i===-2&&!mateOk(r.m)&&!SEEN.has(guideKey(r.m)))teamRows.splice(k,1)}
 const spareArm=x=>hasSign(x)?null:armList(x).find(a=>armOwned(a.w))
 // 每一鏈的提升，整理於 2026-12-22。[自己 1～6 鏈相對 0 鏈 %, 當隊友時全隊 % 或 0, 官方攻略的關鍵鏈, 數據來源數（0＝依 nanoka 共鳴鏈原文估）]
 // 來源：庫洛官方攻略站、slyraf.com、arabwuwa.com、wudamage.com、wutheringlab.com，多來源取幾何平均，四個以上去頭去尾
