@@ -293,7 +293,7 @@ function list(m){
 const id=g=>g.custom?'custom':g.easy?g.easy+(g.video||(g.easy==='forum'?g.ref.split('=').pop():'')):g.cf?'cf'+g.cf.id:'book'+(g.video||g.ref||'')
 const picks=()=>{const p=store.get('axPick',{});return p&&typeof p==='object'&&!Array.isArray(p)?p:{}}
 function pick(m){const l=list(m);if(!l.length)return undefined;const w=picks()[K(m)];return l.find(g=>id(g)===w)||l[0]}
-function choose(g){const p={...picks()},k=K(g.members);if(list(g.members)[0]===g)delete p[k];else p[k]=id(g);store.set('axPick',p)}
+function choose(g){store.set('axPick',{...picks(),[K(g.members)]:id(g)})}  // 選過就記住，就算剛好是預設：之後預設換了，也還是上次選的那套
 const stars=n=>'<span class="stars" role="img" aria-label="難度 '+n+' 顆星，滿分 5 顆">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'
 const WORD=['','最簡單','簡單','普通','較難','很難']
 window.WuEasy={list,pick,choose,about,byOf,stars,id,WORD,refresh(){lists.clear();bookIx=null},vids,gen}
