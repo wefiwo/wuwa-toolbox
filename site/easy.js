@@ -193,11 +193,12 @@ function about(g){
  const o={n,keys,type,star:type==='輪椅'?Math.min(3,Math.max(2,s)):type==='進階'?Math.max(3,s):s,rank:{輪切:0,輪椅:1}[type]??2};info.set(g,o);return o
 }
 const byOf=g=>g.custom?'自己排的':g.cf?'長風ei':g.easy?g.by:laoerSubs.has(g)?(g.by||'打遊戲的老二'):/kurogames/.test(g.ref||'')?'官方攻略站玩家':/prydwen/.test(g.ref||'')?'Prydwen':/gamer\.com/.test(g.ref||'')?'巴哈姆特攻略':g.by||'打遊戲的老二'
+let bookIx=null,bookIxN=-1;const bookAt=k=>{if(!window.WuLab||bookIxN!==rotationBook.length||!bookIx){bookIx=new Map;bookIxN=rotationBook.length;for(const g of rotationBook)if(!g.easy){const q=K(g.members);(bookIx.get(q)||bookIx.set(q,[]).get(q)).push(g)}}return bookIx.get(k)||[]}
 const lists=new Map
 function list(m){
  if(!m||m.filter(Boolean).length!==3)return []
  const k=K(m);if(lists.has(k))return lists.get(k)
- const books=rotationBook.filter(g=>K(g.members)===k&&!g.easy),v=vids.get(k)||[],all=[...v,...books]
+ const books=bookAt(k),v=vids.get(k)||[],all=[...v,...books]
  if(!all.some(g=>!g.custom))all.push(...swapHeal(m))
  if(!all.some(g=>!g.custom&&about(g).type==='輪切')){const g=gen(m);if(g)all.push(g)}
  all.sort((a,b)=>about(a).rank-about(b).rank||about(a).star-about(b).star||(a.easy==='wiki')-(b.easy==='wiki')||(byOf(b)==='貓眼石攻略組')-(byOf(a)==='貓眼石攻略組'))  // 一樣難的話，有影片的排前面，再來貓眼石優先
@@ -209,7 +210,7 @@ function pick(m){const l=list(m);if(!l.length)return undefined;const w=picks()[K
 function choose(g){const p={...picks()},k=K(g.members);if(list(g.members)[0]===g)delete p[k];else p[k]=id(g);store.set('axPick',p)}
 const stars=n=>'<span class="stars" role="img" aria-label="難度 '+n+' 顆星，滿分 5 顆">'+'★'.repeat(n)+'<i>'+'★'.repeat(5-n)+'</i></span>'
 const WORD=['','最簡單','簡單','普通','較難','很難']
-window.WuEasy={list,pick,choose,about,byOf,stars,id,WORD,refresh(){lists.clear()},vids,gen}
+window.WuEasy={list,pick,choose,about,byOf,stars,id,WORD,refresh(){lists.clear();bookIx=null},vids,gen}
 // 第一次練之前要知道的三件事（練過一圈以後預設收起來）
 const KEYS=[['左鍵','普攻'],['按住左鍵','重擊'],['E','技能'],['R','大招'],['Q','聲骸'],['Shift','閃避'],['1 2 3','換人']]
 window.wuBasics=()=>'<details class="fold basics"'+(Object.keys(window.WuLab?.p?.log||{}).length||innerWidth<700?'':' open')+'><summary>第一次練？先看這三件事</summary><ol class="bsList"><li><b>按哪個鍵</b><ul class="bsKeys">'+KEYS.map(([k,n])=>'<li><kbd>'+k+'</kbd>'+n+'</li>').join('')+'</ul><p>這是電腦的預設按鍵。用手機玩，就點畫面右下角同名的按鈕。</p></li><li><b>什麼時候換人</b><svg class="bsRing" viewBox="0 0 260 64" role="img" aria-label="血條左邊的圓圈集滿，就換下一位"><circle cx="34" cy="32" r="22"/><circle class="go" cx="34" cy="32" r="22" pathLength="100" transform="rotate(-90 34 32)"/><path d="M34 21l9 11-9 11-9-11z"/><rect x="66" y="27" width="184" height="10" rx="5"/><text x="66" y="56">血條</text></svg><p>血條左邊的圓圈叫<b>協奏</b>，打中敵人就會變滿。滿了再換人，下一位會自動放一招進場，還會拿到加成。</p></li><li><b>照什麼順序</b><div class="bsFlow"><span>開場<small>打一次</small></span><i>→</i><span class="lp">之後一直重複<small>打到敵人倒下</small></span></div><p>每一段都由左到右照著按。按錯了沒關係，從下一個人接著打就好。</p></li></ol><p class="bsGame"><b>角色還不熟？</b>先到遊戲裡的「強者之路 → 角色教學」，那裡會一招一招教。4.0 起部分新角色還有「編隊教學」，會自動示範整隊怎麼打。熟悉動作後，再回來背順序。</p></details>'

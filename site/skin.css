@@ -185,7 +185,7 @@ kbd{font-family:var(--body);font-weight:700}.howPic kbd,.way3 kbd{min-width:46px
 #v-teams[data-state=pick]:not(.custom) #tm-slots{display:none}
 #pickTabs{max-width:520px;margin-bottom:var(--s2)}#pickTabs button{min-height:48px;font-size:16.5px}
 .pickBar{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;margin:0 0 var(--s1)}#findGuide{flex:1 1 280px;min-height:52px;font-size:17px;padding:0 16px}.ownL{font-size:16.5px;gap:10px;display:inline-flex;align-items:center;min-height:48px}.pickFold{margin:0;border-top:0}.pickFold>summary{min-height:44px;font-size:15.5px;color:var(--muted)}.pickFold>summary::after{margin-left:2px;width:8px;height:8px}.pickFold select{min-height:48px}
-#teamList{max-height:none;overflow:visible;padding:0;gap:12px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}#teamList.cut .rest{display:none}#teamList .tmVer{position:static;padding:var(--s3) 0 4px}#teamList .tmVer b{font-size:21px}#teamList .tmVer{font-size:15.5px}
+#teamList{max-height:none;overflow:visible;padding:0;gap:12px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}#teamList .tmVer{position:static;padding:var(--s3) 0 4px}#teamList .tmVer b{font-size:21px}#teamList .tmVer{font-size:15.5px}
 .tmCard{min-height:84px;padding:14px 18px;column-gap:18px;border-radius:16px}.tmCard b{font-size:17.5px;line-height:1.4}.tmCard small{font-size:14.5px;margin-top:3px}.tmFaces img{width:50px;height:50px}#listMore{width:100%;margin:var(--s3) 0 0}#pickLinks{margin-top:var(--s2)}
 /* 練軸器：選好隊伍 */
 #tm-slots{gap:12px}.tmSlot>button:first-child{border-radius:16px;padding:16px;gap:4px 16px}.tmSlot img{width:64px!important;height:64px!important}.tmSlot b{font-size:18px}.tmSlot small{font-size:14.5px}
@@ -466,3 +466,22 @@ body:has(#v-teams[data-state=drill]:not([hidden])) nav[aria-label=常用工具]{
 mark.forteZ{background:none;color:var(--accent);font-weight:700;border-bottom:2px solid var(--accent)}.drCue .cueNow kbd.forteZ{background:#dabe8b!important;color:#17130b!important;border-color:#f3dfb6!important}.drCue .cueNow kbd.forteZ small{color:#3a2f17!important}
 mark.forteZ{white-space:nowrap}
 .bsGame{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#201c14;color:var(--muted);line-height:1.65}.bsGame b{color:var(--ink,#f4f3f0)}
+#drSheet{width:min(100%,560px);max-width:560px;max-height:100vh;max-height:100dvh;height:auto;margin:auto;padding:16px;border-radius:20px;overflow:auto;overscroll-behavior:contain}.shHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.shHead h3{margin:0;font-size:20px}.shTip{margin:6px 0 14px;color:var(--muted);line-height:1.6}@media(max-width:700px){#drSheet{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:12px 14px calc(16px + env(safe-area-inset-bottom))}}
+.dpWait{height:560px;border:1.5px solid var(--line,#333);border-radius:16px;opacity:.4}
+.drExit .btn{white-space:nowrap;flex:none}
+.drTake{display:grid;gap:2px;width:100%;margin:12px 0 0;padding:12px 16px;min-height:56px;border:1.5px solid var(--gold,#dabe8b);border-radius:14px;background:#dabe8b14;color:var(--fg);font:inherit;text-align:left;cursor:pointer}.drTake b{font-size:16.5px;font-weight:600;color:#dabe8b}.drTake span{font-size:14.5px;color:var(--muted)}
+/* v12.9 手機練習時收起上下選單：一般 iPhone 的網址列會吃掉高度，換人鍵 1／2／3 才不會被蓋住 */
+@media(max-width:700px) and (orientation:portrait){
+body:has(#v-teams[data-state=drill]:not([hidden])) :is(header.dock,nav[aria-label=常用工具]){display:none!important}
+main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:max(6px,env(safe-area-inset-top))!important}
+.drill:not(.typing) .drNav{bottom:env(safe-area-inset-bottom)}.drBanner{top:66px;pointer-events:none}
+}
+@media(max-width:700px) and (orientation:portrait) and (max-height:660px){
+#v-teams[data-state=drill] #guideShell{padding-top:0!important}#v-teams[data-state=drill] .drExit{margin-bottom:6px}.drill.typing{padding:8px 10px!important}.drill.typing .drMode button{min-height:36px}
+.drill.typing .drNow{grid-template-columns:36px minmax(0,1fr)!important;gap:10px;margin:6px 0!important;align-items:center}#v-teams .drill.typing .drFace{width:36px!important;height:36px!important}.drill.typing .drNow h4{font-size:19px;margin:0}
+.drill.typing .drCue{padding:8px 10px!important;gap:6px}.drill.typing .cueNow{min-height:78px}.drill.typing .cueSwap{padding:5px 10px!important}.drill.typing .cueSwap kbd{min-width:34px!important;min-height:34px!important;font-size:17px!important}
+.drill.typing .drPad{gap:5px!important;margin:6px 0!important}.drill.typing .drPad button{min-height:52px!important;padding:3px 0!important}
+}
+@media(max-width:700px) and (orientation:portrait) and (max-height:570px){.drill.typing .drPad button{min-height:46px!important}.drill.typing .drPad kbd{font-size:14px!important;padding:2px 6px}.drill.typing .drNow small{display:none}}
+@media(orientation:landscape) and (max-height:600px) and (max-width:1000px){.drill.typing :is(.drWeak,.drHist,.drOnly,.drTake,.drBar){order:6}.drill.typing .drPad{grid-row:1/span 5}.drill.typing{grid-template-rows:auto auto auto auto 1fr}}
+@media(min-width:600px) and (max-width:940px) and (orientation:portrait){.drill.typing .drTake{order:4}}

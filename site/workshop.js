@@ -459,7 +459,6 @@ document.addEventListener('click',e=>{
 addEventListener('hashchange',enter)
 window.WuLab={offRank,OFF_LOSS,openBuild:x=>{n=x;picked=true;go('build')},hasAxis,axRows,bestFor,mateOrder,effBy,effOf,effFree,clampNum:clamp,panelOf,panelText,panelGoal,soloOf,refOf:x=>refOf(signOf(x)),flush,dpsOf,dpsText,wan,leadOf,base,has,chain,hasSign,grow,synergy,roster,teamRows,baseName,hasVideo,squad,head,D,O,
  get p(){if(who!==accts.cur)data();return p},save,go:k=>go(k)}
-if(typeof filterAxes==='function'&&document.getElementById('teamList')?.children.length)filterAxes()
 enter()
 })()
 

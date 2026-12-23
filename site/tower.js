@@ -216,16 +216,25 @@ function rows(own,rest){
 function autoFill(t,axis,rest){
  const own=mine=!t.all,live=envLive(t.mode),bs=t.mode==='matrix'?bosses(t):null,list=rows(own,rest).filter(m=>!axis||matching(m)),pick={},todo=allSlots(t).filter(s=>!t.slots[s.id])
  for(const pool of new Set(todo.map(s=>s.pool))){
-  let beam=[{u:used(t,'',pool),v:0,pick:{}}],idle=0;const twin={};if(t.mode==='tower')for(const s of allSlots(t))(twin[s.env]||=[]).push(s.id)
+  // 用陣列記每位角色用掉多少，狀態是否重複靠加總出來的編號比，手機上比逐一組字串快很多
+  const ix=new Map,at=b=>{let i=ix.get(b);if(i===undefined)ix.set(b,i=ix.size);return i},u0=used(t,'',pool);for(const k in u0)at(k)
+  const L3=list.map(m=>({m,k:m.join(),b:m.map(x=>at(base(x))),cap:m.map(x=>capOf(t,x))})),N=ix.size,R=[];let sd=12345;for(let i=0;i<N;i++){sd=sd*48271%2147483647;const a=sd;sd=sd*48271%2147483647;R.push(a*16384+sd%16384)}
+  const s0=new Uint8Array(N);let h0=0;for(const k in u0){s0[at(k)]=u0[k];h0+=u0[k]*R[at(k)]}
+  let beam=[{u:s0,h:h0,v:0,pick:{}}],idle=0;const twin={},fits=new Map;if(t.mode==='tower')for(const s of allSlots(t))(twin[s.env]||=[]).push(s.id)
   for(const s of todo.filter(x=>x.pool===pool).sort((a,b)=>b.w-a.w)){
-   const cand=list.filter(m=>!clash(m,s,live)).map(m=>({m,b:m.map(base),k:m.join(),lim:m.map(x=>capOf(t,x)-s.cost),v:(20+fit(m,s,live,bs))*s.w})).sort((a,b)=>b.v-a.v),next=[],tw=(twin[s.env]||[]).filter(k=>k!==s.id)
-   for(const st of beam){next.push({st,c:null,v:st.v});const same=tw.map(k=>(st.pick[k]||t.slots[k])?.join()).filter(Boolean),u=st.u;let left=48;for(const c of cand){const tie=same.includes(c.k);if(left<=0&&!tie)continue;let ok=true;for(let i=0;i<c.b.length;i++)if((u[c.b[i]]||0)>c.lim[i]){ok=false;break}if(ok){left--;next.push({st,c,v:st.v+c.v+(tie?2*s.w:0)})}}}  // 每個狀態只留最好的 48 隊，手機上快一倍
-   next.sort((a,b)=>b.v-a.v)
+   const fk=t.mode==='tower'?s.env+'/'+foeOf(s,live).join():s.id;let fl=fits.get(fk);if(!fl)fits.set(fk,fl=L3.filter(c=>!clash(c.m,s,live)).map(c=>({c,f:20+fit(c.m,s,live,bs)})))
+   const cand=fl.map(({c,f})=>({m:c.m,b:c.b,k:c.k,lim:c.cap.map(x=>x-s.cost),h:s.cost*c.b.reduce((n,i)=>n+R[i],0),v:f*s.w})).sort((a,b)=>b.v-a.v),tw=(twin[s.env]||[]).filter(k=>k!==s.id),H=[]
+   const ok=(u,c)=>{for(let i=0;i<c.b.length;i++)if(u[c.b[i]]>c.lim[i])return false;return true},before=(a,b)=>a.v>b.v||a.v===b.v&&(a.si<b.si||a.si===b.si&&a.q<b.q)
+   const push=x=>{let i=H.length;H.push(x);while(i){const p=i-1>>1;if(!before(x,H[p]))break;H[i]=H[p];i=p}H[i]=x},pop=()=>{const r=H[0],x=H.pop(),n=H.length;if(n){let i=0;for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&before(H[k+1],H[k]))k++;if(!before(H[k],x))break;H[i]=H[k];i=k}H[i]=x}return r}
+   // 每個狀態只看最好的 48 隊，而且用到才往下找；整格不必先排完上萬種組合
+   const step=w=>{while(w.left>0&&w.q<cand.length){const q=w.q++,c=cand[q];if(!ok(w.st.u,c))continue;w.left--;if(w.same&&w.same.includes(c.k))continue;push({w,st:w.st,c,v:w.st.v+c.v,si:w.si,q});return}}
+   beam.forEach((st,si)=>{const l=tw.map(k=>(st.pick[k]||t.slots[k])?.join()).filter(Boolean),w={st,si,q:0,left:48,same:l.length?l:null};push({st,c:null,v:st.v,si,q:-1});if(w.same)cand.forEach((c,q)=>{if(w.same.includes(c.k)&&ok(st.u,c))push({st,c,v:st.v+c.v+2*s.w,si,q})});step(w)})
    const seen=new Set();beam=[]
-   for(const x of next){
-    const u=x.c?{...x.st.u}:x.st.u;if(x.c)for(const y of x.c.b)u[y]=(u[y]||0)+s.cost
-    const key=Object.keys(u).sort().map(k=>k+u[k]).join();if(seen.has(key))continue;seen.add(key)
-    beam.push({u,v:x.v,pick:x.c?{...x.st.pick,[s.id]:x.c.m}:x.st.pick});if(beam.length>=(s.grow?90:240))break
+   while(H.length){
+    const x=pop();if(x.w)step(x.w)
+    const h=x.st.h+(x.c?x.c.h:0);if(seen.has(h))continue;seen.add(h)
+    let u=x.st.u;if(x.c){u=u.slice();for(const i of x.c.b)u[i]+=s.cost}
+    beam.push({u,h,v:x.v,pick:x.c?{...x.st.pick,[s.id]:x.c.m}:x.st.pick});if(beam.length>=(s.grow?90:240))break
    }
    if(s.grow&&!beam[0].pick[s.id]&&++idle>1)break // 沒有隊伍能再加了
   }
@@ -500,5 +509,5 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-next="tower"]'
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(location.hash==='#tower'||location.hash==='#home'||!location.hash)draw()})
 setInterval(()=>{if(!document.hidden&&!dlg.open&&!$('v-home').hidden)home()},60000)
 draw()
-if(location.hash==='#teams'&&!$('pickBody').hidden)window.wuDrillPicks()
+if(location.hash==='#teams'&&!$('pickBody').hidden){$('drillPicks').innerHTML='<h3>正在幫你挑隊伍…</h3><div class="dpWait" aria-hidden="true"></div>';setTimeout(()=>{if(!$('pickBody').hidden)window.wuDrillPicks()},60)} // 先讓畫面出來再算，慢的手機才不會整頁卡住
 })()
