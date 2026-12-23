@@ -519,3 +519,4 @@ main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:max(6px,env(safe-
 @media(max-width:340px){.drill .drNow h4{--rail:0px;white-space:nowrap}}
 @media(max-width:480px){.drill .drNow h4.long{font-size:17px!important;letter-spacing:-.02em;white-space:nowrap}}
 .dgRisk{margin:12px 0;padding:12px 14px;border:1.5px solid #d9a24a;border-radius:12px;background:#2a2012;font-size:15.5px;line-height:1.65}.dgRisk>b:first-child{display:block;color:#ffcf8a;font-size:16.5px}.ways3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important}
+@media(min-width:361px) and (max-width:430px){.drill .drNow h4.long{font-size:15.5px!important;letter-spacing:0!important}}

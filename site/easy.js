@@ -262,7 +262,7 @@ function gen(m){
  let sub='';if(old){const l=old.loop||old.first,i=l.reduce((b,r,j)=>r[0]===lead&&(b<0||String(r[3]).length>String(l[b][3]).length)?j:b,-1),p=l[(i-1+l.length)%l.length];if(i>=0&&p[0]!==lead)sub=p[0]}
  rest.sort((a,b)=>sub?(a===sub)-(b===sub):(role(b,'輔助')&&!role(b,'混合'))-(role(a,'輔助')&&!role(a,'混合')))
  const seq=[...rest,lead],ks=seq.map(x=>comboOf(x,x===lead,m))
- if(m.length===3&&ks.every(Boolean)){const l=rows(seq.map((x,i)=>[x,ks[i]]),[[seq[0]]]);g={members:(old?.members||[lead,...rest]).slice(),title:'輪切軸',video:'',ref:window.WuOfficial[lead]?.url||'https://wuwaguide.kurogames.com/zh-Hant/',by:'官方攻略站玩家',first:l,loop:l,tip:'每個人把自己的連招打完，協奏滿了再換下一位。協奏還沒滿就多點幾下普攻，不用趕。這套由官方攻略站上玩家投稿的單人連招接成，沒有影片實測。',chapters:[],easy:'gen'}}
+ if(m.length===3&&ks.every(Boolean)){const l=rows(seq.map((x,i)=>[x,ks[i]]),[[seq[0]]]);g={members:(old?.members||[lead,...rest]).slice(),title:'輪切軸',video:'',ref:window.WuOfficial[lead]?.url||'https://wuwaguide.kurogames.com/zh-Hant/',by:'自動接成',first:l,loop:l,tip:'每個人把自己的連招打完，協奏滿了再換下一位。協奏還沒滿就多點幾下普攻，不用趕。這套由官方攻略站上玩家投稿的單人連招接成，沒有影片實測。',chapters:[],easy:'gen'}}
  gens.set(k,g);return g
 }
 // ---- 類型與難度 ----
@@ -286,7 +286,8 @@ function list(m){
  const books=bookAt(k),v=vids.get(k)||[],all=[...v,...books]
  if(!all.some(g=>!g.custom))all.push(...swapHeal(m))
  if(!all.some(g=>!g.custom&&about(g).type==='輪切')){const g=gen(m);if(g)all.push(g)}
- all.sort((a,b)=>about(a).rank-about(b).rank||about(a).star-about(b).star||/wiki|forum/.test(a.easy)-/wiki|forum/.test(b.easy)||(byOf(b)==='貓眼石攻略組')-(byOf(a)==='貓眼石攻略組'))  // 一樣難的話，有影片的排前面，再來貓眼石優先
+ const real=g=>!g.custom&&!/^(gen|self|swap)$/.test(g.easy||''),late=all.some(real)?g=>+(g.easy==='gen'):()=>0  // 有真人教學的隊伍，自動接成的排最後，預設顯示真人裡最簡單的（使用者 2026-12-23 同意）
+ all.sort((a,b)=>late(a)-late(b)||about(a).rank-about(b).rank||about(a).star-about(b).star||/wiki|forum/.test(a.easy)-/wiki|forum/.test(b.easy)||(byOf(b)==='貓眼石攻略組')-(byOf(a)==='貓眼石攻略組'))  // 一樣難的話，有影片的排前面，再來貓眼石優先
  if(window.WuLab)lists.set(k,all);return all
 }
 const id=g=>g.custom?'custom':g.easy?g.easy+(g.video||(g.easy==='forum'?g.ref.split('=').pop():'')):g.cf?'cf'+g.cf.id:'book'+(g.video||g.ref||'')
@@ -301,7 +302,7 @@ const KEYS=[['左鍵','普攻'],['按住左鍵','重擊'],['E','技能'],['R','�
 window.wuBasics=()=>'<details class="fold basics"'+(Object.keys(window.WuLab?.p?.log||{}).length||innerWidth<700?'':' open')+'><summary>第一次練？先看這三件事</summary><ol class="bsList"><li><b>按哪個鍵</b><ul class="bsKeys">'+KEYS.map(([k,n])=>'<li><kbd>'+k+'</kbd>'+n+'</li>').join('')+'</ul><p>這是電腦的預設按鍵。用手機玩，就點畫面右下角同名的按鈕。</p></li><li><b>什麼時候換人</b><svg class="bsRing" viewBox="0 0 260 64" role="img" aria-label="血條左邊的圓圈集滿，就換下一位"><circle cx="34" cy="32" r="22"/><circle class="go" cx="34" cy="32" r="22" pathLength="100" transform="rotate(-90 34 32)"/><path d="M34 21l9 11-9 11-9-11z"/><rect x="66" y="27" width="184" height="10" rx="5"/><text x="66" y="56">血條</text></svg><p>血條左邊的圓圈叫<b>協奏</b>，打中敵人就會變滿。滿了再換人，下一位會自動放一招進場，還會拿到加成。</p></li><li><b>照什麼順序</b><div class="bsFlow"><span>開場<small>打一次</small></span><i>→</i><span class="lp">之後一直重複<small>打到敵人倒下</small></span></div><p>每一段都由左到右照著按。按錯了沒關係，從下一個人接著打就好。</p></li></ol><p class="bsGame"><b>角色還不熟？</b>先到遊戲裡的「強者之路 → 角色教學」，那裡會一招一招教。4.0 起部分新角色還有「編隊教學」，會自動示範整隊怎麼打。熟悉動作後，再回來背順序。</p></details>'
 // 選打法的卡片
 window.wuWays=g=>{const l=list(g.members);if(!l.length)return ''
- return (window.wuTeamHint?.(g.members)||'')+'<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small><span>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次都等圓圈集滿再換人')+'</span><span>'+esc(byOf(x))+'</span>'+(x.swap?'<span>補師換成'+x.swap[1]+'</span>':x.video||x.cf?'<span>有影片</span>':x.easy==='wiki'||x.easy==='forum'?'<span>文字攻略</span>':x.easy==='self'?'<span>還沒實測</span>':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
+ return (window.wuTeamHint?.(g.members)||'')+'<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small><span>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次都等圓圈集滿再換人')+'</span><span>'+esc(byOf(x))+'</span>'+(x.swap?'<span>補師換成'+x.swap[1]+'</span>':x.video||x.cf?'<span>有影片</span>':x.easy==='wiki'||x.easy==='forum'?'<span>文字攻略</span>':x.easy==='self'||x.easy==='gen'?'<span>還沒實測</span>':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>x.easy==='gen')?'<b>自動接成</b>是把三個人的單人連招接在一起，還沒有人實測，剛開始練可以參考。':'')+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-axpick]');if(!b||!currentGuide)return;const g=list(currentGuide.members)[+b.dataset.axpick];if(!g)return;choose(g);axisBase=true;drawGuide(g);document.querySelector('.axPicks [data-axpick="'+b.dataset.axpick+'"]')?.focus({preventScroll:true})})
 })()
 // 官方攻略站推薦、又有影片軸的隊伍也列進清單（只有官方連招能接的不列，免得清單太長）
