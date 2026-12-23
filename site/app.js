@@ -6410,20 +6410,20 @@ function drillCue(g,loop,step,type){
  else if(type){
   const p=drill.pos,a=atoms[p];
   if(!a)now='<span class="cueIdle">這段完成，按 → 繼續</span>';
-  else if(a.swap)now='<kbd>'+esc(drillCapOf(a))+'</kbd><span>'+esc(a.src)+'</span>';
+  else if(a.swap)now='<kbd>'+esc(drillCapOf(a))+'</kbd><span>'+drillIcon('S')+esc(a.src)+'</span>';
   else{
    let s=p,e=p;while(s>0&&atoms[s-1].k===a.k&&!atoms[s-1].swap)s--;while(e+1<atoms.length&&atoms[e+1].k===a.k&&!atoms[e+1].swap)e++;
    const n=e-s+1;
-   now='<kbd>'+esc(drillCapOf(a))+(n>1?' '+(p-s+1)+' / '+n:'')+'</kbd><span>'+forteZ(esc(drillLabel(a)))+(isForteZ(a)?'　量條滿再按':'')+(a.opt?'（可跳過）':'')+'</span>'+
+   now='<kbd>'+esc(drillCapOf(a))+(n>1?' '+(p-s+1)+' / '+n:'')+'</kbd><span>'+drillIcon(a.k)+forteZ(esc(drillLabel(a)))+(isForteZ(a)?'　量條滿再按':'')+(a.opt?'（可跳過）':'')+'</span>'+
    (n>1?'<span class="cuePips" aria-hidden="true">'+Array.from({length:Math.min(n,12)},(_,i)=>'<i class="'+(s+i<p?'done':s+i===p?'now':'')+'"></i>').join('')+'</span>':'');
   }
  }else{
   const runs=[];for(const a of atoms)if(!a.swap){const l=runs[runs.length-1];const lb=drillLabel(a);if(l&&l.k===a.k&&l.lb===lb&&l.a.opt===a.opt)l.n++;else runs.push({k:a.k,n:1,a,lb})}
-  now=runs.length?runs.map(r=>'<kbd'+(isForteZ(r.a)?' class="forteZ"':'')+'>'+esc(drillCapOf(r.a))+(r.n>1?' ×'+r.n:'')+'<small>'+esc(r.lb)+(isForteZ(r.a)?'<br>量條滿再按':'')+(r.a.opt?'（可跳過）':'')+'</small></kbd>').join(''):'<span class="cueIdle">這段不用按鍵</span>';
+  now=runs.length?runs.map((r,i)=>'<kbd'+(isForteZ(r.a)?' class="forteZ"':'')+' style="--i:'+i+'">'+esc(drillCapOf(r.a))+(r.n>1?' ×'+r.n:'')+'<small>'+esc(r.lb)+(isForteZ(r.a)?'<br>量條滿再按':'')+(r.a.opt?'（可跳過）':'')+'</small></kbd>').join(''):'<span class="cueIdle">這段不用按鍵</span>';
  }
  let sw;
  if(nx.row[0]===row[0])sw='<div class="cueSwap same"><span>接著</span><b>'+esc(row[0])+'</b> 同一位繼續</div>';
- else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+(!loop&&step===0?' first':'')+'"><span>'+(row[4]?'圓圈集滿再按':'做完馬上按')+'</span><kbd>'+drillSlotCap(slot)+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>圓圈在血條左邊，打中敵人就會變滿</em>':'<em>直接換人，不用等</em>')+'</div>'}
+ else{const slot=g.members.indexOf(nx.row[0])+1;sw='<div class="cueSwap '+(row[4]?'intro':'')+(!loop&&step===0?' first':'')+(type&&atoms[drill.pos]?.swap?' go':'')+'">'+(row[4]?'<svg class="swRing" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 4.5-4 4.5-4-4.5z"/></svg>':'')+'<span>'+(row[4]?'圓圈集滿再按':'做完馬上按')+'</span><kbd>'+drillSlotCap(slot)+'</kbd><b>'+esc(nx.row[0])+'</b>'+(row[4]?'<em>圓圈在血條左邊，打中敵人就會變滿</em>':'<em>直接換人，不用等</em>')+'</div>'}
  const fx=type&&drillFxOn(),bad=fx&&!fx.ok&&!fx.soft;
  const lbl=bad?'<span class="cueLbl bad" data-def="現在按">✗ 按錯</span>':fx&&fx.ok?'<span class="cueLbl ok" data-def="現在按">✓ 對了</span>':type?'<span class="cueLbl" data-def="現在按">現在按</span>':'<span class="cueLbl">從左到右照著按</span>';
  const you=bad?'<span class="cueYou">你按了 <kbd>'+esc(drillKeyName(fx.k))+'</kbd></span>':'';
@@ -6431,15 +6431,27 @@ function drillCue(g,loop,step,type){
 }
 let drillMore=false;
 $('guideBody').addEventListener('toggle',e=>{if(e.target.classList?.contains('drMore'))drillMore=e.target.open},true);
+// 動作圖示：和按鍵一起出現，看圖就知道是哪一種動作
+const DRILL_ICON={A:'<path d="M4 20 17 7M14 4l6 6M7 14l3 3"/>',Z:'<circle cx="12" cy="12" r="3.5" fill="currentColor"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="38 16"/>',E:'<path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/>',R:'<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.4 3.4M15.6 15.6 19 19M19 5l-3.4 3.4M8.4 15.6 5 19"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/>',Q:'<path d="M5 9v6M9 5v14M13 8v8M17 3v18M21 10v4"/>',閃:'<path d="M4 7l5 5-5 5M10 7l5 5-5 5M16 7l5 5-5 5"/>',跳:'<path d="M12 17V4M6 10l6-6 6 6M5 21h14"/>',F:'<path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="6.5"/>',S:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>'};
+const drillIcon=k=>{const p=DRILL_ICON[k]||DRILL_ICON[k[0]];return p?'<svg class="actI" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>':''};
+// 角色舞台：頭像外圈是這一段的進度，右邊是隊伍欄（和遊戲一樣 1／2／3），整塊用角色的屬性色
+let drillSeen='';
+function drillStage(g,loop,step,n,nx,type){
+ const at=type?drillStep(g,loop,step):[],pos=Math.min(drill.pos,at.length),to=type&&at.length?Math.round((at.at(-1).swap?Math.min(1,pos/Math.max(1,at.length-1)):pos/at.length)*100):100,from=drill.ringAt?.k===(loop?'l':'f')+step?drill.ringAt.v:0,go=type&&!!at[pos]?.swap,id=drill.mode+loop+step+'/'+drill.laps,fresh=id!==drillSeen;
+ drillSeen=id;drill.ringAt={k:(loop?'l':'f')+step,v:to};const fx=type&&drillFxOn();
+ return {cls:(fresh?' enter':'')+(fx&&fx.ok&&fx.k==='R'?' boom':'')+(go?' ready':''),
+  face:'<span class="drHero"><svg class="drRing" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20"/><circle class="go" cx="22" cy="22" r="20" pathLength="100" style="--f:'+(100-from)+';--t:'+(100-to)+'"/></svg><img class="drFace" alt="" src="'+iconOf(n)+'"></span>',
+  rail:'<div class="drRail" aria-hidden="true">'+g.members.map((m,i)=>'<span class="'+(m===n?'me':m===nx.row[0]?'nx'+(go?' go':''):'')+'" style="--el:'+elVar(CH[m]?.[2])+'"><img alt="" src="'+iconOf(m)+'"><b>'+esc(drillSlotCap(i+1))+'</b></span>').join('')+'</div>'+(type&&(drill.streak||0)>=5?'<div class="drCombo'+(fx&&fx.ok?' hit':'')+'" aria-hidden="true"><b>'+drill.streak+'</b>連對</div>':'')};
+}
 function drillPanel(g,loop,step){
  const rows=drillRows(g,loop),[n,act,swap,keys,v]=rows[step],nx=drillNextOf(g,loop,step);
  const first=g.first,cyc=g.loop||g.first,type=drill.mode==='type';
- const dot=(p,i)=>{const c=!p?(loop||i<step?'done':i===step?'now':''):(!loop?'':i<step?'done':i===step?'now':''),mk=type&&c==='done'?drill.marks[(p?'l':'f')+i]:'';return '<i class="'+c+(mk?' '+mk:'')+'" title="'+(p?'重複':'開場')+' '+(i+1)+(mk==='err'?'（有失誤）':mk==='ok'?'（全對）':'')+'"></i>'};
- const dots='<div class="drDots" aria-hidden="true"><span>開場</span>'+first.map((_,i)=>dot(0,i)).join('')+'<span>重複</span>'+cyc.map((_,i)=>dot(1,i)).join('')+'</div>';
+ const dot=(p,i)=>{const c=!p?(loop||i<step?'done':i===step?'now':''):(!loop?'':i<step?'done':i===step?'now':''),mk=type&&c==='done'?drill.marks[(p?'l':'f')+i]:'';return '<i class="'+c+(mk?' '+mk:'')+'" style="--el:'+elVar(CH[(p?cyc:first)[i][0]]?.[2])+'" title="'+(p?'重複':'開場')+' '+(i+1)+(mk==='err'?'（有失誤）':mk==='ok'?'（全對）':'')+'"><img alt="" src="'+iconOf((p?cyc:first)[i][0])+'"></i>'};
+ const dots=type&&innerWidth<=510?'':'<div class="drDots" aria-hidden="true"><span>開場</span>'+first.map((_,i)=>dot(0,i)).join('')+'<span>重複</span>'+cyc.map((_,i)=>dot(1,i)).join('')+'</div>';
  const seg0=(loop?'l':'f')+step,blind=type&&drillBlind,hideNow=blind&&drill.reveal!==seg0+':'+drill.pos;
  const caps=blind?'<kbd class="drQ">？</kbd>':keys.trim().split(/\s+/).map(t=>'<kbd style="color:'+fgKey(t)+'">'+esc(t)+'</kbd>').join('');
  const nextTxt=(nx.row[0]===n?'同一位繼續：':'')+nx.row[1].replace(/。$/,'');
- let body='';
+ let body='';const stage=drillStage(g,loop,step,n,nx,type);
  const bn=type&&drill.banner&&performance.now()-drill.banner.t<1800?drill.banner:null,banner=bn?'<div class="drBanner '+bn.kind+'" role="status">'+esc(bn.text)+(bn.sub?'<small>'+esc(bn.sub)+'</small>':'')+'</div>':'';
  if(type){
   const atoms=drillStep(g,loop,step);
@@ -6453,9 +6465,9 @@ function drillPanel(g,loop,step){
   '<p class="drMsg" aria-live="assertive">'+esc(drill.msg)+'</p>'+
   (matchMedia('(pointer:coarse)').matches?'<div class="drZone"><b>點亮起來的按鍵就好。進遊戲後，「長按」是按住普攻不放</b></div>':'<div class="drZone"><b>滑鼠左鍵點一下＝普攻　按住約 0.4 秒再放開＝重擊　右鍵＝閃避</b><small>手機直接點上面的按鍵。</small></div>');
  }
- return '<section class="drill'+(type?' typing':'')+'" id="drill" aria-label="練習模式">'+
+ return '<section class="drill'+(type?' typing':'')+'" style="--el:'+elVar(CH[n]?.[2])+'" id="drill" aria-label="練習模式">'+
  '<div class="drTop"><div class="seg drMode"><button type="button" data-drmode="view" aria-pressed="'+!type+'">看著學</button><button type="button" data-drmode="type" aria-pressed="'+type+'">動手練</button></div><span class="drLap">'+(loop?'重複第 '+(drill.laps+1)+' 圈':'開場')+'</span></div>'+'<div class="drBar"><b>第 '+(step+1)+' 步</b><span>共 '+rows.length+' 步</span>'+dots+'</div>'+(type&&drill.only?'<div class="drOnly" role="status"><span>只練這段</span><b>'+esc(drillSegName(g,drill.only))+'</b><small>已練 '+drill.onlyReps+' 次 · 連續全對 '+drill.onlyRun+' 次'+(drill.onlyRun>=3?' ✓ 可以回整套':'')+'</small><button type="button" class="plain" id="drOnlyEnd">回整套 ›</button></div>':'')+
- '<div class="drNow'+(!type&&act.split('→').every(x=>x.trim().length<=9)?' brief':'')+'" aria-live="polite">'+banner+'<img class="drFace" alt="" src="'+iconOf(n)+'"><div><small>現在是</small><h4>'+esc(n)+'</h4><p>'+(blind?'記憶模式：先回想這段怎麼打，按錯才會顯示該按的鍵。':esc(act))+'</p><em>'+esc(swap)+'</em><small class="drNote">按鍵 '+(blind?'？':esc(keys))+'</small></div></div>'+drillCue(g,loop,step,type)+
+ '<div class="drNow'+(!type&&act.split('→').every(x=>x.trim().length<=9)?' brief':'')+stage.cls+'" aria-live="polite">'+banner+stage.face+'<div class="drWho"><small>現在是</small><h4'+(n.length>4?' class="long"':'')+'>'+esc(n)+'</h4><p>'+(blind?'記憶模式：先回想這段怎麼打，按錯才會顯示該按的鍵。':esc(act))+'</p><em>'+esc(swap)+'</em><small class="drNote">按鍵 '+(blind?'？':esc(keys))+'</small></div>'+stage.rail+'</div>'+drillCue(g,loop,step,type)+
  body+(type&&drill.laps?'<button type="button" class="drTake" id="drTake"><b>打完一圈了，拿小抄進遊戲試試</b><span>還不熟就繼續按，會一直重複</span></button>':'')+
  '<div class="drNext"><span>接著</span><img alt="" src="'+iconOf(nx.row[0])+'"><b>'+esc(nx.row[0])+'</b><small>'+esc(nextTxt)+(nx.wrap?'　↻ '+(loop?'下一圈':'開始重複'):'')+'</small></div>'+
  '<div class="drNav"><button type="button" class="btn" id="drPrev" '+(!loop&&step===0?'disabled':'')+'>‹ 上一步</button><button type="button" class="btn primary" id="drGo">'+(nx.wrap?(loop?'再來一圈 ↻':'開始重複 ↻'):'下一步 ›')+'</button></div>'+
