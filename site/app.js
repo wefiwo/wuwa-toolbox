@@ -5703,7 +5703,7 @@ addEventListener('popstate',()=>{if(!drillHist||history.state?.drill||location.h
 let axes=store.get('axes',{}),axisText=innerWidth<700,axisBase=false,axisFilter='all',cursor=0;
 const stages=['開場','重複'];
 const filmTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='self'?'本站自排，還沒在遊戲裡實測':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'庫洛官方單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
+const axSrc=g=>g.custom?'自訂軸':g.easy==='video'?g.by+' · B 站教學整理的'+window.WuEasy.about(g).type+'軸':g.easy==='self'?'本站自排，還沒在遊戲裡實測':g.easy==='wiki'?'庫街區 WIKI 的隊伍攻略，玩家共同編輯，沒有影片實測':g.easy==='swap'?g.by+' 的軸，把'+g.swap[0]+'換成'+g.swap[1]+'，沒有影片實測':g.easy?'用官方攻略站上玩家投稿的單人連招接成，沒有影片實測':g.cf?'長風ei · 原片核對':laoerSubs.has(g)?(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰':'攻略簡化練習軸';
 const cfUrl=g=>'https://www.bilibili.com/video/'+g.cf.id+'/';
 function validAxes(a){
  return a&&typeof a==='object'&&!Array.isArray(a)&&Object.entries(a).every(([key,x])=>{
@@ -5806,7 +5806,7 @@ function axisPanel(g,loop,step){
  const phase=chosen.loop&&loop?chosen.loop:chosen.first;
  cursor=Math.max(0,Math.min(cursor,phase.length-1));
  const btn=(id,title,pr)=>'<button type="button" id="'+id+'" class="plain" '+(pr==null?'':'aria-pressed="'+pr+'"')+'>'+title+'</button>';
- const sub=g.easy&&!chosen.custom?'<div class="cfTag subTag"><span>'+esc(axSrc(g))+'</span>'+(g.video?guideLink(videoUrl(g),'▶ 看原片','cfMovie'):guideLink(g.ref,g.ref.includes('kurobbs')?'看文字原文':'看官方攻略','cfMovie'))+'</div>':laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
+ const sub=g.easy&&!chosen.custom?'<div class="cfTag subTag"><span>'+esc(axSrc(g))+'</span>'+(g.video?guideLink(videoUrl(g),'▶ 看原片','cfMovie'):guideLink(g.ref,g.ref.includes('kurobbs')?'看文字原文':'看攻略原文','cfMovie'))+'</div>':laoerSubs.has(g)&&!chosen.custom?'<div class="cfTag subTag"><span>'+(g.by||'打遊戲的老二')+' · B 站 AI 字幕整理，未核對實戰'+'</span>'+guideLink(videoUrl(g),'▶ 看原片','cfMovie')+'</div>':'';
  return sub+source+check+'<div class="axTools"><div>'+btn('axDiagram','看圖',!axisText)+btn('axText','看文字',axisText)+'</div><div>'+
  (has&&!g.custom?btn('axBase',chosen.custom?'看原教學':'看我的軸'):'')+'</div></div>'+
  (axisText?'<div class="axCaption">'+stages[p]+'軸 · '+guide+'</div>':diagram(chosen,p,step))+
@@ -5872,7 +5872,7 @@ function noGuide(){
  const picked=team.slots.filter(Boolean);
  if(picked.length<3)return '<div class="noMatch"><b>'+(picked.length?'再選 '+(3-picked.length)+' 位就好':'先在上面選一隊')+'</b><p>選好之後，這裡會列出每一步要按什麼、什麼時候換人，也可以直接跟著練。</p></div>';
  const near=rotationBook.map(g=>[g,g.members.filter(n=>picked.includes(n)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]),off=window.WuOfficial||{};
- return '<div class="noMatch"><b>這三位還沒有整理好的打法</b><p>下面是每位的官方基礎連招，照著打就可以。想要一步一步跟著練，可以改練隊員相近、有完整打法的隊伍。</p>'+
+ return '<div class="noMatch"><b>這三位還沒有整理好的打法</b><p>下面是每位在官方攻略站上的連招（玩家投稿），照著打就可以。想要一步一步跟著練，可以改練隊員相近、有完整打法的隊伍。</p>'+
  '<p class="nearT">有完整打法的隊伍</p><div class="nearList">'+near.map(g=>'<button type="button" class="tmCard" data-preview="'+rotationBook.indexOf(g)+'"><span class="tmFaces">'+g.members.map(n=>'<img src="'+iconOf(n)+'" alt="">').join('')+'</span><b>'+g.members.map(esc).join(' / ')+'</b></button>').join('')+'</div><p class="nearT">基礎連招</p>'+
  '<ul class="soloCombo">'+picked.map(n=>'<li><img src="'+iconOf(n)+'" alt=""><div><b>'+esc(n)+'</b><p>'+(off[n]?.combo?esc(off[n].combo):'官方攻略站還沒有這位的連招')+'</p></div></li>').join('')+'</ul>'+
  '<p class="nearT">會自己排軸的話</p><button type="button" class="btn" id="newAxis">自己排軸</button></div>';
@@ -6057,12 +6057,12 @@ function renderAdvice(){
  let html='';
  if(slotAim>=0&&picked.length)html='<p class="hint">正在選 '+(slotAim+1)+' 號位。點下面的角色放進去；點隊上另一位會對調位置。</p>';
  if(picked.length===3&&slotAim<0)html='<p class="hint">換一位：先點上面要換掉的人，再點新的角色。三位都要換，按「清空重選」。</p>';
- if(!picked.length)html='<p class="hint">從主力輸出開始挑，選了之後會列出官方推薦的隊友。</p>';
+ if(!picked.length)html='<p class="hint">從主力輸出開始挑，選了之後會列出攻略推薦的隊友。</p>';
  else if(picked.length<3||slotAim>=0){
   const lead=picked.find(n=>off[n]?.team?.length),mates=lead?[...new Set(off[lead].team.flat())].filter(free):[];
   const heads=mates.length?[]:Object.keys(off).filter(n=>free(n)&&picked.every(p=>off[n].team.flat().includes(p))).slice(0,10);
-  if(mates.length)html+='<p><b>官方推薦和「'+esc(lead)+'」搭配</b></p>'+chips(mates);
-  else if(heads.length)html+='<p><b>官方推薦把「'+esc(picked.join('、'))+'」配給這些角色</b></p>'+chips(heads);
+  if(mates.length)html+='<p><b>攻略推薦和「'+esc(lead)+'」搭配</b></p>'+chips(mates);
+  else if(heads.length)html+='<p><b>攻略推薦把「'+esc(picked.join('、'))+'」配給這些角色</b></p>'+chips(heads);
  }
  $('suggest').innerHTML=html;
 }

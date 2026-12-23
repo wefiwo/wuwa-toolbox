@@ -6,7 +6,7 @@ const TEIO=['南邊道友TEIO','BV1B6jb6xEVd'],guard='3A E 3A 重擊 閃 3A 重�
 const V=[
 ['愛彌斯/琳奈/莫寧','果木碳烤小免','BV1i6w4zoEjz',[['愛彌斯','3A E',1],['莫寧','連A 重擊 R 3A E 長按A Q'],['琳奈','E R 重擊 跳×3 A'],['愛彌斯','連A 處決 R 強E 連A 強E 重擊 R2 E 連A']],[['莫寧','R 連A E 長按A Q'],['琳奈','E R 重擊 跳×3 A'],['愛彌斯','連A 處決 R 強E 連A 強E 重擊 R2 E 連A']],'琳奈要等黃色回路滿了再開大。愛彌斯看到普攻大迴旋、技能亮起就接下一招，最後變回機甲再打一套普攻才換人。'],
 ['愛彌斯/達妮婭/千咲',...TEIO,0,[['千咲','E R 2A 強E 連A'],['達妮婭','A E Q R 4A E E R'],['愛彌斯','2A R 強E 處決 2A 強E 重擊 R2 E 4A E']],'千咲開電鋸後一直點普攻，點到協奏滿。作者的首輪有合軸，這裡改成首輪也照循環打，比較好記。'],
-['陸·赫斯/達妮婭/莫寧',...TEIO,0,[['莫寧','3A E 重擊 R Q'],['達妮婭',danya],['陸·赫斯','2A E 4A E 4A E A R Q']],'莫寧先打完炮擊再開大。陸·赫斯照官方連招打，飛刀丟出去就能接下一招。'],
+['陸·赫斯/達妮婭/莫寧',...TEIO,0,[['莫寧','3A E 重擊 R Q'],['達妮婭',danya],['陸·赫斯','2A E 4A E 4A E A R Q']],'莫寧先打完炮擊再開大。陸·赫斯照攻略站連招打，飛刀丟出去就能接下一招。'],
 ['奧古斯塔/尤諾/守岸人',...TEIO,[['守岸人',guard],['尤諾','R Q 連A E 閃 E 重擊'],['奧古斯塔','長按重擊 E 長按重擊 重擊 R 重擊 R2 處決 Q']],[['守岸人',guard2],['尤諾','R Q 連A E 閃 E 重擊'],['奧古斯塔','長按重擊 E 長按重擊 重擊 R 重擊 R2 處決 Q']],'守岸人離場前多點一下普攻，下一輪會更快滿。奧古斯塔按住重擊看到後撤再接技能。'],
 ['嘉貝莉娜/仇遠/守岸人',...TEIO,[['嘉貝莉娜','重擊',1],['守岸人',guard],['仇遠','長按E R 2A 長按A Q'],['嘉貝莉娜','重擊 連A E Q R A E 連A 重擊 處決 E']],[['守岸人',guard2],['仇遠','長按E R 2A 長按A Q'],['嘉貝莉娜','重擊 連A E Q R A E 連A 重擊 處決 E']],'嘉貝莉娜看到甩手動作就能接聲骸和大招。離場前先重擊一次，把下一輪的能量墊好。'],
 ['嘉貝莉娜/洛瑟菈/守岸人',...TEIO,[['嘉貝莉娜','重擊',1],['守岸人',guard],['洛瑟菈',lucilla],['嘉貝莉娜','重擊 連A E Q R A E 連A 重擊 處決 E']],[['守岸人',guard2],['洛瑟菈',lucilla],['嘉貝莉娜','重擊 連A E Q R A E 連A 重擊 處決 E']],'洛瑟菈按住技能，指針到完美位置再放開。'],
@@ -177,7 +177,7 @@ function gen(m){
  let sub='';if(old){const l=old.loop||old.first,i=l.reduce((b,r,j)=>r[0]===lead&&(b<0||String(r[3]).length>String(l[b][3]).length)?j:b,-1),p=l[(i-1+l.length)%l.length];if(i>=0&&p[0]!==lead)sub=p[0]}
  rest.sort((a,b)=>sub?(a===sub)-(b===sub):(role(b,'輔助')&&!role(b,'混合'))-(role(a,'輔助')&&!role(a,'混合')))
  const seq=[...rest,lead],ks=seq.map(x=>comboOf(x,x===lead,m))
- if(m.length===3&&ks.every(Boolean)){const l=rows(seq.map((x,i)=>[x,ks[i]]),[[seq[0]]]);g={members:(old?.members||[lead,...rest]).slice(),title:'輪切軸',video:'',ref:window.WuOfficial[lead]?.url||'https://wuwaguide.kurogames.com/zh-Hant/',by:'庫洛官方連招',first:l,loop:l,tip:'每個人把官方連招打完，協奏滿了再換下一位。協奏還沒滿就多點幾下普攻，不用趕。這套由官方單人連招接成，沒有影片實測。',chapters:[],easy:'gen'}}
+ if(m.length===3&&ks.every(Boolean)){const l=rows(seq.map((x,i)=>[x,ks[i]]),[[seq[0]]]);g={members:(old?.members||[lead,...rest]).slice(),title:'輪切軸',video:'',ref:window.WuOfficial[lead]?.url||'https://wuwaguide.kurogames.com/zh-Hant/',by:'官方攻略站玩家',first:l,loop:l,tip:'每個人把自己的連招打完，協奏滿了再換下一位。協奏還沒滿就多點幾下普攻，不用趕。這套由官方攻略站上玩家投稿的單人連招接成，沒有影片實測。',chapters:[],easy:'gen'}}
  gens.set(k,g);return g
 }
 // ---- 類型與難度 ----
@@ -192,7 +192,7 @@ function about(g){
  const s=Math.min(5,(n===0?1:n<=2?2:n<=4?3:n<=7?4:5)+((n===0?keys>36||l.length>4||odd>2:keys>45)?1:0))
  const o={n,keys,type,star:type==='輪椅'?Math.min(3,Math.max(2,s)):type==='進階'?Math.max(3,s):s,rank:{輪切:0,輪椅:1}[type]??2};info.set(g,o);return o
 }
-const byOf=g=>g.custom?'自己排的':g.cf?'長風ei':g.easy?g.by:laoerSubs.has(g)?(g.by||'打遊戲的老二'):/kurogames/.test(g.ref||'')?'庫洛官方攻略':/prydwen/.test(g.ref||'')?'Prydwen':/gamer\.com/.test(g.ref||'')?'巴哈姆特攻略':g.by||'打遊戲的老二'
+const byOf=g=>g.custom?'自己排的':g.cf?'長風ei':g.easy?g.by:laoerSubs.has(g)?(g.by||'打遊戲的老二'):/kurogames/.test(g.ref||'')?'官方攻略站玩家':/prydwen/.test(g.ref||'')?'Prydwen':/gamer\.com/.test(g.ref||'')?'巴哈姆特攻略':g.by||'打遊戲的老二'
 const lists=new Map
 function list(m){
  if(!m||m.filter(Boolean).length!==3)return []
@@ -212,7 +212,7 @@ const WORD=['','最簡單','簡單','普通','較難','很難']
 window.WuEasy={list,pick,choose,about,byOf,stars,id,WORD,refresh(){lists.clear()},vids,gen}
 // 第一次練之前要知道的三件事（練過一圈以後預設收起來）
 const KEYS=[['左鍵','普攻'],['按住左鍵','重擊'],['E','技能'],['R','大招'],['Q','聲骸'],['Shift','閃避'],['1 2 3','換人']]
-window.wuBasics=()=>'<details class="fold basics"'+(Object.keys(window.WuLab?.p?.log||{}).length||innerWidth<700?'':' open')+'><summary>第一次練？先看這三件事</summary><ol class="bsList"><li><b>按哪個鍵</b><ul class="bsKeys">'+KEYS.map(([k,n])=>'<li><kbd>'+k+'</kbd>'+n+'</li>').join('')+'</ul><p>這是電腦的預設按鍵。用手機玩，就點畫面右下角同名的按鈕。</p></li><li><b>什麼時候換人</b><svg class="bsRing" viewBox="0 0 260 64" role="img" aria-label="血條左邊的圓圈集滿，就換下一位"><circle cx="34" cy="32" r="22"/><circle class="go" cx="34" cy="32" r="22" pathLength="100" transform="rotate(-90 34 32)"/><path d="M34 21l9 11-9 11-9-11z"/><rect x="66" y="27" width="184" height="10" rx="5"/><text x="66" y="56">血條</text></svg><p>血條左邊的圓圈叫<b>協奏</b>，打中敵人就會變滿。滿了再換人，下一位會自動放一招進場，還會拿到加成。</p></li><li><b>照什麼順序</b><div class="bsFlow"><span>開場<small>打一次</small></span><i>→</i><span class="lp">之後一直重複<small>打到敵人倒下</small></span></div><p>每一段都由左到右照著按。按錯了沒關係，從下一個人接著打就好。</p></li></ol></details>'
+window.wuBasics=()=>'<details class="fold basics"'+(Object.keys(window.WuLab?.p?.log||{}).length||innerWidth<700?'':' open')+'><summary>第一次練？先看這三件事</summary><ol class="bsList"><li><b>按哪個鍵</b><ul class="bsKeys">'+KEYS.map(([k,n])=>'<li><kbd>'+k+'</kbd>'+n+'</li>').join('')+'</ul><p>這是電腦的預設按鍵。用手機玩，就點畫面右下角同名的按鈕。</p></li><li><b>什麼時候換人</b><svg class="bsRing" viewBox="0 0 260 64" role="img" aria-label="血條左邊的圓圈集滿，就換下一位"><circle cx="34" cy="32" r="22"/><circle class="go" cx="34" cy="32" r="22" pathLength="100" transform="rotate(-90 34 32)"/><path d="M34 21l9 11-9 11-9-11z"/><rect x="66" y="27" width="184" height="10" rx="5"/><text x="66" y="56">血條</text></svg><p>血條左邊的圓圈叫<b>協奏</b>，打中敵人就會變滿。滿了再換人，下一位會自動放一招進場，還會拿到加成。</p></li><li><b>照什麼順序</b><div class="bsFlow"><span>開場<small>打一次</small></span><i>→</i><span class="lp">之後一直重複<small>打到敵人倒下</small></span></div><p>每一段都由左到右照著按。按錯了沒關係，從下一個人接著打就好。</p></li></ol><p class="bsGame"><b>角色還不熟？</b>先到遊戲裡的「強者之路 → 角色教學」，那裡會一招一招教。4.0 起部分新角色還有「編隊教學」，會自動示範整隊怎麼打。熟悉動作後，再回來背順序。</p></details>'
 // 選打法的卡片
 window.wuWays=g=>{const l=list(g.members);if(!l.length)return ''
  return (window.wuTeamHint?.(g.members)||'')+'<h3 class="wayTitle">選一種打法</h3><div class="axPicks" role="group" aria-label="選一種打法">'+l.map((x,i)=>{const a=about(x),p=x===g;return '<button type="button" class="axPick" data-axpick="'+i+'" aria-pressed="'+p+'"><b>'+a.type+'軸</b>'+stars(a.star)+'<em>'+WORD[a.star]+'</em><small><span>'+(a.n?'一輪提早換人 '+a.n+' 次':'每次都等圓圈集滿再換人')+'</span><span>'+esc(byOf(x))+'</span>'+(x.swap?'<span>補師換成'+x.swap[1]+'</span>':x.video||x.cf?'<span>有影片</span>':x.easy==='wiki'?'<span>文字攻略</span>':x.easy==='self'?'<span>還沒實測</span>':'')+'</small></button>'}).join('')+'</div><p class="axWhy"><b>輪切</b>打完一個人再換，最好上手。<b>輪椅</b>有幾次提早換人，稍微快一點。<b>進階</b>換人更密，練熟後同一隊會打得更快。星越多越難。'+(l.some(x=>about(x).type==='進階')?'':'這一隊還沒找到可靠的進階教學，找到會補上。')+'</p>'}
