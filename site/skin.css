@@ -520,3 +520,8 @@ main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:max(6px,env(safe-
 @media(max-width:480px){.drill .drNow h4.long{font-size:17px!important;letter-spacing:-.02em;white-space:nowrap}}
 .dgRisk{margin:12px 0;padding:12px 14px;border:1.5px solid #d9a24a;border-radius:12px;background:#2a2012;font-size:15.5px;line-height:1.65}.dgRisk>b:first-child{display:block;color:#ffcf8a;font-size:16.5px}.ways3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))!important}
 @media(min-width:361px) and (max-width:430px){.drill .drNow h4.long{font-size:15.5px!important;letter-spacing:0!important}}
+/* 變奏換人：整個框發紫光，一眼就知道這次要等圓圈滿（2026-12-24 使用者要求） */
+.cueSwap.intro{box-shadow:0 0 0 1px #c9a6ff66,0 0 16px #b68cff55}
+.drCue:has(.cueSwap.go.intro){border-color:#c9a6ff!important;background:#241a36!important;box-shadow:0 0 0 3px #c9a6ff66,0 0 30px #b68cffb0;animation:introGlow .9s ease-in-out 3}
+@keyframes introGlow{50%{box-shadow:0 0 0 5px #c9a6ff99,0 0 46px #c9a6ffe0}}
+@media(prefers-reduced-motion:reduce){.drCue:has(.cueSwap.go.intro){animation:none}}

@@ -6762,10 +6762,10 @@ function drillGame(){
   dlg=document.createElement('dialog');dlg.id='drGameDlg';dlg.setAttribute('aria-labelledby','dgTitle');
   dlg.innerHTML='<div class="dgBox"><div class="dgHead"><h3 id="dgTitle">在遊戲裡練這套軸</h3><button type="button" class="btn close" data-dg="close" aria-label="關閉">×</button></div>'+
   ''+(matchMedia('(pointer:coarse)').matches?'<p class="dgPhone"><b>這個功能要用 Windows 電腦</b>請用電腦打開這個網頁，再按「進遊戲練」。手機上可以用「動手練」，或把「邊打邊看」放在遊戲旁邊。</p>':'')+'<p class="dgSub">提示浮在遊戲畫面上，會跟著你按的鍵自動換下一步。只提示，不會幫你按。</p><div class="dgRisk"><b>用之前先知道</b>這是玩家自製的程式，不是庫洛官方的。它要讀你按的鍵才能跟上進度；庫洛禁止第三方工具，雖然它不會代打、不改遊戲，仍<b>不能保證帳號不會被處分</b>。介意的話請用「動手練」或「邊打邊看」。</div>'+
-  '<p class="dgHelp">遊戲請設成無邊框視窗。可跳過的動作不會出現；做完特殊動作後，按 F 換下一步。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://github.com/wefiwo/wuwa-toolbox/raw/main/site/WuWaTrainer-v36.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
+  '<p class="dgHelp">遊戲請設成無邊框視窗。可跳過的動作不會出現；做完特殊動作後，按 F 換下一步。</p><ol class="dgSteps"><li><b>下載 Windows 可攜版</b><a class="btn primary" href="https://github.com/wefiwo/wuwa-toolbox/raw/main/site/WuWaTrainer-v37.zip" rel="noopener" target="_blank" download>⬇ 下載 WuWaTrainer</a></li>'+
   '<li><b>完整解壓縮</b>，打開資料夾裡的 <kbd>WuWaTrainer.exe</kbd><small>只需下載一次，之後從第 3 步開始。Windows 可能會警告，因為程式沒有付費簽章；不放心就不要執行。</small></li>'+
   '<li><b>回這裡按「複製軸」</b><span class="dgRow"><button type="button" class="btn primary" data-dg="copy">複製軸</button><button type="button" class="btn" data-dg="save">另存 TXT</button><button type="button" class="btn" data-dg="manual">手動複製</button></span></li>'+
-  '<li><b>到練軸器按「匯入網站軸」</b>，會自動加入常用，下次打開還在。<small>清單上的隊伍練軸器都有內建，可以直接點頭像選，不用匯入；想換成別種打法再匯入。</small></li><li><b>切回遊戲</b>開始練。寫「馬上按」的直接換人，寫「等圓圈滿」的先等血條左邊的圓圈滿。<b>按 F9 可以直接換隊</b>，不用切出遊戲。</li></ol>'+
+  '<li><b>到練軸器按「匯入網站軸」</b>，會自動加入常用，下次打開還在。<small>清單上的隊伍練軸器都有內建，進遊戲會自己認出你帶的隊伍，不用匯入；想換成別種打法再匯入。</small></li><li><b>切回遊戲</b>開始練。寫「馬上按」的直接換人，寫「等圓圈滿」的先等血條左邊的圓圈滿。<b>按 F9 可以直接換隊</b>，不用切出遊戲。</li></ol>'+
   '<p class="dgMsg" role="status" aria-live="polite"></p>'+
   '<div class="dgManual" hidden><small>全選下方內容並複製（Ctrl+A、Ctrl+C），回到練軸器按「匯入網站軸」。</small><textarea readonly rows="4" aria-label="練軸文字"></textarea></div></div>';
   document.body.appendChild(dlg);
