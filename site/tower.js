@@ -82,6 +82,8 @@ const MODAL=['心','愛彌斯','達妮婭','穗穗','洛瑟菈','贊妮','漂泊
 const burst=m=>m.includes('愛彌斯')&&m.includes('達妮婭'),abnIn=m=>burst(m)||m.some(abn),shifts=m=>m.filter(x=>SHIFT.includes(x)&&!(x==='達妮婭'&&burst(m)))
 // 心配漂泊者·導電時開電磁模態，沒有同奏
 const chorus=m=>{const c=lead(m);return tags(c).includes('同奏')&&!(c==='心'&&m.includes('漂泊者·導電')&&!m.some(x=>x==='鎖暝'||x==='今汐'))}
+// 響應同奏要有另一位帶同奏的隊友，只有一位時觸發不了
+const duet=m=>chorus(m)&&m.filter(x=>tags(x).includes('同奏')).length>1
 const LIKES=['普攻','重擊','共鳴技能','共鳴解放','聲骸技能','異常效應','同奏','諧度偏移']
 // own＝只算主力自己靠異常效應打傷害（矩陣增幅、專怪）；深塔環境只要隊上有人能附加就有效
 const abnLead=(c,m)=>abn(c)||['愛彌斯','贊妮'].includes(c)&&abnIn(m)
@@ -100,7 +102,7 @@ const token=m=>tokens(m)[0]
 const tokImg=(n,s=44)=>{const k=[...ENV.waste.token,...ENV.waste.purple].find(x=>x.n===n);return k?'<img class="twTokImg '+(/^那/.test(n)?'gold':'purple')+'" src="img/t/'+k.img+'.webp" width="'+s+'" height="'+s+'" alt="" loading="lazy">':''}
 // 矩陣專怪：主力不撞抗性、打法又對得上的首領
 const bosses=t=>ENV.matrix.boss.length&&envLive('matrix')?ENV.matrix.boss:(t.boss||[]).map((b,i)=>({name:'首領 '+(i+1),...b})).filter(b=>b.down||b.like)
-const bossV=(m,b)=>(b.down&&CH[lead(m)][2]===b.down&&!(b.free==='同奏'&&chorus(m))?-4:0)+(b.like&&traits(m,1).includes(b.like)?3:0)
+const bossV=(m,b)=>(b.down&&CH[lead(m)][2]===b.down&&!(b.free==='同奏'&&duet(m))?-4:0)+(b.like&&(b.free==='同奏'?duet(m):traits(m,1).includes(b.like))?3:0)
 const bossFit=(m,bs)=>{if(!bs.length)return 0;const v=bs.map(b=>bossV(m,b));return Math.max(...v)*.6+v.reduce((a,b)=>a+b,0)/v.length*.6}
 
 // 矩陣本期角色強化換算成隊伍傷害提升（估計）：主力約佔全隊傷害 75%、隊友各約 12%；全隊加成會和角色原有加成相加，實得約一半
@@ -340,28 +342,63 @@ const tokHtml=m=>tokens(m).map((k,i)=>'<div class="twTok'+(k.gold?' gold':' purp
 const tokList=(k,c)=>'<ul class="'+c+'">'+k.map(k=>'<li>'+tokImg(k.n,52)+'<div><b>'+k.n+'</b><span>'+k.eff+'</span><small>適合：'+k.fit+'</small></div></li>').join('')+'</ul>'
 const toksHtml=()=>'<div class="twToks"><h2>金色信物<small>本期 3 枚，每期更換</small></h2>'+tokList(ENV.waste.token,'gold')+'<h2>紫色信物<small>共 6 枚，不隨每期輪換</small></h2>'+tokList(ENV.waste.purple,'purple')+'<p class="hint">第 12 層不限使用次數，其他層金、紫信物每枚最多用 2 次（珍奇契約不限），用完就換每隊的備選。</p></div>'
 // 矩陣每隊：該選哪類增幅、適合打哪隻首領
-function mxHtml(m,bs){
+function mxHtml(m,bs,sup){
  const c=lead(m),k=traits(m,1),good=bs.map(b=>[b,bossV(m,b)]).filter(x=>x[1]>0).map(x=>x[0].name),bad=bs.filter(b=>bossV(m,b)<0).map(b=>b.name)
- return '<p class="twWhy">主力 '+esc(c)+'（'+CH[c][2]+grownText(c)+'）：<b>增幅選加強'+(k.length?k.join('、')+'，或':'')+'全傷害的</b></p>'+(buffText(m)?'<p class="twWhy">本期強化：<b>'+esc(buffText(m))+'</b></p>':'')+(good.length||bad.length?'<p class="twWhy">'+(good.length?'<b>專打 '+good.map(esc).join('、')+'</b>':'')+(bad.length?(good.length?'　':'')+'<i>⚠ 避開 '+bad.map(esc).join('、')+'（'+CH[c][2]+'抗性較高）</i>':'')+'</p>':'')
+ return '<p class="twWhy">主力 '+esc(c)+'（'+CH[c][2]+grownText(c)+'）'+(sup?'':envLive('matrix')?'：<b>增幅選'+ampOf(m)[0]+'</b>':'：<b>增幅選加強'+(k.length?k.join('、')+'，或':'')+'全傷害的</b>')+'</p>'+(buffText(m)?'<p class="twWhy">本期強化：<b>'+esc(buffText(m))+'</b></p>':'')+(good.length||bad.length?'<p class="twWhy">'+(good.length?'<b>專打 '+good.map(esc).join('、')+'</b>':'')+(bad.length?(good.length?'　':'')+'<i>⚠ 避開 '+bad.map(esc).join('、')+'（'+CH[c][2]+'抗性較高）</i>':'')+'</p>':'')
 }
 function bossHtml(t){
  const fixed=ENV.matrix.boss.length>0&&envLive('matrix'),bs=bosses(t),teams=[...new Map(slotsOf('matrix').map(s=>[s,t.slots[s.id]]).filter(x=>x[1]).map(([s,m])=>[guideKey(m),{s,m}])).values()]
  const sel=(i,k,list,v)=>'<select data-twboss="'+i+'" data-k="'+k+'" aria-label="首領 '+(i+1)+' '+(k==='down'?'抗性':'加強的打法')+'"><option value="">'+(k==='down'?'抗性較高：不清楚':'加強：不清楚')+'</option>'+list.map(x=>'<option'+(x===v?' selected':'')+' value="'+x+'">'+(k==='down'?x+'抗性較高':'加強'+x)+'</option>').join('')+'</select>'
  const rank=b=>teams.map(x=>({...x,v:bossV(x.m,b)})).filter(x=>x.v>=0).sort((a,c)=>c.v-a.v||L.base(c.m)+mxUp(c.m)-L.base(a.m)-mxUp(a.m)).slice(0,3)
  const row=(b,i)=>'<li><b>'+esc(b.name)+'</b>'+(fixed?'<span class="twFix">'+(b.down?'<span class="twEl down" style="--el:'+elVar(b.down)+'">'+b.down+'抗性較高</span>':'<span class="twEl">沒有特別抗性</span>')+(b.like?'<span class="twEl like">加強'+b.like+'</span>':'')+'</span>':'<span class="twSel">'+sel(i,'down',Object.keys(EL),b.down)+sel(i,'like',LIKES,b.like)+'</span>')+(fixed&&b.tip?'<small class="twTip">'+esc(b.tip)+'</small>':'')+(b.down||b.like?'<small>'+(teams.length?'派：'+(rank(b).map(x=>x.m.map(esc).join('・')).join('　｜　')||'目前組的隊伍都撞到抗性'):'組好隊伍後，這裡會列出最適合的三隊')+'</small>':'')+'</li>'
- return '<details class="twSum twBoss"'+(bs.length?' open':'')+'><summary>專怪：哪一隊打哪隻首領</summary><p class="hint">'+(fixed?'':(notYet('matrix')?'本期第一階段 12/29 04:00 開放，首領與增幅那時才看得到。':'本期首領資料還在整理。')+'在遊戲內看到首領後，把抗性較高的屬性和加強的打法選進來，自動組隊就會一起考慮。')+'</p>'+(fixed&&ENV.matrix.amp?'<p class="hint">本期四種增幅：'+ENV.matrix.amp.map(a=>'<b>'+a[0]+'</b>　'+a[1]).join('<br>')+'</p><p class="hint">第 5 隻是矩陣奇藏，沒有特別抗性，打它的分數 ×1.1。算力支援讓敵人多受 45% 傷害，每階段 2 次。</p><p class="hint"><b>本期強化的角色</b>　最終傷害 +25%：'+Object.keys(ENV.matrix.buff).filter(x=>!ENV.matrix.buff[x].team).join('、')+'<br>最終傷害 +20%，開大後全隊再加成 30 秒：'+Object.entries(ENV.matrix.buff).filter(([,b])=>b.team).map(([x,b])=>x+'（'+(b.el||b.kind)+' +'+b.team+'%）').join('、')+'<br>蕾貝卡本期可上場 2 次。自動組隊都會算進去。</p>':'')+'<ul>'+(fixed?bs:Array.from({length:4},(_,i)=>({name:'首領 '+(i+1),...(t.boss[i]||{down:'',like:''})}))).map(row).join('')+'</ul></details>'
+ return '<details class="twSum twBoss"'+(bs.length?' open':'')+'><summary>專怪：哪一隊打哪隻首領</summary><p class="hint">'+(fixed?'':(notYet('matrix')?'本期第一階段 12/29 04:00 開放，首領與增幅那時才看得到。':'本期首領資料還在整理。')+'在遊戲內看到首領後，把抗性較高的屬性和加強的打法選進來，自動組隊就會一起考慮。')+'</p>'+(fixed&&ENV.matrix.amp?'<p class="hint">本期四種增幅：'+ENV.matrix.amp.map(a=>'<b>'+a[0]+'</b>　'+a[1]).join('<br>')+'</p><p class="hint">第 5 隻是矩陣奇藏，沒有特別抗性，打它的分數 ×1.1。</p><p class="hint"><b>本期強化的角色</b>　最終傷害 +25%：'+Object.keys(ENV.matrix.buff).filter(x=>!ENV.matrix.buff[x].team).join('、')+'<br>最終傷害 +20%，開大後全隊再加成 30 秒：'+Object.entries(ENV.matrix.buff).filter(([,b])=>b.team).map(([x,b])=>x+'（'+(b.el||b.kind)+' +'+b.team+'%）').join('、')+'<br>蕾貝卡本期可上場 2 次。自動組隊都會算進去。</p>':'')+'<ul>'+(fixed?bs:Array.from({length:4},(_,i)=>({name:'首領 '+(i+1),...(t.boss[i]||{down:'',like:''})}))).map(row).join('')+'</ul></details>'
 }
-// 算力支援：每階段 2 次，各燒掉 3 位還沒上場的五星
+// 算力支援（奇點擴張，每階段 2 次）：選了它就不能再選四種增幅，並用掉 3 位還沒上場的限定五星；常駐五星與漂泊者不能選
+const SUP={up:1.45,times:2,need:3},STAY=['凌陽','安可','卡卡羅','鑒心','維里奈']
+const limited=x=>obj(L.D.heroes[x]).rar==='5★'&&!STAY.includes(x)&&base(x)!=='漂泊者'
+// 這隊原本吃得到的最好增幅（估計，主力約佔 75%）：+45% 要扣掉這個才是真的多出來的
+function ampOf(m){
+ const c=lead(m),k=kinds(c),hit=(v,part=1)=>1+.75*part*v,sh=shifts(m),o=[['通用強化',1.2*(k.includes('共鳴技能')?hit(.2,.7):1)]]
+ if(abnIn(m))o.push(['異常效應強化',1.25*(burst(m)?hit(.8,.6):1)])
+ if(k.includes('聲骸技能'))o.push(['基礎傷害強化',hit(.65,.7)])
+ if(duet(m)||['景燃','奧古斯塔'].includes(c))o.push(['基礎傷害強化',1.25])  // 同奏、護盾
+ if(sh.length)o.push(['諧度破壞強化',1.25*(m.some(x=>tags(x).includes('震諧響應'))?1.3:m.includes('安娜')?1.2:1)])
+ const fit=x=>x[1]*(x[0]==='通用強化'?.93:1);return [o.sort((a,b)=>fit(b)-fit(a))[0][0],Math.max(...o.map(x=>x[1]))]  // 差不多時選專門的，和攻略建議一致
+}
+const worth=(x)=>Math.min(tier(x,'輸出'),tier(x,'輔助'),tier(x))
+const teamD=m=>Math.exp((L.base(m)+m.reduce((v,x)=>v+grown(x,x===lead(m)?1:0,m),0)+mxUp(m))/6)
+// 給一組奇點擴張的隊伍，算出算力支援該給誰、換掉誰；增幅本來就很合的隊幾乎沒賺，不建議用
+function supPlan(t){
+ mine=!t.all
+ const xs=slotsOf('matrix').filter(s=>s.pool==='X'&&t.slots[s.id]&&t.slots[s.id].length===3).map(s=>({id:s.id,t:s.t,m:t.slots[s.id]})),u=used({...t,mode:'matrix'},'','X')
+ const free=L.roster.filter(x=>(t.all||L.has(x))&&!u[base(x)]&&limited(x)).sort((a,b)=>worth(b)-worth(a))
+ let sum=0;for(const x of xs){x.d=teamD(x.m);x.a=ampOf(x.m);x.g=x.d*(SUP.up/x.a[1]-1);sum+=x.d}
+ const use=xs.filter(x=>SUP.up/x.a[1]>1.03).sort((a,b)=>b.g-a.g).slice(0,Math.min(SUP.times,Math.floor(free.length/SUP.need))).map((x,i)=>({...x,burn:free.slice(i*SUP.need,(i+1)*SUP.need)}))
+ return {xs,free,use,total:sum+use.reduce((a,x)=>a+x.g,0)}
+}
+// 自動組隊之後：少排一兩支最弱的隊、改拿去換算力支援，總傷害比較高才換。只動這次自動排的隊
+function supTrim(t,ids){
+ let best=supPlan(t),slots=t.slots,out=[]
+ for(let n=1,cur=t.slots,gone=[];n<=2;n++){
+  const list=supPlan({...t,slots:cur}).xs.filter(x=>ids.has(x.id)&&x.m.some(limited)).map(x=>{const q={...cur};delete q[x.id];return {q,m:x.m,p:supPlan({...t,slots:q})}}).sort((a,b)=>b.p.total-a.p.total)[0]
+  if(!list)break
+  cur=list.q;gone=[...gone,list.m];if(list.p.total>best.total*1.002){best=list.p;slots=cur;out=gone}
+ }
+ return {slots,out}
+}
+let supMemo={}
+const supNow=t=>supMemo.t===t?supMemo.p:(supMemo={t,p:supPlan(t)}).p
 function supHtml(t){
- if(!t.slots.X1)return ''
- const u=used(t,'','X'),free=L.roster.filter(x=>(t.all||L.has(x))&&!u[base(x)]&&obj(L.D.heroes[x]).rar==='5★')
- return '<p class="twSup"><b>算力支援</b>每階段 2 次，各選 3 位沒上場過的指定五星，讓敵人受到的傷害最終 +45%。'+(free.length>=3?'目前還沒上場的五星：'+free.map(esc).join('、'):'目前剩不到 3 位五星，想用的話把最後一兩隊清掉。')+'</p>'
+ if(!slotsOf('matrix').some(s=>s.pool==='X'&&t.slots[s.id])||!envLive('matrix'))return ''
+ const {free,use}=supNow(t)
+ return '<div class="twSup"><p><b>算力支援</b>奇點擴張可用 2 次，敵人受到的最終傷害 +45%。每次要換掉 3 位還沒上場的限定五星（不含常駐），<b>而且那一隊不能再選四種增幅</b>，所以留給增幅不合的隊伍最划算。</p>'+(use.length?'<ul>'+use.map(x=>'<li><b>'+x.t+'　'+x.m.map(esc).join('・')+'</b><span>換掉 '+x.burn.map(esc).join('、')+'</span><small>和原本的'+x.a[0]+'相比，大約再多 '+Math.round((SUP.up/x.a[1]-1)*100)+'%（估計）</small></li>').join('')+'</ul>':'<p>'+(free.length<SUP.need?'沒上場的限定五星只剩 '+free.length+' 位，不到 3 位，這次不能用。':'目前每一隊選原本的增幅都差不多或更好，不用換。')+'</p>')+'</div>'
 }
+const supOn=(t,id)=>{if(t.mode!=='matrix'||id[0]!=='X'||!envLive('matrix'))return '';const x=supNow(t).use.find(x=>x.id===id);return x?'<p class="twWhy twSupOn"><b>這隊用算力支援</b>，換掉 '+x.burn.map(esc).join('、')+'；不選其他增幅</p>':''}
 function slotHtml(s,t,u,bs){
  const m=t.slots[s.id],over=m?m.filter(x=>u[base(x)]>capOf(t,x)):[],g=m&&m.length===3?matching(m):null,done=t.done[s.id]
  return '<div class="twSlot'+(m?' on':'')+(over.length?' bad':'')+(done?' done':'')+'">'+(done?DONE:'')+'<div class="twHead"><b>'+(t.mode==='waste'?'這半場放這隊':s.t)+'</b><small>'+(t.mode==='tower'?'每人 '+s.cost+' 疲勞'+(foeOf(s,envLive('tower')).length?'　敵人 '+foeOf(s,true).join('、'):''):'')+'</small>'+(m?'<label class="twDone"><input type="checkbox" data-twdone="'+s.id+'"'+(done?' checked':'')+'><span>'+(done?'已打完':'打完了')+'</span></label>':'')+'</div>'+
  (m?'<button type="button" class="twTeam" data-twpick="'+s.id+'" aria-label="'+esc(s.where)+'，換一隊">'+m.map(x=>'<span>'+face(x)+'<i>'+esc(x)+'</i></span>').join('')+'</button>'+
-  (t.mode==='matrix'?mxHtml(m,bs):why(m,{...s,mode:t.mode}))+(t.mode==='waste'&&envLive('waste')?tokHtml(m):'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+(clash(m,s)?'<button type="button" class="btn primary twFix" data-twfix="'+s.id+'">換成不會被剋的隊伍</button>':'')+
+  (t.mode==='matrix'?supOn(t,s.id)+mxHtml(m,bs,!!supOn(t,s.id)):why(m,{...s,mode:t.mode}))+(t.mode==='waste'&&envLive('waste')?tokHtml(m):'')+(over.length?'<p class="twWarn">'+over.map(esc).join('、')+(t.mode==='tower'?' 疲勞超過 10 點':t.mode==='waste'?' 兩隊都放了':' 上場次數超過')+'，這裡要換人</p>':'')+(clash(m,s)?'<button type="button" class="btn primary twFix" data-twfix="'+s.id+'">換成不會被剋的隊伍</button>':'')+
   '<div class="twAct">'+(m.length===3?'<button type="button" class="btn'+(g?' primary':'')+'" data-twgo="'+s.id+'">'+(g?'練這隊':'看連招')+'</button>':'')+'<button type="button" class="plain" data-twpick="'+s.id+'">換一隊</button>'+'<button type="button" class="plain" data-stuck="'+s.id+'">打不過？</button>'+'<button type="button" class="plain twX" title="清掉這一隊" data-twdel="'+s.id+'" aria-label="清掉 '+esc(s.where)+'">✕</button>'+(m.length===3?window.wuRecTag(m):'')+'</div>'
  :(onlyBad(s,t)?'<p class="twWarn">你有的隊伍在這裡都會被剋，所以先空著。改練'+safeEl(s).map(esc).join('、')+'屬性的主力就能補上。</p>':shortOf(s,t)?'<p class="twWarn soft">你的角色不夠排到這裡，先空著沒關係。</p>':'')+'<button type="button" class="twAdd" data-twpick="'+s.id+'">＋ 選隊伍</button>')+'</div>'
 }
@@ -464,8 +501,8 @@ box.addEventListener('click',async e=>{
  else if(b.id==='twAuto'){
   const t=plan();if(!t.all&&!L.roster.some(L.has)){const e=document.querySelector('#v-tower .twEmpty');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.remove('nudge');void e.offsetWidth;e.classList.add('nudge');e.querySelector('button').focus({preventScroll:true})}else notify('先到「我的角色」勾你有的角色');return}
   if(b.dataset.full){if(!await ask('清掉目前的隊伍，全部重新組？'))return;for(const s of allSlots(t)){delete t.slots[s.id];delete t.done[s.id]}}
-  const {pick,todo}=autoFill(t);lack={k:rosterKey(t),ids:new Set(todo.map(s=>s.id).filter(i=>!pick[i]))};Object.assign(t.slots,pick);put(t)
-  const k=Object.keys(pick).length;const un=t.mode==='tower'?' 層':' 隊';notify(!k?'剩下的角色湊不出隊伍，可以按「＋ 選隊伍」自己挑':k<todo.length?'組好 '+k+un+'，還有 '+(todo.length-k)+un+'的角色不夠':'全部組好了')
+  const {pick,todo}=autoFill(t);lack={k:rosterKey(t),ids:new Set(todo.map(s=>s.id).filter(i=>!pick[i]))};Object.assign(t.slots,pick);let cut=[];if(t.mode==='matrix'&&envLive('matrix')){const r=supTrim(t,new Set(Object.keys(pick).filter(k=>k[0]==='X')));for(const k of Object.keys(pick))if(!r.slots[k])delete pick[k];cut=r.out;t.slots=r.slots;const X=slotsOf('matrix').filter(s=>s.pool==='X').map(s=>s.id);if(cut.length&&!X.some(k=>t.done[k])){const l=X.map(k=>t.slots[k]).filter(Boolean);t.slots={...t.slots};X.forEach((k,i)=>{if(l[i])t.slots[k]=l[i];else delete t.slots[k]})}}put(t)
+  const k=Object.keys(pick).length;const un=t.mode==='tower'?' 層':' 隊';notify(!k?'剩下的角色湊不出隊伍，可以按「＋ 選隊伍」自己挑':k<todo.length?'組好 '+k+un+'，還有 '+(todo.length-k)+un+'的角色不夠':cut.length?'全部組好了，少排 '+cut.length+' 支弱隊去換算力支援':'全部組好了')
   if(k&&innerWidth<941)setTimeout(()=>{const d=document.querySelector('.twCols [data-twdone]'),card=d&&(d.closest('.twSlot,.twCard,li,article')||d.parentElement.parentElement);if(!card)return;const col=card.closest('.twCol'),el=col&&card.getBoundingClientRect().top-col.getBoundingClientRect().top<330?col:card;scrollTo({top:scrollY+el.getBoundingClientRect().top-66,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},60)  // 手機：直接帶到排好的隊伍
  }
 })
