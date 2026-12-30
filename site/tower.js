@@ -55,15 +55,16 @@ const ENV={
  // 首領與增幅開放後才看得到：boss 填 {name,down:'抗性高的屬性',like:'吃香的打法'}；沒填時由玩家自己設定
  matrix:{from:'2026-12-29T04:00:00+08:00',to:'2027-02-02T04:00:00+08:00',src:[['官方公告','https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5978'],['GameWith 攻略','https://gamewith.jp/wutheringwaves/537188']],
   amp:[['通用強化','敵人受到的最終傷害 +20%，共鳴技能再 +20%'],['異常效應強化','附加異常效應後，目標受到的最終傷害 +25%（30 秒）；聚爆效應傷害 +80%'],['基礎傷害強化','獲得護盾時最終傷害 +25%（2 秒）；聲骸技能傷害 +65%；響應同奏後傷害 +25%（30 秒）'],['諧度破壞強化','附加諧度偏移後全隊最終傷害 +25%（30 秒）；恆諧偏移再讓全隊 +20%、自己 +30%；震諧偏移再 +30%']],
-  boss:[{name:'無常凶鷺',down:'湮滅',like:'諧度偏移',tip:'被附加恆諧偏移後多受 30% 傷害（30 秒）；有人補血時再多 10%（5 秒）'},
+  boss:[{name:'無常凶鷺',down:'湮滅',like:'諧度偏移',tip:'（奇點擴張才有）被附加恆諧偏移後多受 30% 傷害（30 秒）；有人補血時再多 10%（5 秒）'},
    {name:'海維夏',down:'衍射',like:'諧度偏移',tip:'震諧傷害加倍；震諧偏移期間被諧度破壞，再多受 15% 傷害（15 秒）'},
-   {name:'飛廉之猩',down:'氣動',like:'諧度偏移',tip:'平常少受 20% 傷害；每被諧度破壞一次多受 12.5%，最多 4 次'},
+   {name:'飛廉之猩',down:'氣動',like:'諧度偏移',tip:'（奇點擴張才有）平常少受 20% 傷害；每被諧度破壞一次多受 12.5%，最多 4 次'},
    {name:'天演溯心',down:'導電',like:'同奏',free:'同奏',tip:'有人響應同奏就疊 1 層，每層多受 15% 傷害；疊到 2 層時所有抗性歸零，所以同奏隊不怕它的導電抗性'}],
   // 本期角色強化：self 自己的最終傷害；team 開大後全隊 30 秒的傷害加成（kind 打法／el 屬性）；cap 本期可上場次數
   buff:{坎特蕾拉:{self:25},布蘭特:{self:25},珂萊塔:{self:25},椿:{self:25},相里要:{self:25},長離:{self:25},今汐:{self:25},忌炎:{self:25},
    菲比:{self:20,team:20,el:'衍射'},洛可可:{self:20,team:20,el:'湮滅'},折枝:{self:20,team:30,kind:'共鳴技能'},吟霖:{self:20,team:30,kind:'共鳴解放'}},
   cap:{蕾貝卡:2},
   // 獎勵與任務（官方公告圖、巴哈遊戲截圖、遊戲文本三方核對）；w＝累計擊敗波次，k＝各打掉 1 波的隊伍數
+  calm:[{w:2,g:[['zcpq',50],['rup',5],['hsb']]},{w:3,g:[['zcpq',50],['wup',5],['hsb']]},{w:4,g:[['zcpq',50],['13',5],['hsb']]}],
   gift:[{w:2,g:[['zcpq',50],['rup',5],['hsb']]},{w:3,g:[['zcpq',50],['wup',5],['hsb']]},{w:4,g:[['zcpq',50],['18',5],['hsb']]},{w:6,g:[['txq',100],['13',15]]},{w:9,g:[['限時稱號「心念迴響」']]},
    {k:3,g:[['zcpq',50],['13',15],['hsb']]},{k:4,g:[['zcpq',50],['18',5],['hsb']]},{k:6,g:[['shz',30],['cllb',20]]}],
   cycle:[[100,'羈旅印章「超越終焉・心明魘滅」'],[250,'特級調諧器 ×300','txq'],[400,'頻整器 ×1','21'],[600,'頻整器 ×1','21'],[800,'武器投影「投影・不復往昔」（音感儀外觀）']],
@@ -420,14 +421,14 @@ function giftHtml(t){
  const E=ENV.matrix,x=t.mx,hit=g=>g.w?x.w>=g.w:x.k>=g.k,star=E.gift.filter(hit).reduce((n,g)=>n+(g.g[0][0]==='zcpq'?50:0),0),pts=E.loop.filter(l=>gotLoop(x,l)).concat(E.dare.filter(d=>x.c[d[0]])).reduce((n,l)=>n+l[2],0)
  const nw=E.gift.find(g=>g.w&&!hit(g)),nk=E.gift.find(g=>g.k&&!hit(g)),nc=E.cycle.find(c=>pts<c[0]),r=dareTeams(t),dare=E.dare.filter(d=>x.c[d[0]]).length
  const cnt=(k,name,v,max)=>'<div class="mxNum"><span>'+name+'</span><div><button type="button" class="btn" data-mxstep="'+k+'" data-v="-1" aria-label="'+name+' 減 1"'+(v?'':' disabled')+'>−</button><b aria-live="polite">'+v+'</b><button type="button" class="btn" data-mxstep="'+k+'" data-v="1" aria-label="'+name+' 加 1"'+(v<max?'':' disabled')+'>＋</button></div></div>'
- const gift=g=>'<li class="'+(hit(g)?'got':'')+'"><b>'+(hit(g)?'✓ ':'')+(g.w?'擊敗 '+g.w+' 波':g.k+' 隊各打掉 1 波')+'</b><span>'+g.g.map(([k,n])=>ITEM[k]?'<i title="'+ITEM[k][0]+'">'+itImg(k)+ITEM[k][0]+(n?' ×'+n:'')+'</i>':'<i>'+k+'</i>').join('')+'</span></li>'
+ const gift=g=>'<li class="'+(!g.calm&&hit(g)?'got':'')+'"><b>'+(!g.calm&&hit(g)?'✓ ':'')+(g.w?'擊敗 '+g.w+' 波':g.k+' 隊各打掉 1 波')+'</b><span>'+g.g.map(([k,n])=>ITEM[k]?'<i title="'+ITEM[k][0]+'">'+itImg(k)+ITEM[k][0]+(n?' ×'+n:'')+'</i>':'<i>'+k+'</i>').join('')+'</span></li>'
  const task=(l,auto,team)=>'<li class="'+(auto||x.c[l[0]]?'got':'')+'"><label><input type="checkbox" data-mxc="'+l[0]+'"'+(auto||x.c[l[0]]?' checked':'')+(auto?' disabled':'')+'><span>'+l[1]+'</span></label><em>'+itImg('mx_pt',26)+'+'+l[2]+'</em>'+(team?'<small>建議用'+team.t+'：'+team.m.map(esc).join('・')+'</small>':'')+'</li>'
  const fold=(k,name,sub,body)=>'<details class="mxFold" data-mxd="'+k+'"'+(mxOpen[k]?' open':'')+'><summary>'+name+'<small>'+sub+'</small></summary>'+body+'</details>'
  return '<details class="twSum twMx" data-mxd="all"'+(mxOpen.all?' open':'')+'><summary>獎勵與任務</summary><div class="mxNums">'+cnt('w','這階段擊敗幾波',x.w,99)+cnt('k','幾支隊伍打掉 1 波以上',x.k,15)+'</div>'+
  '<p class="mxNext">奇點擴張星聲 <b>'+star+' / 250</b>'+(nw||nk?'<br>下一份獎勵：'+[nw?'再打 '+(nw.w-x.w)+' 波':'',nk?'再 '+(nk.k-x.k)+' 隊各打掉 1 波':''].filter(Boolean).join('，或 '):'　階段獎勵全部拿完了')+'<br>封裝數據 <b>'+pts+' / 800</b>'+(nc?'，再 '+(nc[0]-pts)+' 個拿到'+nc[1]:'')+'</p>'+
  '<h3>挑戰任務<small>整個週期各做一次，留到 4.4 結束；之後每階段會再加</small></h3><ul class="mxTask">'+E.dare.map(d=>task(d,false,r[d[0]])).join('')+'</ul><p class="hint">強化共鳴者：'+Object.keys(E.buff).join('、')+'。</p>'+
  '<h3>循環任務<small>每個階段重置，全做完 +160</small></h3><ul class="mxTask">'+E.loop.map(l=>task(l,!!(l[3]&&x.w>=l[3]))).join('')+'</ul>'+
- fold('gift','階段獎勵','每個階段重置，共 400 星聲','<ul class="mxGift">'+E.gift.map(gift).join('')+'</ul><p class="hint">打完穩態協議另有 150 星聲。</p>')+
+ fold('gift','階段獎勵','每個階段重置，共 400 星聲','<h4>奇點擴張（250 星聲）</h4><ul class="mxGift">'+E.gift.map(gift).join('')+'</ul><h4>穩態協議（150 星聲）</h4><ul class="mxCalm">'+E.calm.map(g=>gift({...g,calm:1})).join('')+'</ul>')+
  fold('cyc','週期獎勵與勳章','4.0～4.4 累積封裝數據，結束後清空','<ul class="mxCyc">'+E.cycle.map(c=>'<li class="'+(pts>=c[0]?'got':'')+'"><b>'+(pts>=c[0]?'✓ ':'')+c[0]+'</b><span>'+(c[2]?itImg(c[2]):'')+c[1]+'</span></li>').join('')+'</ul><p class="hint">循環任務五個階段全做完剛好 800 個；漏掉的可以用挑戰任務補，挑戰任務最多 480 個。</p><p class="hint">階段積分勳章七級：'+E.medal.map(n=>n.toLocaleString('en-US')).join('、')+' 分。<br>週期任務勳章：完成 7 個挑戰任務拿 I，全部完成拿 II（已完成 '+dare+' 個）。</p>')+
  '<p class="hint">來源：'+guideLink('https://forum.gamer.com.tw/C.php?bsn=74934&snA=19973','官方公告圖（巴哈轉載）')+'、'+guideLink('https://forum.gamer.com.tw/C.php?bsn=74934&snA=20139','本期任務截圖（巴哈）')+'</p></details>'
 }
