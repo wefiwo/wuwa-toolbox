@@ -53,7 +53,12 @@ const ENV={
    {k:['布蘭特','露帕'],t:'那踏碎夜幕的回聲'},{k:['景燃','尤諾'],t:'那踏碎夜幕的回聲'},
    {k:['弗洛洛','坎特蕾拉'],t:'狂歡者—船長印章',low:'滿鏈再換成金色的聲骸信物',swap:6}]},
  // 首領與增幅開放後才看得到：boss 填 {name,down:'抗性高的屬性',like:'吃香的打法'}；沒填時由玩家自己設定
- matrix:{from:'2026-12-29T04:00:00+08:00',to:'',src:[['官方公告','https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5978']],boss:[]}
+ matrix:{from:'2026-12-29T04:00:00+08:00',to:'2027-02-02T04:00:00+08:00',src:[['官方公告','https://wutheringwaves.kurogames.com/zh-tw/main/news/detail/5978'],['GameWith 攻略','https://gamewith.jp/wutheringwaves/537188']],
+  amp:[['通用強化','敵人受到的最終傷害 +20%，共鳴技能再 +20%'],['異常效應強化','附加異常效應後，目標受到的最終傷害 +25%（30 秒）；聚爆效應傷害 +80%'],['基礎傷害強化','獲得護盾時最終傷害 +25%（2 秒）；聲骸技能傷害 +65%；響應同奏後傷害 +25%（30 秒）'],['諧度破壞強化','附加諧度偏移後全隊最終傷害 +25%（30 秒）；恆諧偏移再讓全隊 +20%、自己 +30%；震諧偏移再 +30%']],
+  boss:[{name:'無常凶鷺',down:'湮滅',like:'諧度偏移',tip:'被附加恆諧偏移後多受 30% 傷害（30 秒）；有人補血時再多 10%（5 秒）'},
+   {name:'海維夏',down:'衍射',like:'諧度偏移',tip:'震諧傷害加倍；震諧偏移期間被諧度破壞，再多受 15% 傷害（15 秒）'},
+   {name:'飛廉之猩',down:'氣動',like:'諧度偏移',tip:'平常少受 20% 傷害；每被諧度破壞一次多受 12.5%，最多 4 次'},
+   {name:'天演溯心',down:'',like:'同奏',tip:'有人響應同奏就疊 1 層，每層多受 15% 傷害；疊到 2 層時所有抗性歸零'}]}
 }
 const envLive=m=>{const e=ENV[m],t=Date.now();return !!e.to&&t>=Date.parse(e.from)&&t<Date.parse(e.to)}
 const notYet=m=>Date.now()<Date.parse(ENV[m].from)
@@ -333,8 +338,8 @@ function bossHtml(t){
  const fixed=ENV.matrix.boss.length>0,bs=bosses(t),teams=[...new Map(slotsOf('matrix').map(s=>[s,t.slots[s.id]]).filter(x=>x[1]).map(([s,m])=>[guideKey(m),{s,m}])).values()]
  const sel=(i,k,list,v)=>'<select data-twboss="'+i+'" data-k="'+k+'" aria-label="首領 '+(i+1)+' '+(k==='down'?'抗性':'加強的打法')+'"><option value="">'+(k==='down'?'抗性較高：不清楚':'加強：不清楚')+'</option>'+list.map(x=>'<option'+(x===v?' selected':'')+' value="'+x+'">'+(k==='down'?x+'抗性較高':'加強'+x)+'</option>').join('')+'</select>'
  const rank=b=>teams.map(x=>({...x,v:bossV(x.m,b)})).filter(x=>x.v>=0).sort((a,c)=>c.v-a.v||tier(lead(a.m),'輸出')-tier(lead(c.m),'輸出')).slice(0,3)
- const row=(b,i)=>'<li><b>'+esc(b.name)+'</b>'+(fixed?'<span>'+(b.down?'<span class="twEl down" style="--el:'+elVar(b.down)+'">'+b.down+'抗性較高</span>':'')+(b.like?' 加強'+b.like:'')+'</span>':'<span class="twSel">'+sel(i,'down',Object.keys(EL),b.down)+sel(i,'like',LIKES,b.like)+'</span>')+(b.down||b.like?'<small>'+(teams.length?'派：'+(rank(b).map(x=>x.m.map(esc).join('・')).join('　｜　')||'目前組的隊伍都撞到抗性'):'組好隊伍後，這裡會列出最適合的三隊')+'</small>':'')+'</li>'
- return '<details class="twSum twBoss"'+(bs.length?' open':'')+'><summary>專怪：哪一隊打哪隻首領</summary><p class="hint">'+(fixed?'':(notYet('matrix')?'本期第一階段 12/29 04:00 開放，首領與增幅那時才看得到。':'本期首領資料還在整理。')+'在遊戲內看到首領後，把抗性較高的屬性和加強的打法選進來，自動組隊就會一起考慮。')+'</p><ul>'+(fixed?bs:Array.from({length:4},(_,i)=>({name:'首領 '+(i+1),...(t.boss[i]||{down:'',like:''})}))).map(row).join('')+'</ul></details>'
+ const row=(b,i)=>'<li><b>'+esc(b.name)+'</b>'+(fixed?'<span class="twFix">'+(b.down?'<span class="twEl down" style="--el:'+elVar(b.down)+'">'+b.down+'抗性較高</span>':'<span class="twEl">沒有特別抗性</span>')+(b.like?'<span class="twEl like">加強'+b.like+'</span>':'')+'</span>':'<span class="twSel">'+sel(i,'down',Object.keys(EL),b.down)+sel(i,'like',LIKES,b.like)+'</span>')+(fixed&&b.tip?'<small class="twTip">'+esc(b.tip)+'</small>':'')+(b.down||b.like?'<small>'+(teams.length?'派：'+(rank(b).map(x=>x.m.map(esc).join('・')).join('　｜　')||'目前組的隊伍都撞到抗性'):'組好隊伍後，這裡會列出最適合的三隊')+'</small>':'')+'</li>'
+ return '<details class="twSum twBoss"'+(bs.length?' open':'')+'><summary>專怪：哪一隊打哪隻首領</summary><p class="hint">'+(fixed?'':(notYet('matrix')?'本期第一階段 12/29 04:00 開放，首領與增幅那時才看得到。':'本期首領資料還在整理。')+'在遊戲內看到首領後，把抗性較高的屬性和加強的打法選進來，自動組隊就會一起考慮。')+'</p>'+(fixed&&ENV.matrix.amp?'<p class="hint">本期四種增幅：'+ENV.matrix.amp.map(a=>'<b>'+a[0]+'</b>　'+a[1]).join('<br>')+'</p><p class="hint">第 5 隻是矩陣奇藏，沒有特別抗性，打它的分數 ×1.1。算力支援讓敵人多受 45% 傷害，每階段 2 次。</p>':'')+'<ul>'+(fixed?bs:Array.from({length:4},(_,i)=>({name:'首領 '+(i+1),...(t.boss[i]||{down:'',like:''})}))).map(row).join('')+'</ul></details>'
 }
 // 算力支援：每階段 2 次，各燒掉 3 位還沒上場的五星
 function supHtml(t){

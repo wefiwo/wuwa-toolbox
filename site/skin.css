@@ -525,3 +525,6 @@ main:has(#v-teams[data-state=drill]:not([hidden])){padding-top:max(6px,env(safe-
 .drCue:has(.cueSwap.go.intro){border-color:#c9a6ff!important;background:#241a36!important;box-shadow:0 0 0 3px #c9a6ff66,0 0 30px #b68cffb0;animation:introGlow .9s ease-in-out 3}
 @keyframes introGlow{50%{box-shadow:0 0 0 5px #c9a6ff99,0 0 46px #c9a6ffe0}}
 @media(prefers-reduced-motion:reduce){.drCue:has(.cueSwap.go.intro){animation:none}}
+
+.twBoss .twFix{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}.twBoss small.twTip{color:var(--muted)}.twBoss .hint b{color:#f3dfb8;font-weight:600}
+.twBoss .twFix .twEl{display:inline-block!important;grid-template-columns:none}
